@@ -161,5 +161,133 @@
     return `<svg class="single" viewBox="40 20 220 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${p.name}">${person(p, 150, dir, [150 + dir * 34, 200])}</svg>`;
   }
 
-  window.Characters = { couple, single, shade };
+  // ---------- Escena: los dos en la moto, camino a la finca ----------
+  function pine(x, y, s = 1) {
+    return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-6" width="6" height="12" fill="#5b3b25"/>
+      <path d="M0 -62 L-16 -30 L16 -30 Z M0 -46 L-20 -12 L20 -12 Z M0 -30 L-24 4 L24 4 Z" fill="#2f6b45" transform="translate(0 -4)"/></g>`;
+  }
+  function cow(x, y, flip = 1) {
+    return `<g transform="translate(${x} ${y}) scale(${flip} 1)">
+      <rect x="-14" y="-10" width="28" height="15" rx="6" fill="#fdfdfb"/>
+      <ellipse cx="-6" cy="-5" rx="5" ry="4" fill="#2b2b2b"/><ellipse cx="7" cy="0" rx="4" ry="3" fill="#2b2b2b"/>
+      <rect x="-11" y="3" width="3.5" height="9" fill="#fdfdfb"/><rect x="7" y="3" width="3.5" height="9" fill="#fdfdfb"/>
+      <rect x="13" y="-14" width="10" height="9" rx="3" fill="#fdfdfb"/><ellipse cx="22" cy="-7" rx="3" ry="2.4" fill="#f2b8c6"/>
+      <path d="M14 -14 l-3 -3 M21 -14 l3 -3" stroke="#8a7a6a" stroke-width="1.6"/></g>`;
+  }
+  function finca(x, y) {
+    return `<g transform="translate(${x} ${y})">
+      <rect x="0" y="0" width="86" height="42" fill="#fdfaf3"/>
+      <path d="M-8 3 L43 -24 L94 3 Z" fill="#c4553a"/><path d="M-8 3 L94 3" stroke="#9a3f2a" stroke-width="3"/>
+      <rect x="10" y="16" width="13" height="26" fill="#2e7d6b"/><rect x="34" y="13" width="13" height="13" fill="#d9483b"/>
+      <rect x="58" y="13" width="13" height="13" fill="#2f5fa7"/><rect x="0" y="36" width="86" height="6" fill="#e9dcc3"/>
+      <circle cx="80" cy="-6" r="0"/></g>`;
+  }
+  function landscape(offset) {
+    let s = `<g transform="translate(${offset} 0)">`;
+    s += `<path d="M0 250 Q100 205 200 238 T400 226 T600 240 T800 250 V300 H0Z" fill="#6fae63"/>`;
+    s += finca(470, 196);
+    s += `<path d="M560 238 L560 224 M600 240 L600 226 M640 242 L640 228 M556 230 L644 234" stroke="#8a6a4a" stroke-width="2.5"/>`;
+    s += cow(150, 246) + cow(210, 252, -1) + cow(640, 256);
+    s += pine(40, 236, .9) + pine(80, 240, .7) + pine(330, 232, 1) + pine(370, 238, .75) + pine(740, 242, .9);
+    return s + '</g>';
+  }
+  function near(offset, sign) {
+    let s = `<g transform="translate(${offset} 0)">`;
+    s += `<rect x="0" y="288" width="800" height="16" fill="#4f8f48"/>`;
+    for (let x = 30; x < 800; x += 90) s += `<rect x="${x}" y="270" width="6" height="26" fill="#8a6a4a"/>`;
+    s += `<path d="M0 278 H800" stroke="#8a6a4a" stroke-width="2"/>`;
+    if (sign) {
+      s += `<rect x="608" y="226" width="7" height="66" fill="#6b4a2e"/>`;
+      s += `<rect x="560" y="214" width="112" height="32" rx="5" fill="#2e7d4f" stroke="#fff" stroke-width="2.5"/>`;
+      s += `<text x="616" y="236" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="700" font-size="15" fill="#fff">${sign} →</text>`;
+    }
+    return s + '</g>';
+  }
+  function wheel(cx, cy) {
+    let spokes = '';
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      spokes += `<path d="M${cx} ${cy} L${(cx + Math.cos(a) * 23).toFixed(1)} ${(cy + Math.sin(a) * 23).toFixed(1)}" stroke="#c9ccd3" stroke-width="2.5"/>`;
+    }
+    return `<circle cx="${cx}" cy="${cy}" r="35" fill="#1f1f24"/><circle cx="${cx}" cy="${cy}" r="35" fill="none" stroke="#33343a" stroke-width="4" stroke-dasharray="4 5"/>
+      <g class="m-spin"><circle cx="${cx}" cy="${cy}" r="25" fill="#2a2b30" stroke="#c9ccd3" stroke-width="3"/>${spokes}</g>
+      <circle cx="${cx}" cy="${cy}" r="6" fill="#c9ccd3"/>`;
+  }
+  function rider(p, hx, hy, sx, sy, headX, headY, helmet, armTo, legTo, opts = {}) {
+    const top = opts.top || p.outfitColor, pants = opts.pants || p.pantsColor || '#2b2f3a';
+    let g = '';
+    // pierna
+    g += `<path d="M${hx} ${hy} L${legTo[0]} ${legTo[1]} L${legTo[2]} ${legTo[3]}" stroke="${pants}" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += `<ellipse cx="${legTo[2] + 4}" cy="${legTo[3] + 4}" rx="9" ry="5" fill="#3a2a2a"/>`;
+    // torso
+    g += `<path d="M${hx} ${hy} L${sx} ${sy}" stroke="${top}" stroke-width="22" stroke-linecap="round"/>`;
+    // pelo al viento (largo)
+    if (opts.hairWind) {
+      g += `<path class="m-hair" d="M${headX - 12} ${headY + 2} C${headX - 32} ${headY + 4} ${headX - 40} ${headY + 22} ${headX - 58} ${headY + 18} C${headX - 44} ${headY + 30} ${headX - 26} ${headY + 30} ${headX - 10} ${headY + 16} Z" fill="${p.hairEnds || p.hair}"/>`;
+    }
+    // brazo
+    g += `<path d="M${sx + 2} ${sy + 4} L${armTo[0]} ${armTo[1]} L${armTo[2]} ${armTo[3]}" stroke="${top}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += `<circle cx="${armTo[2]}" cy="${armTo[3]}" r="5.5" fill="${p.skin}"/>`;
+    // cabeza con casco abierto
+    g += `<circle cx="${headX - 3}" cy="${headY - 3}" r="20" fill="${helmet}"/>`;
+    g += `<ellipse cx="${headX + 5}" cy="${headY + 4}" rx="12" ry="13" fill="${p.skin}"/>`;
+    g += `<path d="M${headX - 6} ${headY - 7} Q${headX + 8} ${headY - 15} ${headX + 19} ${headY - 6}" stroke="${shade(helmet, -0.25)}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    g += `<ellipse cx="${headX + 10}" cy="${headY + 1}" rx="2" ry="2.6" fill="#2a1a1f"/>`;
+    g += `<ellipse cx="${headX + 7}" cy="${headY + 9}" rx="3.5" ry="2.2" fill="#f28fad" opacity=".55"/>`;
+    if (p.beard) g += `<path d="M${headX - 3} ${headY + 8} Q${headX + 2} ${headY + 19} ${headX + 14} ${headY + 14}" stroke="${p.hair}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    g += `<path d="M${headX + 9} ${headY + 10} Q${headX + 13} ${headY + 13} ${headX + 16} ${headY + 9}" stroke="#7a3343" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    g += `<path d="M${headX - 10} ${headY + 12} L${headX - 2} ${headY + 17}" stroke="#2a2a2a" stroke-width="2"/>`;
+    return g;
+  }
+  function motoScene(cfg) {
+    const m = cfg.moto || {};
+    const white = m.color || '#f7f8fa', line = '#d3d7de', accent = m.accent || '#1f3a8a', accent2 = m.accent2 || '#c8102e';
+    let s = `<svg class="moto-scene" viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${cfg.el.name} y ${cfg.ella.name} en la moto camino a ${m.destino || 'la finca'}">`;
+    s += `<defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcbee"/><stop offset="1" stop-color="#fde9cc"/></linearGradient>
+      <clipPath id="mClip"><rect width="800" height="380" rx="18"/></clipPath></defs>`;
+    s += `<g clip-path="url(#mClip)"><rect width="800" height="380" fill="url(#mSky)"/>`;
+    s += `<circle cx="660" cy="78" r="36" fill="#ffe08a"/><circle cx="660" cy="78" r="52" fill="#ffe08a" opacity=".25"/>`;
+    s += `<g class="m-clouds">${[[80, 70], [300, 50], [520, 90], [880, 70], [1100, 50], [1320, 90]].map(([x, y]) => `<g fill="#fff" opacity=".9"><ellipse cx="${x}" cy="${y}" rx="38" ry="13"/><ellipse cx="${x + 20}" cy="${y - 9}" rx="22" ry="13"/><ellipse cx="${x - 16}" cy="${y - 5}" rx="16" ry="10"/></g>`).join('')}</g>`;
+    s += `<path d="M0 225 Q90 140 200 190 T420 165 T620 185 T800 160 V300 H0Z" fill="#9cc49a"/>`;
+    s += `<path d="M0 235 Q140 180 260 215 T520 200 T800 215 V300 H0Z" fill="#86b97f"/>`;
+    s += `<g class="m-far">${landscape(0)}${landscape(800)}</g>`;
+    s += `<g class="m-near">${near(0, m.destino || 'Entrerríos')}${near(800, '')}</g>`;
+    s += `<rect x="0" y="300" width="800" height="80" fill="#5b5662"/><rect x="0" y="300" width="800" height="5" fill="#d9d4c6"/>`;
+    s += `<path class="m-dash" d="M0 342 H800" stroke="#fff" stroke-width="5" stroke-dasharray="44 40"/>`;
+
+    // Moto (coordenadas locales), con los dos encima
+    let b = '';
+    b += `<ellipse cx="148" cy="190" rx="130" ry="9" fill="#000" opacity=".18"/>`;
+    b += `<path d="M58 150 L132 134" stroke="#2c2e33" stroke-width="9" stroke-linecap="round"/>`;
+    b += wheel(58, 150) + wheel(238, 150);
+    b += `<path d="M140 152 L98 146 L66 122" stroke="#9aa0a8" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="40" y="112" width="34" height="13" rx="6" fill="#b5bac2" transform="rotate(28 57 118)"/>`;
+    b += `<rect x="120" y="112" width="58" height="40" rx="9" fill="#5d6169"/><path d="M128 120 H170 M128 128 H170 M128 136 H170" stroke="#7a7f88" stroke-width="2"/>`;
+    b += `<path d="M238 150 L206 64" stroke="#c9ccd3" stroke-width="8" stroke-linecap="round"/>`;
+    b += `<path d="M212 128 Q238 104 266 124 L256 128 Q238 114 220 132 Z" fill="${white}" stroke="${line}" stroke-width="2"/>`;
+    b += `<path d="M28 94 L112 102 L124 116 L46 112 Z" fill="${white}" stroke="${line}" stroke-width="2"/><path d="M24 90 L64 95" stroke="#2c2e33" stroke-width="4" stroke-linecap="round"/>`;
+    b += `<ellipse cx="34" cy="100" rx="5" ry="3.5" fill="#e0473b"/>`;
+    b += `<path d="M112 110 L152 84 L206 76 L224 96 L216 118 L172 120 L132 124 Z" fill="${white}" stroke="${line}" stroke-width="2"/>`;
+    b += `<path d="M150 94 L202 86 L210 98 L160 105 Z" fill="${accent}"/><path d="M160 107 L212 100" stroke="${accent2}" stroke-width="3"/>`;
+    b += `<path d="M62 100 Q104 90 152 95 L152 104 Q104 104 66 109 Z" fill="#26272c"/>`;
+    b += `<path d="M204 70 L240 88 L228 104 L208 96 Z" fill="${white}" stroke="${line}" stroke-width="2"/>`;
+    b += `<path d="M236 92 L262 104 L244 110 Z" fill="${white}" stroke="${line}" stroke-width="2"/>`;
+    b += `<ellipse cx="232" cy="92" rx="6" ry="4.5" fill="#fff6c2" stroke="#c9ccd3"/>`;
+    b += `<path class="m-beam" d="M238 92 L330 70 L330 118 Z" fill="#fff6c2" opacity=".25"/>`;
+    b += `<path d="M204 72 L216 32 L230 38 L222 82 Z" fill="#a9c6dc" opacity=".8" stroke="#6c8aa3" stroke-width="1.5"/>`;
+    b += `<path d="M202 62 L188 56" stroke="#26272c" stroke-width="5" stroke-linecap="round"/>`;
+    // Cata atrás, abrazando a Kenny
+    b += rider(cfg.ella, 96, 98, 104, 58, 106, 36, m.cascoElla || '#f4f1ec', [124, 76, 146, 80], [122, 112, 112, 140],
+      { top: cfg.ella.outfitColor, pants: '#3b5478', hairWind: true });
+    // Kenny adelante, manejando
+    b += rider(cfg.el, 134, 96, 148, 54, 156, 32, m.cascoEl || '#26272c', [170, 66, 190, 60], [164, 108, 154, 140],
+      { top: cfg.el.outfitColor, pants: cfg.el.pantsColor });
+    b += `<path d="M150 76 Q158 84 162 82" stroke="${cfg.ella.skin}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+
+    s += `<g transform="translate(250 140)"><g class="m-bob">${b}</g></g>`;
+    s += `<g class="m-hearts"><text x="420" y="150" font-size="20">💕</text><text x="390" y="120" font-size="14">💗</text></g>`;
+    s += `</g></svg>`;
+    return s;
+  }
+
+  window.Characters = { couple, single, shade, motoScene };
 })();

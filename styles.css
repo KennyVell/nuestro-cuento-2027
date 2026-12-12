@@ -51,20 +51,37 @@ body {
     var(--paper);
   border-radius: 6px 18px 18px 6px;
   box-shadow: 0 30px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(201,151,58,.35), inset 0 0 40px rgba(201,151,58,.12);
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 34px clamp(20px, 5vw, 56px) 40px;
+  overflow: hidden;
   transform-origin: left center;
-  transition: transform .9s cubic-bezier(.6,.05,.3,1), opacity .7s ease;
+  transform-style: flat;
   opacity: 0;
   pointer-events: none;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+  --shade: 0;
+}
+.page-content {
+  position: absolute; inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 34px clamp(20px, 5vw, 56px) 40px;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--gold-d) transparent;
 }
-.page.past { transform: rotateY(-100deg); opacity: 0; }
-.page.future { transform: translateX(40px) rotateY(8deg); opacity: 0; }
-.page.active { transform: none; opacity: 1; pointer-events: auto; }
+.page input, .page textarea { user-select: text; -webkit-user-select: text; }
+/* Sombra del pliegue mientras la hoja gira */
+.shade {
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 5;
+  background: linear-gradient(90deg, rgba(40,25,10,calc(var(--shade) * .9)) 0%, rgba(40,25,10,calc(var(--shade) * .35)) 35%, rgba(255,255,255,calc(var(--shade) * .25)) 70%, rgba(40,25,10,calc(var(--shade) * .6)) 100%);
+}
+.page.past { transform: rotateY(-180deg); opacity: 0; }
+.page.future { transform: none; opacity: 0; }
+.page.active { transform: none; opacity: 1; pointer-events: auto; z-index: 2; }
 
 .page::before, .page::after {
   content: '❦'; position: absolute; color: var(--gold-d); opacity: .45; font-size: 22px;
@@ -129,7 +146,7 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 @media (max-width: 620px) { .duo { grid-template-columns: 1fr; gap: 4px; } }
 
 /* ---------- Portada ---------- */
-.page.cover { display: flex; flex-direction: column; }
+.page.cover .page-content { display: flex; flex-direction: column; }
 .cover-inner { margin: auto 0; }
 
 /* ---------- El primer libro ---------- */
@@ -267,7 +284,8 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
   body { background: #fff; overflow: visible; }
   #sky, #city, #nav, #fx, .page:not(.epilogue), .no-print { display: none !important; }
   #book { position: static; transform: none; width: 100%; height: auto; }
-  .page.epilogue { position: static; opacity: 1; transform: none; box-shadow: none; overflow: visible; }
+  .page.epilogue, .page.epilogue .page-content { position: static; opacity: 1; transform: none; box-shadow: none; overflow: visible; }
+  .shade { display: none; }
 }
 
 /* ---------- Botón de música ---------- */
@@ -275,7 +293,7 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 #sound:hover { transform: scale(1.1); }
 
 /* ---------- La velita y la rosa ---------- */
-.page.candle-page { transition: transform .9s cubic-bezier(.6,.05,.3,1), opacity .7s ease, box-shadow 2.5s ease; }
+.page.candle-page { transition: box-shadow 2.5s ease; }
 .page.candle-page.lit { box-shadow: 0 30px 60px rgba(0,0,0,.45), inset 0 0 0 3000px rgba(24,14,26,.86); }
 .candle-page .narr, .candle-page h2, .candle-page .chapter, .candle-page .ink { transition: color 2s; }
 .candle-page.lit .narr, .candle-page.lit .ink { color: #fbe7c6; }
@@ -303,3 +321,22 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 .fade-in { animation: fadeIn 1.4s ease both; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } }
 @media print { #sound { display: none !important; } }
+
+/* ---------- La moto ---------- */
+.moto-wrap { margin: 6px 0 10px; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 24px rgba(40,30,70,.18); }
+.moto-scene { display: block; width: 100%; height: auto; }
+.m-spin { transform-box: fill-box; transform-origin: center; animation: spin .5s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.m-bob { animation: bob .45s ease-in-out infinite alternate; }
+@keyframes bob { to { transform: translateY(-2.5px); } }
+.m-dash { animation: dash .45s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: 84; } }
+.m-near { animation: scrollX 7s linear infinite; }
+.m-far { animation: scrollX 26s linear infinite; }
+.m-clouds { animation: scrollX 70s linear infinite; }
+@keyframes scrollX { to { transform: translateX(-800px); } }
+.m-hair { transform-box: fill-box; transform-origin: right center; animation: wind .35s ease-in-out infinite alternate; }
+@keyframes wind { to { transform: skewY(-6deg) scaleX(1.06); } }
+.m-hearts { animation: floaty 2.4s ease-in-out infinite; }
+.m-beam { animation: beam 2s ease-in-out infinite alternate; }
+@keyframes beam { to { opacity: .45; } }

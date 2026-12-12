@@ -33,6 +33,17 @@ window.STORY_CONFIG = {
     accessory: "flower"      // flower | none
   },
 
+  // La moto: Suzuki V-Strom 160 blanca
+  moto: {
+    color: "#f7f8fa",
+    accent: "#1f3a8a",
+    accent2: "#c8102e",
+    cascoEl: "#26272c",
+    cascoElla: "#f4f1ec",
+    destino: "Entrerríos",
+    texto: "Ya rodamos juntos en la moto blanca hasta la finca en Entrerríos, la tierra de Cata y su familia: entre montañas, vacas y ese frío rico del altiplano. Y esto apenas empieza… que vengan muchos más kilómetros, viajes y aventuras juntos."
+  },
+
   // El primer libro: el que Cata hizo a mano (frases de sus páginas)
   primerLibro: {
     inicio: "Hace un tiempo, Cata hizo a mano un libro de páginas negras y letra blanca. Empezaba el día en que Kenny decidió ser «el hombre más valiente y sincero del mundo» y Cata decidió «arrojar todos sus miedos al vacío». Este es el segundo tomo.",

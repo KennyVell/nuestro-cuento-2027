@@ -210,7 +210,9 @@
     {
       id: 'aventuras',
       html: () => `
-        ${head('Capítulo VII', 'Cuatro aventuras con fecha')}
+        ${head('Capítulo VII', 'Muchas aventuras más')}
+        ${C.moto ? `<div class="moto-wrap">${Characters.motoScene(C)}</div>
+        <p class="narr">${esc(C.moto.texto)}</p>` : ''}
         <p class="narr dropcap">Los sueños sin fecha se quedan en el libro. Por eso, una aventura por cada estación del año, con día ya marcado en el calendario.</p>
         <div class="seasons">
           ${SEASONS.map((s, i) => `
@@ -280,32 +282,77 @@
 
   // ---------- Construcción ----------
   const book = $('#book');
-  book.innerHTML = pages.map((p, i) => `<section class="page ${p.cls || ''}" data-i="${i}" aria-label="Página ${i + 1}">${p.html()}</section>`).join('');
+  book.innerHTML = pages.map((p, i) => `<section class="page ${p.cls || ''}" data-i="${i}" aria-label="Página ${i + 1}"><div class="page-content">${p.html()}</div><div class="shade"></div></section>`).join('');
   const els = $$('.page', book);
   const dots = $('#dots');
   dots.innerHTML = pages.map((_, i) => `<button aria-label="Ir a la página ${i + 1}" data-go="${i}"></button>`).join('');
 
+  // ---------- Pasar páginas como en un libro de verdad ----------
   let started = false;
   let cur = Math.min(+(localStorage.getItem(KEY + ':p') || 0), pages.length - 1);
-  function go(i) {
-    i = Math.max(0, Math.min(pages.length - 1, i));
-    const forward = i > cur;
-    const prevPage = started ? cur : null;
+  let turning = null;     // giro de hoja en curso
+  let suppressClick = false;
+
+  function setPage(i) {
     started = true;
     cur = i;
     els.forEach((el, k) => {
       el.classList.toggle('active', k === i);
       el.classList.toggle('past', k < i);
       el.classList.toggle('future', k > i);
+      el.style.transform = ''; el.style.transition = ''; el.style.zIndex = ''; el.style.opacity = '';
+      el.style.setProperty('--shade', 0);
     });
-    els[i].scrollTop = 0;
     $$('button', dots).forEach((b, k) => b.classList.toggle('on', k === i));
     $('#prev').disabled = i === 0;
     $('#next').disabled = i === pages.length - 1;
     localStorage.setItem(KEY + ':p', i);
     if (pages[i].onShow) pages[i].onShow();
-    if (prevPage !== null && prevPage !== i) Sound.page();
-    if (forward) sparkle(window.innerWidth / 2, window.innerHeight / 2, ['✨', '⭐'], 8);
+  }
+
+  // Hacia adelante la hoja actual gira sobre el lomo hacia la izquierda;
+  // hacia atrás, la hoja anterior vuelve desde la izquierda.
+  function beginTurn(target) {
+    const dir = target > cur ? 1 : -1;
+    const top = dir === 1 ? els[cur] : els[target];
+    const under = dir === 1 ? els[target] : els[cur];
+    (dir === 1 ? under : top).querySelector('.page-content').scrollTop = 0;
+    els.forEach(el => { if (el !== top && el !== under) el.style.opacity = '0'; });
+    under.style.transition = 'none'; under.style.transform = 'none'; under.style.opacity = '1'; under.style.zIndex = '1';
+    top.style.transition = 'none'; top.style.opacity = '1'; top.style.zIndex = '3';
+    turning = { dir, target, top, under, p: 0 };
+    renderTurn(0);
+    Sound.page();
+  }
+
+  function renderTurn(p) {
+    const t = turning;
+    t.p = p;
+    const deg = t.dir === 1 ? -180 * p : -180 * (1 - p);
+    t.top.style.transform = `rotateY(${deg}deg)`;
+    const lift = Math.sin(Math.min(1, Math.abs(deg) / 180) * Math.PI);
+    t.top.style.setProperty('--shade', (lift * 0.45).toFixed(3));
+    t.under.style.setProperty('--shade', ((t.dir === 1 ? 1 - p : p) * 0.35).toFixed(3));
+  }
+
+  function finishTurn(complete, ms = 450) {
+    const t = turning;
+    t.top.style.transition = `transform ${ms}ms cubic-bezier(.3,.7,.4,1)`;
+    renderTurn(complete ? 1 : 0);
+    setTimeout(() => {
+      turning = null;
+      setPage(complete ? t.target : cur);
+      if (complete && t.dir === 1) sparkle(window.innerWidth / 2, window.innerHeight / 2, ['✨', '⭐'], 8);
+    }, ms + 20);
+  }
+
+  function go(i) {
+    i = Math.max(0, Math.min(pages.length - 1, i));
+    if (!started) { setPage(i); return; }
+    if (i === cur || turning) return;
+    beginTurn(i);
+    void turning.top.offsetWidth;
+    finishTurn(true, 850);
   }
 
   $('#prev').onclick = () => go(cur - 1);
@@ -315,17 +362,50 @@
     if (e.key === 'ArrowRight') go(cur + 1);
     if (e.key === 'ArrowLeft') go(cur - 1);
   });
-  let tx = null, ty = null;
-  book.addEventListener('touchstart', e => {
-    if (/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) { tx = null; return; }
-    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
-  }, { passive: true });
-  book.addEventListener('touchend', e => {
-    if (tx === null) return;
-    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(cur + (dx < 0 ? 1 : -1));
-    tx = null;
-  }, { passive: true });
+
+  // Arrastrar con el dedo (o el mouse) desde cualquier parte del libro
+  let drag = null;
+  book.addEventListener('pointerdown', e => {
+    if (turning || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const el = e.target;
+    if (/INPUT|TEXTAREA|SELECT/.test(el.tagName) && document.activeElement === el) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), active: false };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.active) {
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+      if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }   // es scroll vertical
+      const target = cur + (dx < 0 ? 1 : -1);
+      if (target < 0 || target >= pages.length) { drag = null; return; }
+      drag.active = true;
+      try { book.setPointerCapture(e.pointerId); } catch (_) { /* nada */ }
+      beginTurn(target);
+    }
+    e.preventDefault();
+    const w = book.clientWidth * 0.9;
+    const p = Math.max(0, Math.min(1, (turning.dir === 1 ? -dx : dx) / w));
+    drag.lastX = e.clientX;
+    renderTurn(p);
+  }, { passive: false });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    if (!d.active || !turning) return;
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 80);
+    const dt = Math.max(1, performance.now() - d.t);
+    const v = ((d.lastX ?? d.x) - d.x) / dt;          // px por ms
+    const fling = turning.dir === 1 ? v < -0.45 : v > 0.45;
+    finishTurn(turning.p > 0.33 || fling);
+  }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+  document.addEventListener('click', e => {
+    if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; }
+  }, true);
 
   // ---------- Interacciones ----------
   document.addEventListener('input', e => {
