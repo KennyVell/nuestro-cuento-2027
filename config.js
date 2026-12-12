@@ -67,17 +67,18 @@ window.STORY_CONFIG = {
     ]
   },
 
-  // La velada (fecha sugerida: jueves 17 de diciembre de 2026, entre semana hay menos gente en los alumbrados)
-  fecha: "2026-12-17",
-  hora: "4:30 p. m.",
-  lugar: "Las Palmas, con Medellín a nuestros pies",
+  // La velada: miércoles 16 de diciembre de 2026. Kenny la recoge en la oficina (Cortezza, Las Palmas)
+  fecha: "2026-12-16",
+  hora: "5:00 p. m.",
+  lugar: "Te recojo en la oficina (la burrita ya sabe el camino)",
 
   velada: [
     {
-      hora: "4:30 p. m.",
-      icono: "🚗",
-      titulo: "La subida a la montaña",
-      texto: "Subimos en la burrita por Las Palmas mientras la ciudad empieza a encender sus luces. Abrígate bien: arriba hace fresquito (y esta vez se vale abrazar fuerte sin susto).",
+      hora: "5:00 p. m.",
+      icono: "🏍️",
+      titulo: "La princesa sale de la torre",
+      texto: "Kenny y la burrita esperan a la salida de Cortezza. Se cierra el computador, se acaba la jornada: desde aquí, el único pendiente es soñar. Abrígate bien: arriba hace fresquito (y esta vez se vale abrazar fuerte sin susto).",
+      mapa: "Edificio Cortezza Las Palmas Medellín"
     },
     {
       hora: "5:30 p. m.",
