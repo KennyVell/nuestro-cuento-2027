@@ -275,7 +275,7 @@
 
   const SEASONS = [
     { icon: '🌱', months: 'Enero – Marzo', name: 'La aventura del comienzo', ideas: ['Volver a Entrerríos en la burrita', 'Paseo a Guatapé y subir La Piedra', 'Picnic en Parque Arví', 'Clase de cocina juntos'] },
-    { icon: '🌧️', months: 'Abril – Junio', name: 'La aventura de la lluvia', ideas: ['Fin de semana en Jardín, Antioquia', 'Maratón de películas con fuerte', 'Taller de cerámica'] },
+    { icon: '🌧️', months: 'Abril – Junio', name: 'La aventura de la lluvia', ideas: ['Clase de baile juntos', 'Fin de semana en Jardín, Antioquia', 'Maratón de películas con fuerte', 'Taller de cerámica'] },
     { icon: '🌸', months: 'Julio – Septiembre', name: 'La aventura de las flores', ideas: ['Desfile de Silleteros en la Feria de las Flores', 'Viaje a la playa', 'Concierto juntos'] },
     { icon: '✨', months: 'Octubre – Diciembre', name: 'La aventura de las luces', ideas: ['Nuestra 2ª reunión de diciembre', 'Atardecer en Santa Fe de Antioquia', 'Ver alumbrados en un pueblo'] }
   ];
