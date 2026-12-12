@@ -6,26 +6,28 @@ window.STORY_CONFIG = {
 
   el: {
     name: "Kenny",
-    skin: "#a66d4b",
+    skin: "#b87c5a",
     hair: "#1b110c",
-    hairStyle: "curlyTop",   // short | long | longMiddle | curly | curlyTop | bun | curlyLong
+    hairStyle: "curlyFringe", // short | long | longMiddle | curly | curlyTop | curlyFringe | bun | curlyLong
     outfit: "suit",          // suit | dress
-    outfitColor: "#d49a3a",  // chaqueta mostaza
-    pantsColor: "#3b5478",   // jean
-    shirtColor: "#ffffff",
+    outfitColor: "#22242b",  // chaqueta negra
+    pantsColor: "#2b2f3a",
+    shirtColor: "#c2bf9f",   // camisa caqui
     tie: false,
     beard: true,
     earring: true,
+    earringColor: "#eef3f8",  // arete de brillante
     glasses: false
   },
 
   ella: {
     name: "Cata",
-    skin: "#f4d0b4",
-    hair: "#8b5a3a",
+    skin: "#f6d6bf",
+    hair: "#3f261a",
+    hairEnds: "#a8714a",     // puntas más claras
     hairStyle: "longMiddle",
     outfit: "dress",
-    outfitColor: "#c9553f",  // vestido rojo-terracota
+    outfitColor: "#93a487",  // verde salvia
     beard: false,
     glasses: false,
     accessory: "flower"      // flower | none
