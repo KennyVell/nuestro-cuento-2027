@@ -41,7 +41,7 @@ window.STORY_CONFIG = {
     cascoEl: "#26272c",
     cascoElla: "#f4f1ec",
     destino: "Entrerríos",
-    texto: "Ya rodamos juntos en la moto blanca hasta la finca en Entrerríos, la tierra de Cata y su familia: entre montañas, vacas y ese frío rico del altiplano. Y esto apenas empieza… que vengan muchos más kilómetros, viajes y aventuras juntos."
+    texto: "Y un día, la moto blanca tomó el camino hacia las montañas del norte, con Cata abrazada a Kenny y el viento frío colándose por los cascos. Allá, entre neblina y potreros, los esperaba Entrerríos: la finca, la familia, el lugar donde empezó la historia de ella. Fue apenas el primer viaje de carretera… al mapa todavía le quedan muchos caminos por recorrer juntos."
   },
 
   // El primer libro: el que Cata hizo a mano (frases de sus páginas)
