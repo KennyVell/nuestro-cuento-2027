@@ -41,12 +41,12 @@ window.STORY_CONFIG = {
     cascoEl: "#26272c",
     cascoElla: "#f4f1ec",
     destino: "Entrerríos",
-    texto: "Y un día, la moto blanca tomó el camino hacia las montañas del norte, con Cata abrazada a Kenny y el viento frío colándose por los cascos. Allá, entre neblina y potreros, los esperaba Entrerríos: la finca, la familia, el lugar donde empezó la historia de ella. Fue apenas el primer viaje de carretera… al mapa todavía le quedan muchos caminos por recorrer juntos."
+    texto: "Y un día, la burrita tomó el camino hacia las montañas del norte, con Cata bien abrazada a Kenny (un poquito por amor y otro poquito por susto) y el viento frío colándose por los cascos. Allá, entre neblina, potreros y vacas curiosas, los esperaba Entrerríos: la finca, la familia, el lugar donde empezó la historia de ella. Fue apenas el primer viaje de carretera… al mapa todavía le quedan muchos caminos por recorrer juntos."
   },
 
   // El primer libro: el que Cata hizo a mano (frases de sus páginas)
   primerLibro: {
-    inicio: "Hace un tiempo, Cata hizo a mano un libro de páginas negras y letra blanca. Empezaba el día en que Kenny decidió ser «el hombre más valiente y sincero del mundo» y Cata decidió «arrojar todos sus miedos al vacío». Este es el segundo tomo.",
+    inicio: "Hace un tiempo, Cata hizo a mano un libro de páginas negras y letra blanquita. Empezaba el día en que Kenny decidió ser «el hombre más valiente y sincero del mundo» y Cata se animó a «arrojar todos sus miedos al vacío». Este es el segundo tomo… y esta vez lo escribimos a cuatro manos.",
     final: "…sin importar que sea un día soleado o la noche más oscura.",
     recuerdos: [
       { icono: "⚽", titulo: "Los partidos", texto: "…fueron a partidos…" },

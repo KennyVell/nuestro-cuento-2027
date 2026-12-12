@@ -49,7 +49,7 @@
         <div class="letter${S.f.abierta ? ' show' : ''}" id="letter">
           <div class="letter-paper">
             Querida ${esc(N2)}:<br><br>
-            Cuando las montañas de Medellín se visten de luces, quiero invitarte a una reunión muy especial: la más importante del año. Sin jefes, sin correos, sin afanes. Solo tú, yo, y el mapa de todo lo que vamos a vivir en 2027.
+            Cuando las montañas de Medellín se visten de luces, quiero invitarte a una reunión muy especial: la más importante del año. Sin jefes, sin correos, sin afanes (y sin revisar el celular… bueno, solo este libro 😄). Solo tú, yo, y el mapa de todo lo que vamos a vivir en 2027.
             <div class="meta">
               📅 <b>${esc(fechaBonita())}</b><br>
               🕰️ <b>${esc(C.hora)}</b><br>
@@ -89,7 +89,7 @@
       id: 'prelectura',
       html: () => `
         ${head('Capítulo I', 'Antes del viaje')}
-        <p class="narr dropcap">Todo héroe, antes de partir, mira hacia adentro. Estas preguntas se responden por separado, en silencio, y luego se leen en voz alta para empezar la reunión.</p>
+        <p class="narr dropcap">Todo buen viaje empieza mirando hacia adentro. Estas preguntas se responden por separado (sin copiarse 😉) y luego se leen en voz alta para arrancar la reunión.</p>
         ${[
           ['pre.momento', '¿Qué momento de 2026 guardarías en un frasco para siempre?'],
           ['pre.aprendi', '¿Qué aprendí de mí este año?'],
@@ -101,14 +101,14 @@
             <div>${whoTag(C.el, 1)}${field(k + '.el', 'Escribe aquí…')}</div>
             <div>${whoTag(C.ella, -1)}${field(k + '.ella', 'Escribe aquí…')}</div>
           </div>`).join('')}
-        <p class="tip">💡 Ideal: cada uno lo llena días antes desde su celular, y en la velada lo leen juntos.</p>`
+        <p class="tip">💡 Por turnos: mientras uno escribe, el otro mira el paisaje… sin espiar.</p>`
     },
     {
       id: 'velita',
       cls: 'candle-page' + (S.f.velita ? ' lit' : ''),
       html: () => `
         ${head('Capítulo II', 'Una velita para 2027')}
-        <p class="narr dropcap">Este diciembre no pudimos prender velitas juntos. Pero en Antioquia cada velita lleva un deseo… y los deseos no tienen fecha de vencimiento. Así que esta noche prendemos la nuestra, por el sueño que vamos a cumplir en 2027.</p>
+        <p class="narr dropcap">Este diciembre no pudimos prender velitas juntos. Pero en Antioquia cada velita lleva un deseo… y los deseos no tienen fecha de vencimiento. Así que esta noche prendemos la nuestra, un poquito tarde pero con todo el corazón, por el sueño que vamos a cumplir en 2027.</p>
         <div class="candle-stage">
           <svg class="rose" viewBox="0 0 100 210" aria-hidden="true">
             <path d="M50 208 C47 170 53 128 50 84" stroke="#3f7a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
@@ -197,7 +197,7 @@
       id: 'pactos',
       html: () => `
         ${head('Capítulo VI', 'Los pactos inquebrantables')}
-        <p class="narr dropcap">Hay cosas que no se negocian, ni con dragones, ni con trancones, ni con trabajo. Cada uno escribe sus tres no negociables para 2027: lo que necesita para sentirse amado, en paz y siendo uno mismo.</p>
+        <p class="narr dropcap">Hay cosas que no se negocian, ni con dragones, ni con trancones, ni con trabajo. Cada uno escribe sus tres no negociables para 2027: lo que necesita para sentir amor, paz y espacio para seguir siendo quien es.</p>
         <div class="duo" style="gap:30px">
           ${[['el', C.el, 1], ['ella', C.ella, -1]].map(([k, p, d]) => `
             <div class="scroll">
@@ -243,7 +243,7 @@
         </div>
         <h3 class="center">Para llevar en la mochila del viaje</h3>
         <ul class="checklist">
-          ${['Chaqueta (en Las Palmas hace fresquito)', 'Celular cargado con este libro abierto', 'Un bolígrafo de verdad, por si acaso', 'Ganas de soñar sin límites'].map((t, i) => `
+          ${['Chaqueta (en Las Palmas hace fresquito)', 'El iPad cargado, con este libro abierto', 'Un bolígrafo de verdad, por si acaso', 'Ganas de soñar sin límites'].map((t, i) => `
             <li><label><input type="checkbox" data-k="check.${i}" ${S.f['check.' + i] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}
         </ul>`
     },
@@ -274,7 +274,7 @@
   ];
 
   const SEASONS = [
-    { icon: '🌱', months: 'Enero – Marzo', name: 'La aventura del comienzo', ideas: ['Paseo a Guatapé y subir La Piedra', 'Picnic en Parque Arví', 'Clase de cocina juntos'] },
+    { icon: '🌱', months: 'Enero – Marzo', name: 'La aventura del comienzo', ideas: ['Volver a Entrerríos en la burrita', 'Paseo a Guatapé y subir La Piedra', 'Picnic en Parque Arví', 'Clase de cocina juntos'] },
     { icon: '🌧️', months: 'Abril – Junio', name: 'La aventura de la lluvia', ideas: ['Fin de semana en Jardín, Antioquia', 'Maratón de películas con fuerte', 'Taller de cerámica'] },
     { icon: '🌸', months: 'Julio – Septiembre', name: 'La aventura de las flores', ideas: ['Desfile de Silleteros en la Feria de las Flores', 'Viaje a la playa', 'Concierto juntos'] },
     { icon: '✨', months: 'Octubre – Diciembre', name: 'La aventura de las luces', ideas: ['Nuestra 2ª reunión de diciembre', 'Atardecer en Santa Fe de Antioquia', 'Ver alumbrados en un pueblo'] }
