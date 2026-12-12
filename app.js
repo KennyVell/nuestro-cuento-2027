@@ -1,0 +1,501 @@
+(function () {
+  const C = window.STORY_CONFIG;
+  const N1 = C.el.name, N2 = C.ella.name;
+  const KEY = 'nuestro-cuento-2027';
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 9);
+
+  // ---------- Estado (se guarda en este navegador) ----------
+  let S;
+  try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { S = {}; }
+  S.f = S.f || {}; S.dreams = S.dreams || []; S.brillo = S.brillo || []; S.nubes = S.nubes || [];
+  const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+  const field = (k, ph = '', rows = 2) => `<textarea class="ink" data-k="${k}" rows="${rows}" placeholder="${esc(ph)}">${esc(S.f[k])}</textarea>`;
+  const line = (k, ph = '', type = 'text') => `<input class="ink-input" type="${type}" data-k="${k}" placeholder="${esc(ph)}" value="${esc(S.f[k])}">`;
+  const flourish = `<svg class="flourish" viewBox="0 0 180 16"><path d="M2 8 Q45 -2 90 8 T178 8" stroke="#c9973a" fill="none" stroke-width="1.5"/><circle cx="90" cy="8" r="4" fill="#f28fad"/><circle cx="60" cy="5" r="2" fill="#c9973a"/><circle cx="120" cy="11" r="2" fill="#c9973a"/></svg>`;
+  const head = (ch, title) => `<p class="chapter">${ch}</p><h2>${title}</h2>${flourish}`;
+  const whoTag = (p, dir) => `<span class="who">${Characters.single(p, dir)} ${esc(p.name)}</span>`;
+
+  function fechaBonita() {
+    const d = new Date(C.fecha + 'T12:00:00');
+    if (isNaN(d)) return C.fecha;
+    return d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  // ---------- Páginas ----------
+  const pages = [
+    {
+      id: 'portada',
+      html: () => `
+        <p class="chapter" style="margin-top:6px">Un cuento de diciembre · Medellín</p>
+        <h1>${esc(C.titulo)}</h1>
+        ${flourish}
+        ${Characters.couple(C)}
+        <p class="narr">Érase una vez, en la ciudad de la eterna primavera, dos corazones que decidieron dejar de soñar por separado… y empezar a soñar en equipo.</p>
+        <p class="center"><button class="btn gold" data-go="1">Abrir el libro ✨</button></p>`
+    },
+    {
+      id: 'invitacion',
+      html: () => `
+        ${head('Prólogo', 'Una carta sellada')}
+        <div class="envelope${S.f.abierta ? ' open' : ''}" id="envelope" role="button" tabindex="0" aria-label="Abrir la carta">
+          <div class="env-back"></div><div class="env-flap"></div><div class="env-front"></div><div class="seal">♥</div>
+        </div>
+        <p class="hint" id="envhint" ${S.f.abierta ? 'hidden' : ''}>toca el sello…</p>
+        <div class="letter${S.f.abierta ? ' show' : ''}" id="letter">
+          <div class="letter-paper">
+            Querida ${esc(N2)}:<br><br>
+            Cuando las montañas de Medellín se visten de luces, quiero invitarte a una reunión muy especial: la más importante del año. Sin jefes, sin correos, sin afanes. Solo tú, yo, y el mapa de todo lo que vamos a vivir en 2027.
+            <div class="meta">
+              📅 <b>${esc(fechaBonita())}</b><br>
+              🕰️ <b>${esc(C.hora)}</b><br>
+              📍 <b>${esc(C.lugar)}</b>
+            </div>
+            Este libro será nuestra guía. Cada capítulo es una parte de la reunión, y al final lo sellaremos juntos.<br><br>
+            Con todo mi amor,<br>${esc(N1)}
+          </div>
+          <p class="center" style="margin-top:18px">
+            <button class="btn" id="acepto">${S.f.acepto ? '¡Aceptado! 💖' : 'Acepto la aventura 💌'}</button>
+          </p>
+        </div>`
+    },
+    {
+      id: 'prelectura',
+      html: () => `
+        ${head('Capítulo I', 'Antes del viaje')}
+        <p class="narr dropcap">Todo héroe, antes de partir, mira hacia adentro. Estas preguntas se responden por separado, en silencio, y luego se leen en voz alta para empezar la reunión.</p>
+        ${[
+          ['pre.momento', '¿Qué momento de 2026 guardarías en un frasco para siempre?'],
+          ['pre.aprendi', '¿Qué aprendí de mí este año?'],
+          ['pre.necesito', '¿Qué necesito más de nosotros en 2027?'],
+          ['pre.gracias', '¿Qué le agradezco al otro y quizá no le he dicho?']
+        ].map(([k, q]) => `
+          <p class="q">${q}</p>
+          <div class="duo">
+            <div>${whoTag(C.el, 1)}${field(k + '.el', 'Escribe aquí…')}</div>
+            <div>${whoTag(C.ella, -1)}${field(k + '.ella', 'Escribe aquí…')}</div>
+          </div>`).join('')}
+        <p class="tip">💡 Ideal: cada uno lo llena días antes desde su celular, y en la velada lo leen juntos.</p>`
+    },
+    {
+      id: 'suenos',
+      html: () => `
+        ${head('Capítulo II', 'El mapa de los sueños')}
+        <p class="narr dropcap">Si 2027 fuera un cuento perfecto, ¿qué pasaría en él? Primero se sueña en grande. Después, se camina el mapa al revés: desde el final feliz hasta el primer pasito.</p>
+        <div class="add">
+          <input class="ink-input" id="dreamIn" placeholder="Un sueño para los dos…" maxlength="90">
+          <button class="btn small" id="dreamAdd">Soñarlo ✨</button>
+        </div>
+        <div class="chips">
+          ${['Viajar juntos a un lugar nuevo', 'Ahorrar para algo grande', 'Aprender algo los dos', 'Una noche de cita cada semana', 'Vivir juntos / mejorar nuestro hogar', 'Cuidar nuestra salud en equipo']
+            .map(t => `<button class="chip" data-dream="${esc(t)}">${esc(t)}</button>`).join('')}
+        </div>
+        <div id="dreams"></div>`
+    },
+    {
+      id: 'frascos',
+      html: () => `
+        ${head('Capítulo III', 'Estrellas y nubes de 2026')}
+        <p class="narr dropcap">Antes de escribir el próximo capítulo, miramos el que termina. Lo que brilló se guarda como estrella; lo que se nubló, como nube… porque hasta las nubes enseñan algo.</p>
+        <div class="jars">
+          <div class="jar-wrap">
+            <h3>⭐ Lo que brilló</h3>
+            <div class="jar stars" id="jarBrillo"></div>
+            <div class="add"><input class="ink-input" id="inBrillo" placeholder="Algo que salió bonito…" maxlength="80"><button class="btn small gold" data-jar="brillo">+</button></div>
+            <ul class="notes" id="notesBrillo"></ul>
+          </div>
+          <div class="jar-wrap">
+            <h3>☁️ Lo que se nubló</h3>
+            <div class="jar clouds" id="jarNubes"></div>
+            <div class="add"><input class="ink-input" id="inNubes" placeholder="Algo que no salió como queríamos…" maxlength="80"><button class="btn small" data-jar="nubes">+</button></div>
+            <ul class="notes" id="notesNubes"></ul>
+          </div>
+        </div>
+        <p class="q">Y de las nubes aprendimos que…</p>
+        ${field('aprendizaje', 'La lección que nos llevamos…', 3)}`
+    },
+    {
+      id: 'reinos',
+      html: () => `
+        ${head('Capítulo IV', 'Los cinco reinos')}
+        <p class="narr dropcap">Nuestro mundo tiene cinco reinos. Para cada uno: ¿cómo lo sentimos hoy (de 1 a 5 estrellas) y qué intención le ponemos para 2027?</p>
+        <div class="realms">
+          ${REALMS.map((r, i) => `
+            <div class="realm">
+              <div class="icon">${r[0]}</div>
+              <h3>${r[1]}</h3>
+              <p>${r[2]}</p>
+              <div class="rate" data-rate="${i}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${(S.f['rate.' + i] || 0) >= v ? 'on' : ''}" aria-label="${v} estrellas">⭐</button>`).join('')}</div>
+              ${field('reino.' + i, 'Nuestra intención…', 2)}
+            </div>`).join('')}
+        </div>`
+    },
+    {
+      id: 'pactos',
+      html: () => `
+        ${head('Capítulo V', 'Los pactos inquebrantables')}
+        <p class="narr dropcap">Hay cosas que no se negocian, ni con dragones, ni con trancones, ni con trabajo. Cada uno escribe sus tres no negociables para 2027: lo que necesita para sentirse amado, en paz y siendo uno mismo.</p>
+        <div class="duo" style="gap:30px">
+          ${[['el', C.el, 1], ['ella', C.ella, -1]].map(([k, p, d]) => `
+            <div class="scroll">
+              ${whoTag(p, d)}
+              ${[1, 2, 3].map(n => line(`pacto.${k}.${n}`, `${n}. …`)).join('')}
+            </div>`).join('')}
+        </div>
+        <p class="tip">💡 Escuchen sin discutir. Un no negociable no se debate: se cuida.</p>`
+    },
+    {
+      id: 'aventuras',
+      html: () => `
+        ${head('Capítulo VI', 'Cuatro aventuras con fecha')}
+        <p class="narr dropcap">Los sueños sin fecha se quedan en el libro. Por eso, una aventura por cada estación del año, con día ya marcado en el calendario.</p>
+        <div class="seasons">
+          ${SEASONS.map((s, i) => `
+            <div class="season s${i + 1}">
+              <span class="big">${s.icon}</span>
+              <span class="months">${s.months}</span>
+              <h3>${s.name}</h3>
+              ${line(`plan.${i}.fecha`, '', 'date')}
+              ${field(`plan.${i}.que`, '¿Qué haremos?', 2)}
+              <div class="chips">${s.ideas.map(t => `<button class="chip" data-fill="plan.${i}.que" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+            </div>`).join('')}
+        </div>`
+    },
+    {
+      id: 'velada',
+      html: () => `
+        ${head('Capítulo VII', 'La velada')}
+        <p class="narr">El mapa de esta noche, ${esc(fechaBonita())}.</p>
+        <div class="timeline">
+          ${C.velada.map((m, i) => `
+            <div class="moment" style="animation-delay:${0.15 * i + 0.3}s">
+              <span class="dot">${m.icono}</span>
+              <span class="time">${esc(m.hora)}</span>
+              <h3>${esc(m.titulo)}</h3>
+              <p>${esc(m.texto)}</p>
+              ${m.mapa ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.mapa)}" target="_blank" rel="noopener">📍 Ver en el mapa</a>` : ''}
+            </div>`).join('')}
+        </div>
+        <h3 class="center">Para llevar en la mochila del viaje</h3>
+        <ul class="checklist">
+          ${['Chaqueta (en Las Palmas hace fresquito)', 'Celular cargado con este libro abierto', 'Un bolígrafo de verdad, por si acaso', 'Ganas de soñar sin límites'].map((t, i) => `
+            <li><label><input type="checkbox" data-k="check.${i}" ${S.f['check.' + i] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}
+        </ul>`
+    },
+    {
+      id: 'epilogo',
+      cls: 'epilogue',
+      html: () => `
+        ${head('Epílogo', 'Y vivieron…')}
+        <div id="pact"></div>
+        <div class="wax${S.f.sellado ? ' on' : ''}" id="wax">♥</div>
+        <p class="center no-print" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn" id="sellar">${S.f.sellado ? 'Sellado con amor 💋' : 'Sellar con un beso 💋'}</button>
+          <button class="btn gold" id="imprimir">Guardar / imprimir 📜</button>
+        </p>
+        <p class="fin">…felices para siempre,<br>un año a la vez.</p>
+        ${Characters.couple(C)}
+        <p class="center no-print" style="margin-top:24px"><button class="btn ghost" id="reset">Empezar un cuento nuevo</button></p>`,
+      onShow: renderPact
+    }
+  ];
+
+  const REALMS = [
+    ['💞', 'Nosotros', 'Tiempo de calidad, citas, comunicación, detalles.'],
+    ['💰', 'El tesoro', 'Finanzas, ahorro, metas de dinero en pareja.'],
+    ['🌿', 'Bienestar', 'Salud, ejercicio, descanso, paz mental.'],
+    ['🚀', 'Sueños propios', 'Carrera, estudio, proyectos de cada uno.'],
+    ['🏡', 'Hogar y tribu', 'Familia, amigos, casa, mascotas.']
+  ];
+
+  const SEASONS = [
+    { icon: '🌱', months: 'Enero – Marzo', name: 'La aventura del comienzo', ideas: ['Paseo a Guatapé y subir La Piedra', 'Picnic en Parque Arví', 'Clase de cocina juntos'] },
+    { icon: '🌧️', months: 'Abril – Junio', name: 'La aventura de la lluvia', ideas: ['Fin de semana en Jardín, Antioquia', 'Maratón de películas con fuerte', 'Taller de cerámica'] },
+    { icon: '🌸', months: 'Julio – Septiembre', name: 'La aventura de las flores', ideas: ['Desfile de Silleteros en la Feria de las Flores', 'Viaje a la playa', 'Concierto juntos'] },
+    { icon: '✨', months: 'Octubre – Diciembre', name: 'La aventura de las luces', ideas: ['Nuestra 2ª reunión de diciembre', 'Atardecer en Santa Fe de Antioquia', 'Ver alumbrados en un pueblo'] }
+  ];
+
+  // ---------- Construcción ----------
+  const book = $('#book');
+  book.innerHTML = pages.map((p, i) => `<section class="page ${p.cls || ''}" data-i="${i}" aria-label="Página ${i + 1}">${p.html()}</section>`).join('');
+  const els = $$('.page', book);
+  const dots = $('#dots');
+  dots.innerHTML = pages.map((_, i) => `<button aria-label="Ir a la página ${i + 1}" data-go="${i}"></button>`).join('');
+
+  let cur = Math.min(+(localStorage.getItem(KEY + ':p') || 0), pages.length - 1);
+  function go(i) {
+    i = Math.max(0, Math.min(pages.length - 1, i));
+    const forward = i > cur;
+    cur = i;
+    els.forEach((el, k) => {
+      el.classList.toggle('active', k === i);
+      el.classList.toggle('past', k < i);
+      el.classList.toggle('future', k > i);
+    });
+    els[i].scrollTop = 0;
+    $$('button', dots).forEach((b, k) => b.classList.toggle('on', k === i));
+    $('#prev').disabled = i === 0;
+    $('#next').disabled = i === pages.length - 1;
+    localStorage.setItem(KEY + ':p', i);
+    if (pages[i].onShow) pages[i].onShow();
+    if (forward) sparkle(window.innerWidth / 2, window.innerHeight / 2, ['✨', '⭐'], 8);
+  }
+
+  $('#prev').onclick = () => go(cur - 1);
+  $('#next').onclick = () => go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowRight') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  let tx = null, ty = null;
+  book.addEventListener('touchstart', e => {
+    if (/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) { tx = null; return; }
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  book.addEventListener('touchend', e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(cur + (dx < 0 ? 1 : -1));
+    tx = null;
+  }, { passive: true });
+
+  // ---------- Interacciones ----------
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.k) {
+      S.f[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value;
+      save();
+    } else if (t.dataset.dreamId) {
+      const d = S.dreams.find(x => x.id === t.dataset.dreamId);
+      if (d) { d[t.dataset.field] = t.value; save(); }
+    }
+  });
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button, [data-go], #envelope, .token');
+    if (!t) return;
+
+    if (t.dataset.go !== undefined) return go(+t.dataset.go);
+
+    if (t.id === 'envelope') return openLetter();
+    if (t.id === 'acepto') {
+      S.f.acepto = true; save();
+      t.textContent = '¡Aceptado! 💖';
+      const r = t.getBoundingClientRect();
+      sparkle(r.left + r.width / 2, r.top, ['💖', '💕', '💗', '✨', '🌹'], 40);
+      return;
+    }
+
+    if (t.dataset.dream) return addDream(t.dataset.dream);
+    if (t.id === 'dreamAdd') {
+      const inp = $('#dreamIn');
+      if (inp.value.trim()) { addDream(inp.value.trim()); inp.value = ''; }
+      return;
+    }
+    if (t.dataset.delDream) {
+      e.preventDefault();
+      S.dreams = S.dreams.filter(d => d.id !== t.dataset.delDream); save(); renderDreams();
+      return;
+    }
+
+    if (t.dataset.jar) return addToJar(t.dataset.jar);
+    if (t.dataset.delNote) {
+      const [jar, idx] = t.dataset.delNote.split(':');
+      S[jar].splice(+idx, 1); save(); renderJars();
+      return;
+    }
+
+    if (t.parentElement && t.parentElement.dataset.rate !== undefined) {
+      const i = t.parentElement.dataset.rate, v = +t.dataset.v;
+      S.f['rate.' + i] = v; save();
+      $$('button', t.parentElement).forEach(b => b.classList.toggle('on', +b.dataset.v <= v));
+      const r = t.getBoundingClientRect();
+      sparkle(r.left, r.top, ['⭐'], 4 + v);
+      return;
+    }
+
+    if (t.dataset.fill) {
+      const ta = $(`[data-k="${t.dataset.fill}"]`);
+      ta.value = t.dataset.v; S.f[t.dataset.fill] = t.dataset.v; save();
+      return;
+    }
+
+    if (t.id === 'sellar') {
+      S.f.sellado = true; save();
+      $('#wax').classList.add('on');
+      t.textContent = 'Sellado con amor 💋';
+      sparkle(window.innerWidth / 2, window.innerHeight / 2, ['💋', '💖', '✨', '⭐', '💕', '🎆'], 70);
+      return;
+    }
+    if (t.id === 'imprimir') return window.print();
+    if (t.id === 'reset') {
+      if (confirm('¿Borrar todo lo escrito en este libro y empezar de nuevo?')) {
+        localStorage.removeItem(KEY); localStorage.removeItem(KEY + ':p'); location.reload();
+      }
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'dreamIn') $('#dreamAdd').click();
+    if (e.target.id === 'inBrillo') $('[data-jar="brillo"]').click();
+    if (e.target.id === 'inNubes') $('[data-jar="nubes"]').click();
+    if (e.target.id === 'envelope') openLetter();
+  });
+
+  function openLetter() {
+    const env = $('#envelope');
+    if (env.classList.contains('open')) return;
+    env.classList.add('open');
+    $('#envhint').hidden = true;
+    S.f.abierta = true; save();
+    const r = env.getBoundingClientRect();
+    sparkle(r.left + r.width / 2, r.top + r.height / 2, ['💌', '✨', '💗'], 24);
+    setTimeout(() => $('#letter').classList.add('show'), 500);
+  }
+
+  // ---------- Sueños ----------
+  function addDream(t) {
+    S.dreams.push({ id: uid(), t, fin: '', mitad: '', paso: '' });
+    save(); renderDreams(true);
+  }
+  function renderDreams(openLast) {
+    const box = $('#dreams');
+    if (!S.dreams.length) { box.innerHTML = `<p class="tip">Aún no hay sueños en el mapa. Escriban el primero o toquen una idea ☝️</p>`; return; }
+    box.innerHTML = S.dreams.map((d, i) => `
+      <details class="dream" ${openLast && i === S.dreams.length - 1 ? 'open' : ''}>
+        <summary><span>✨ ${esc(d.t)}</span><button class="x" data-del-dream="${d.id}" aria-label="Quitar sueño">✕</button></summary>
+        <div class="steps">
+          <div class="step" data-i="🏁"><label>Diciembre 2027 — lo logramos cuando…</label>
+            <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="fin">${esc(d.fin)}</textarea></div>
+          <div class="step" data-i="🌗"><label>Junio 2027 — a mitad de camino vamos por…</label>
+            <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="mitad">${esc(d.mitad)}</textarea></div>
+          <div class="step" data-i="🌱"><label>Enero 2027 — el primer pasito es…</label>
+            <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="paso">${esc(d.paso)}</textarea></div>
+        </div>
+      </details>`).join('');
+  }
+
+  // ---------- Frascos ----------
+  function addToJar(jar) {
+    const inp = jar === 'brillo' ? $('#inBrillo') : $('#inNubes');
+    const v = inp.value.trim();
+    if (!v) { inp.focus(); return; }
+    S[jar].push(v); inp.value = ''; save(); renderJars(jar);
+  }
+  function renderJars(fresh) {
+    [['brillo', '#jarBrillo', '#notesBrillo', ['⭐', '🌟', '✨']], ['nubes', '#jarNubes', '#notesNubes', ['☁️', '🌥️', '☁️']]].forEach(([k, jarSel, listSel, icons]) => {
+      const jar = $(jarSel);
+      jar.innerHTML = S[k].map((t, i) => {
+        const x = 12 + ((i * 47) % 130), y = 190 - Math.floor(i / 4) * 28 - ((i * 13) % 14);
+        const anim = fresh === k && i === S[k].length - 1 ? '' : 'animation:none;';
+        return `<span class="token" title="${esc(t)}" style="left:${x}px;top:${Math.max(24, y)}px;${anim}">${icons[i % 3]}</span>`;
+      }).join('');
+      $(listSel).innerHTML = S[k].map((t, i) => `<li><span>${esc(t)}</span><button data-del-note="${k}:${i}" aria-label="Quitar">✕</button></li>`).join('');
+    });
+  }
+
+  // ---------- Epílogo ----------
+  function renderPact() {
+    const list = arr => {
+      const a = arr.filter(x => x && String(x).trim());
+      return a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="empty">(página por escribir)</p>`;
+    };
+    const fmt = f => { if (!f) return ''; const d = new Date(f + 'T12:00:00'); return isNaN(d) ? f : d.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }); };
+    $('#pact').innerHTML = `
+      <div class="pact">
+        <p class="narr" style="margin-bottom:6px">Nosotros, <b>${esc(N1)}</b> y <b>${esc(N2)}</b>, en Medellín, el ${esc(fechaBonita())}, prometimos escribir juntos este capítulo:</p>
+        <h3>✨ Nuestros sueños</h3>${list(S.dreams.map(d => d.t + (d.paso ? ` — primer paso: ${d.paso}` : '')))}
+        <h3>👑 Los cinco reinos</h3>${list(REALMS.map((r, i) => S.f['reino.' + i] ? `${r[0]} ${r[1]}: ${S.f['reino.' + i]}` : ''))}
+        <h3>📜 Pactos de ${esc(N1)}</h3>${list([1, 2, 3].map(n => S.f[`pacto.el.${n}`]))}
+        <h3>📜 Pactos de ${esc(N2)}</h3>${list([1, 2, 3].map(n => S.f[`pacto.ella.${n}`]))}
+        <h3>🗓️ Nuestras cuatro aventuras</h3>${list(SEASONS.map((s, i) => S.f[`plan.${i}.que`] ? `${s.icon} ${fmt(S.f[`plan.${i}.fecha`]) || s.months}: ${S.f[`plan.${i}.que`]}` : ''))}
+        <h3>⭐ De 2026 nos llevamos</h3>${list(S.brillo)}
+      </div>`;
+  }
+
+  // ---------- Efectos ----------
+  const fx = $('#fx');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function sparkle(x, y, icons, n) {
+    if (reduce) return;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('span');
+      s.className = 'particle';
+      s.textContent = icons[i % icons.length];
+      s.style.left = x + 'px'; s.style.top = y + 'px';
+      s.style.fontSize = 14 + Math.random() * 20 + 'px';
+      fx.appendChild(s);
+      const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 220;
+      s.animate([
+        { transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 },
+        { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d - 60}px) scale(1) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: .6 },
+        { transform: `translate(${Math.cos(a) * d * 1.2}px, ${Math.sin(a) * d + 120}px) scale(.6)`, opacity: 0 }
+      ], { duration: 1400 + Math.random() * 900, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => s.remove();
+    }
+  }
+
+  // Cielo estrellado con estrellas fugaces
+  (function sky() {
+    const cv = $('#sky'), ctx = cv.getContext('2d');
+    let W, H, stars = [], shoot = null;
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
+      stars = Array.from({ length: Math.round(innerWidth * innerHeight / 5000) }, () => ({
+        x: Math.random() * W, y: Math.random() * H * .8, r: (Math.random() * 1.3 + .3) * dpr, p: Math.random() * 6, s: .5 + Math.random() * 1.5
+      }));
+    }
+    resize(); addEventListener('resize', resize);
+    function frame(t) {
+      ctx.clearRect(0, 0, W, H);
+      for (const s of stars) {
+        ctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(t / 1000 * s.s + s.p));
+        ctx.fillStyle = '#fff6dd';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+      }
+      if (!shoot && Math.random() < .004) shoot = { x: Math.random() * W * .7, y: Math.random() * H * .3, l: 0 };
+      if (shoot) {
+        shoot.l += 1;
+        const len = 120, x = shoot.x + shoot.l * 14, y = shoot.y + shoot.l * 6;
+        const g = ctx.createLinearGradient(x, y, x - len, y - len * .43);
+        g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(1, 'rgba(255,240,200,0)');
+        ctx.globalAlpha = Math.max(0, 1 - shoot.l / 50);
+        ctx.strokeStyle = g; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len, y - len * .43); ctx.stroke();
+        if (shoot.l > 50) shoot = null;
+      }
+      ctx.globalAlpha = 1;
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  // Silueta de Medellín: montañas, lucecitas de las laderas y el metrocable
+  (function city() {
+    const W = 1600, H = 260;
+    let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">`;
+    s += `<path d="M0 120 Q200 40 380 110 T760 90 T1150 70 T1600 110 V260 H0Z" fill="#2a2160"/>`;
+    s += `<path d="M0 165 Q160 110 340 155 T700 145 T1080 135 T1600 155 V260 H0Z" fill="#1f1850"/>`;
+    const cols = ['#ffd27a', '#ffb85c', '#fff1c1', '#ff9fb8'];
+    for (let i = 0; i < 320; i++) {
+      const x = Math.random() * W, y = 165 + Math.random() * 90;
+      s += `<circle class="light" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1 + Math.random() * 1.4).toFixed(1)}" fill="${cols[i % 4]}" style="animation-delay:${(Math.random() * 3).toFixed(2)}s"/>`;
+    }
+    s += `<path id="cable" d="M930 200 L1500 80" stroke="#8c86c8" stroke-width="1.4" fill="none"/>`;
+    for (let i = 0; i < 4; i++) {
+      s += `<g><rect x="-7" y="2" width="14" height="10" rx="2" fill="#f5c96a"/><line x1="0" y1="0" x2="0" y2="2" stroke="#8c86c8"/>
+        <animateMotion dur="48s" repeatCount="indefinite" begin="-${i * 12}s"><mpath href="#cable"/></animateMotion></g>`;
+    }
+    s += `<path d="M0 228 Q300 196 620 222 T1250 212 T1600 228 V260 H0Z" fill="#140f33"/>`;
+    $('#city').innerHTML = s + '</svg>';
+  })();
+
+  renderDreams();
+  renderJars();
+  go(cur);
+})();
