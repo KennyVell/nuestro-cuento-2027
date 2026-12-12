@@ -5,29 +5,53 @@ window.STORY_CONFIG = {
   titulo: "Nuestro Cuento 2027",
 
   el: {
-    name: "Él",
-    skin: "#e2b08a",
-    hair: "#2b1d16",
-    hairStyle: "short",      // short | long | curly | bun | curlyLong
+    name: "Kenny",
+    skin: "#a66d4b",
+    hair: "#1b110c",
+    hairStyle: "curlyTop",   // short | long | longMiddle | curly | curlyTop | bun | curlyLong
     outfit: "suit",          // suit | dress
-    outfitColor: "#2f4b84",
-    pantsColor: "#22263b",
-    shirtColor: "#fff8ec",
-    accentColor: "#c9405e",  // corbata
-    beard: false,
+    outfitColor: "#d49a3a",  // chaqueta mostaza
+    pantsColor: "#3b5478",   // jean
+    shirtColor: "#ffffff",
+    tie: false,
+    beard: true,
+    earring: true,
     glasses: false
   },
 
   ella: {
-    name: "Ella",
-    skin: "#f1c6a3",
-    hair: "#5b3322",
-    hairStyle: "long",
+    name: "Cata",
+    skin: "#f4d0b4",
+    hair: "#8b5a3a",
+    hairStyle: "longMiddle",
     outfit: "dress",
-    outfitColor: "#d9577f",
+    outfitColor: "#c9553f",  // vestido rojo-terracota
     beard: false,
     glasses: false,
     accessory: "flower"      // flower | none
+  },
+
+  // El primer libro: el que Cata hizo a mano (frases de sus páginas)
+  primerLibro: {
+    inicio: "Hace un tiempo, Cata hizo a mano un libro de páginas negras y letra blanca. Empezaba el día en que Kenny decidió ser «el hombre más valiente y sincero del mundo» y Cata decidió «arrojar todos sus miedos al vacío». Este es el segundo tomo.",
+    final: "…sin importar que sea un día soleado o la noche más oscura.",
+    recuerdos: [
+      { icono: "⚽", titulo: "Los partidos", texto: "…fueron a partidos…" },
+      { icono: "✈️", titulo: "Los viajes", texto: "…viajaron…" },
+      { icono: "🏍️", titulo: "La moto", texto: "…y montaron mucho en moto… aunque Cata tenía miedo." },
+      { icono: "👕", titulo: "Iguales", texto: "…se vistieron igual…" },
+      { icono: "📺", titulo: "Famosos", texto: "…salieron en televisión…" },
+      { icono: "🦎", titulo: "Las iguanas", texto: "…fueron a ver iguanas…" },
+      { icono: "🎓", titulo: "La U", texto: "…vivieron su último día en la U." },
+      { icono: "💼", titulo: "A trabajar", texto: "…y empezaron a trabajar." },
+      { icono: "🎤", titulo: "El primer concierto", texto: "…fueron a su primer concierto…" },
+      { icono: "🍪", titulo: "Las galletas", texto: "…encontraron personajes iguales a ellos, hasta en las galletas." },
+      { icono: "🎳", titulo: "Los bolos", texto: "…fueron a bolos…" },
+      { icono: "🎆", titulo: "Año Nuevo", texto: "…celebraron juntos Año Nuevo." },
+      { icono: "💒", titulo: "La boda", texto: "…y hasta fueron a una boda." },
+      { icono: "🍦", titulo: "El helado", texto: "…con el amor que le tiene Kenny al helado de avellanas de C&W." },
+      { icono: "💋", titulo: "El secreto", texto: "«Besitos en las pompis»" }
+    ]
   },
 
   // La velada (fecha sugerida: jueves 17 de diciembre de 2026, entre semana hay menos gente en los alumbrados)

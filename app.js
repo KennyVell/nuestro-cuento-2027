@@ -29,13 +29,14 @@
   const pages = [
     {
       id: 'portada',
-      html: () => `
+      cls: 'cover',
+      html: () => `<div class="cover-inner">
         <p class="chapter" style="margin-top:6px">Un cuento de diciembre · Medellín</p>
         <h1>${esc(C.titulo)}</h1>
         ${flourish}
         ${Characters.couple(C)}
         <p class="narr">Érase una vez, en la ciudad de la eterna primavera, dos corazones que decidieron dejar de soñar por separado… y empezar a soñar en equipo.</p>
-        <p class="center"><button class="btn gold" data-go="1">Abrir el libro ✨</button></p>`
+        <p class="center"><button class="btn gold" data-go="1">Abrir el libro ✨</button></p></div>`
     },
     {
       id: 'invitacion',
@@ -61,6 +62,28 @@
             <button class="btn" id="acepto">${S.f.acepto ? '¡Aceptado! 💖' : 'Acepto la aventura 💌'}</button>
           </p>
         </div>`
+    },
+    {
+      id: 'primer-libro',
+      html: () => {
+        const L = C.primerLibro;
+        if (!L) return '';
+        return `
+        ${head('Capítulo 0', 'El primer libro')}
+        <p class="narr dropcap">${esc(L.inicio)}</p>
+        <p class="center hint" style="font-size:1.2rem">toca cada recuerdo ✨</p>
+        <div class="memories">
+          ${L.recuerdos.map((r, i) => `
+            <button class="memory" style="--d:${i * 0.06}s" aria-label="${esc(r.titulo)}">
+              <span class="m-in">
+                <span class="m-front"><span class="m-icon">${r.icono}</span><span class="m-title">${esc(r.titulo)}</span></span>
+                <span class="m-back">${esc(r.texto)}</span>
+              </span>
+            </button>`).join('')}
+        </div>
+        <p class="narr" style="margin-top:22px">${esc(L.final)}</p>
+        <p class="narr" style="font-style:normal;font-weight:700">Y ahora, ${esc(N2)}… viene la parte que todavía no está escrita.</p>`;
+      }
     },
     {
       id: 'prelectura',
@@ -278,6 +301,15 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('button, [data-go], #envelope, .token');
     if (!t) return;
+
+    if (t.classList.contains('memory')) {
+      t.classList.toggle('flipped');
+      if (t.classList.contains('flipped')) {
+        const r = t.getBoundingClientRect();
+        sparkle(r.left + r.width / 2, r.top + r.height / 2, ['💕', '✨'], 6);
+      }
+      return;
+    }
 
     if (t.dataset.go !== undefined) return go(+t.dataset.go);
 

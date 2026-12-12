@@ -23,7 +23,7 @@
     const s = p.skin, h = p.hair, hd = shade(h, -0.25), o = p.outfitColor, od = shade(o, -0.25);
     const pants = p.pantsColor || shade(o, -0.45);
     const style = p.hairStyle || 'short';
-    const isLong = style === 'long' || style === 'curlyLong';
+    const isLong = style === 'long' || style === 'curlyLong' || style === 'longMiddle';
     let g = '';
 
     // Pelo de atrás (largo)
@@ -65,6 +65,14 @@
     // Cabeza: pelo de base
     g += `<circle cx="${cx}" cy="${isLong ? 90 : 87}" r="${isLong ? 54 : 51}" fill="${h}"/>`;
     if (style === 'bun') g += `<circle cx="${cx}" cy="34" r="20" fill="${h}"/>`;
+    if (style === 'curlyTop') {
+      // Afro recogido arriba: un copo de rizos sobre la cabeza
+      const curls = [[0, 26, 17], [-20, 32, 15], [20, 32, 15], [-34, 46, 13], [34, 46, 13], [-11, 14, 13], [11, 14, 13], [0, 44, 16], [-24, 52, 12], [24, 52, 12]];
+      for (const [dx, y, r] of curls) g += `<circle cx="${cx + dx}" cy="${y}" r="${r}" fill="${h}"/>`;
+      for (const [dx, y] of [[-14, 20], [12, 28], [-26, 42], [26, 40], [2, 36]]) {
+        g += `<path d="M${cx + dx - 5} ${y} q5 -6 10 0" stroke="${shade(h, 0.25)}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+      }
+    }
     if (style === 'curly' || style === 'curlyLong') {
       for (let i = 0; i < 9; i++) {
         const a = Math.PI + (i / 8) * Math.PI;
@@ -76,13 +84,23 @@
     g += `<circle cx="${cx - 46}" cy="108" r="8" fill="${s}"/><circle cx="${cx + 46}" cy="108" r="8" fill="${s}"/>`;
     g += `<ellipse cx="${cx}" cy="104" rx="46" ry="44" fill="${s}"/>`;
 
-    // Barba
+    // Barba y bigote
     if (p.beard) {
-      g += `<path d="M${cx - 45} 108 Q${cx - 42} 152 ${cx} 154 Q${cx + 42} 152 ${cx + 45} 108 Q${cx + 34} 140 ${cx} 141 Q${cx - 34} 140 ${cx - 45} 108 Z" fill="${h}" opacity=".85"/>`;
+      g += `<path d="M${cx - 45} 108 Q${cx - 42} 149 ${cx} 151 Q${cx + 42} 149 ${cx + 45} 108 Q${cx + 38} 138 ${cx + 12} 141 Q${cx} 143 ${cx - 12} 141 Q${cx - 38} 138 ${cx - 45} 108 Z" fill="${h}" opacity=".85"/>`;
+      g += `<path d="M${cx - 11} 120 Q${cx} 115 ${cx + 11} 120" stroke="${h}" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".9"/>`;
     }
+    if (p.earring) g += `<circle cx="${cx - 47}" cy="118" r="3" fill="#f5c96a" stroke="#c9973a" stroke-width="1"/>`;
 
     // Flequillo
-    if (isLong) {
+    if (style === 'longMiddle') {
+      g += `<path d="M${cx - 49} 116 C${cx - 58} 40 ${cx + 58} 40 ${cx + 49} 116 C${cx + 46} 84 ${cx + 24} 64 ${cx} 60 C${cx - 24} 64 ${cx - 46} 84 ${cx - 49} 116 Z" fill="${h}"/>`;
+      g += `<path d="M${cx} 44 L${cx} 60" stroke="${hd}" stroke-width="2"/>`;
+      g += `<path d="M${cx - 48} 100 Q${cx - 60} 156 ${cx - 42} 184 Q${cx - 40} 142 ${cx - 41} 104 Z" fill="${h}"/>`;
+      g += `<path d="M${cx + 48} 100 Q${cx + 60} 156 ${cx + 42} 184 Q${cx + 40} 142 ${cx + 41} 104 Z" fill="${h}"/>`;
+      g += `<path d="M${cx - 30} 58 Q${cx - 44} 80 ${cx - 46} 110 M${cx + 30} 58 Q${cx + 44} 80 ${cx + 46} 110" stroke="${shade(h, 0.2)}" stroke-width="2" fill="none" opacity=".7"/>`;
+    } else if (style === 'curlyTop') {
+      g += `<path d="M${cx - 47} 100 C${cx - 50} 56 ${cx + 50} 56 ${cx + 47} 100 C${cx + 42} 80 ${cx + 22} 72 ${cx} 73 C${cx - 22} 72 ${cx - 42} 80 ${cx - 47} 100 Z" fill="${h}"/>`;
+    } else if (isLong) {
       g += `<path d="M${cx - 49} 114 C${cx - 58} 42 ${cx + 58} 42 ${cx + 49} 114 C${cx + 43} 88 ${cx + 27} 74 ${cx + 8} 70 C${cx - 14} 84 ${cx - 38} 90 ${cx - 49} 114 Z" fill="${h}"/>`;
       g += `<path d="M${cx - 48} 100 Q${cx - 58} 152 ${cx - 40} 176 Q${cx - 40} 140 ${cx - 40} 104 Z" fill="${h}"/>`;
       g += `<path d="M${cx + 48} 100 Q${cx + 58} 152 ${cx + 40} 176 Q${cx + 40} 140 ${cx + 40} 104 Z" fill="${h}"/>`;
