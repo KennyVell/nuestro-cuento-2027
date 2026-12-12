@@ -15,7 +15,7 @@ window.STORY_CONFIG = {
     shirtColor: "#c2bf9f",   // camisa caqui
     tie: false,
     beard: true,
-    earring: true,
+    earring: false,
     earringColor: "#eef3f8",  // arete de brillante
     glasses: false
   },
