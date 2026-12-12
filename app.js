@@ -104,9 +104,46 @@
         <p class="tip">💡 Ideal: cada uno lo llena días antes desde su celular, y en la velada lo leen juntos.</p>`
     },
     {
+      id: 'velita',
+      cls: 'candle-page' + (S.f.velita ? ' lit' : ''),
+      html: () => `
+        ${head('Capítulo II', 'Una velita para 2027')}
+        <p class="narr dropcap">Este diciembre no pudimos prender velitas juntos. Pero en Antioquia cada velita lleva un deseo… y los deseos no tienen fecha de vencimiento. Así que esta noche prendemos la nuestra, por el sueño que vamos a cumplir en 2027.</p>
+        <div class="candle-stage">
+          <svg class="rose" viewBox="0 0 100 210" aria-hidden="true">
+            <path d="M50 208 C47 170 53 128 50 84" stroke="#3f7a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M50 146 C30 136 22 118 26 110 C40 114 48 128 50 146Z" fill="#4f9a45"/>
+            <path d="M50 168 C70 160 80 144 76 136 C62 140 52 154 50 168Z" fill="#4f9a45"/>
+            <path d="M49 120 l-6 -4 M51 180 l6 -3" stroke="#3f7a3a" stroke-width="2"/>
+            <g transform="translate(50 62)">
+              <ellipse rx="27" ry="23" fill="#a5102f"/>
+              <path d="M-26 2 C-20 24 20 26 27 0 C18 15 -16 15 -26 2Z" fill="#8e0c2b"/>
+              <path d="M-25 0 C-27 -27 0 -33 6 -19 C-10 -23 -18 -11 -25 0Z" fill="#d61f4c"/>
+              <path d="M25 -2 C27 -27 -2 -31 -8 -17 C8 -21 18 -11 25 -2Z" fill="#c4163f"/>
+              <path d="M-15 5 C-11 -17 15 -17 15 3 C7 -8 -7 -8 -15 5Z" fill="#e0335f"/>
+              <path d="M-8 -3 C-4 -12 8 -10 6 -1" stroke="#8e0c2b" stroke-width="2" fill="none"/>
+              <path d="M-4 -6 C0 -9 4 -7 3 -4" stroke="#8e0c2b" stroke-width="1.5" fill="none"/>
+            </g>
+          </svg>
+          <button class="candle${S.f.velita ? ' lit' : ''}" id="candle" aria-label="Prender la velita">
+            <span class="glow"></span><span class="flame"></span><span class="wick"></span><span class="cwax"></span>
+          </button>
+        </div>
+        <div class="center" id="giftWrap" ${S.f.regalo ? 'hidden' : ''}><button class="btn" id="gift">Antes de prenderla… 🎁</button></div>
+        <div id="giftMsg" class="gift-msg" ${S.f.regalo && !S.f.velita ? '' : 'hidden'}>
+          Mira a ${esc(N1)} 👀<br><small>…tiene algo para ti.</small>
+          <p class="hint" style="margin:10px 0 0">luego toca la velita para prenderla 🕯️</p>
+        </div>
+        <div id="wishBox" ${S.f.velita ? '' : 'hidden'}>
+          <p class="narr">Esta llama es para el sueño que más queremos cumplir juntos en 2027:</p>
+          ${field('deseo', 'Nuestro deseo…', 2)}
+          <p class="narr">Y la rosa, para recordar que lo más bonito se cuida un poquito todos los días. 🌹</p>
+        </div>`
+    },
+    {
       id: 'suenos',
       html: () => `
-        ${head('Capítulo II', 'El mapa de los sueños')}
+        ${head('Capítulo III', 'El mapa de los sueños')}
         <p class="narr dropcap">Si 2027 fuera un cuento perfecto, ¿qué pasaría en él? Primero se sueña en grande. Después, se camina el mapa al revés: desde el final feliz hasta el primer pasito.</p>
         <div class="add">
           <input class="ink-input" id="dreamIn" placeholder="Un sueño para los dos…" maxlength="90">
@@ -121,7 +158,7 @@
     {
       id: 'frascos',
       html: () => `
-        ${head('Capítulo III', 'Estrellas y nubes de 2026')}
+        ${head('Capítulo IV', 'Estrellas y nubes de 2026')}
         <p class="narr dropcap">Antes de escribir el próximo capítulo, miramos el que termina. Lo que brilló se guarda como estrella; lo que se nubló, como nube… porque hasta las nubes enseñan algo.</p>
         <div class="jars">
           <div class="jar-wrap">
@@ -143,7 +180,7 @@
     {
       id: 'reinos',
       html: () => `
-        ${head('Capítulo IV', 'Los cinco reinos')}
+        ${head('Capítulo V', 'Los cinco reinos')}
         <p class="narr dropcap">Nuestro mundo tiene cinco reinos. Para cada uno: ¿cómo lo sentimos hoy (de 1 a 5 estrellas) y qué intención le ponemos para 2027?</p>
         <div class="realms">
           ${REALMS.map((r, i) => `
@@ -159,7 +196,7 @@
     {
       id: 'pactos',
       html: () => `
-        ${head('Capítulo V', 'Los pactos inquebrantables')}
+        ${head('Capítulo VI', 'Los pactos inquebrantables')}
         <p class="narr dropcap">Hay cosas que no se negocian, ni con dragones, ni con trancones, ni con trabajo. Cada uno escribe sus tres no negociables para 2027: lo que necesita para sentirse amado, en paz y siendo uno mismo.</p>
         <div class="duo" style="gap:30px">
           ${[['el', C.el, 1], ['ella', C.ella, -1]].map(([k, p, d]) => `
@@ -173,7 +210,7 @@
     {
       id: 'aventuras',
       html: () => `
-        ${head('Capítulo VI', 'Cuatro aventuras con fecha')}
+        ${head('Capítulo VII', 'Cuatro aventuras con fecha')}
         <p class="narr dropcap">Los sueños sin fecha se quedan en el libro. Por eso, una aventura por cada estación del año, con día ya marcado en el calendario.</p>
         <div class="seasons">
           ${SEASONS.map((s, i) => `
@@ -190,7 +227,7 @@
     {
       id: 'velada',
       html: () => `
-        ${head('Capítulo VII', 'La velada')}
+        ${head('Capítulo VIII', 'La velada')}
         <p class="narr">El mapa de esta noche, ${esc(fechaBonita())}.</p>
         <div class="timeline">
           ${C.velada.map((m, i) => `
@@ -248,10 +285,13 @@
   const dots = $('#dots');
   dots.innerHTML = pages.map((_, i) => `<button aria-label="Ir a la página ${i + 1}" data-go="${i}"></button>`).join('');
 
+  let started = false;
   let cur = Math.min(+(localStorage.getItem(KEY + ':p') || 0), pages.length - 1);
   function go(i) {
     i = Math.max(0, Math.min(pages.length - 1, i));
     const forward = i > cur;
+    const prevPage = started ? cur : null;
+    started = true;
     cur = i;
     els.forEach((el, k) => {
       el.classList.toggle('active', k === i);
@@ -264,6 +304,7 @@
     $('#next').disabled = i === pages.length - 1;
     localStorage.setItem(KEY + ':p', i);
     if (pages[i].onShow) pages[i].onShow();
+    if (prevPage !== null && prevPage !== i) Sound.page();
     if (forward) sparkle(window.innerWidth / 2, window.innerHeight / 2, ['✨', '⭐'], 8);
   }
 
@@ -304,6 +345,7 @@
 
     if (t.classList.contains('memory')) {
       t.classList.toggle('flipped');
+      Sound.soft();
       if (t.classList.contains('flipped')) {
         const r = t.getBoundingClientRect();
         sparkle(r.left + r.width / 2, r.top + r.height / 2, ['💕', '✨'], 6);
@@ -315,12 +357,23 @@
 
     if (t.id === 'envelope') return openLetter();
     if (t.id === 'acepto') {
-      S.f.acepto = true; save();
+      S.f.acepto = true; save(); Sound.chime();
       t.textContent = '¡Aceptado! 💖';
       const r = t.getBoundingClientRect();
       sparkle(r.left + r.width / 2, r.top, ['💖', '💕', '💗', '✨', '🌹'], 40);
       return;
     }
+
+    if (t.id === 'gift') {
+      S.f.regalo = true; save();
+      $('#giftWrap').hidden = true;
+      $('#giftMsg').hidden = false;
+      Sound.gift();
+      const r = t.getBoundingClientRect();
+      sparkle(r.left + r.width / 2, r.top, ['🌹', '💝', '✨', '💕'], 30);
+      return;
+    }
+    if (t.id === 'candle') return lightCandle(t);
 
     if (t.dataset.dream) return addDream(t.dataset.dream);
     if (t.id === 'dreamAdd') {
@@ -346,7 +399,7 @@
       S.f['rate.' + i] = v; save();
       $$('button', t.parentElement).forEach(b => b.classList.toggle('on', +b.dataset.v <= v));
       const r = t.getBoundingClientRect();
-      sparkle(r.left, r.top, ['⭐'], 4 + v);
+      sparkle(r.left, r.top, ['⭐'], 4 + v); Sound.soft();
       return;
     }
 
@@ -357,7 +410,7 @@
     }
 
     if (t.id === 'sellar') {
-      S.f.sellado = true; save();
+      S.f.sellado = true; save(); Sound.seal();
       $('#wax').classList.add('on');
       t.textContent = 'Sellado con amor 💋';
       sparkle(window.innerWidth / 2, window.innerHeight / 2, ['💋', '💖', '✨', '⭐', '💕', '🎆'], 70);
@@ -379,12 +432,25 @@
     if (e.target.id === 'envelope') openLetter();
   });
 
+  function lightCandle(c) {
+    if (c.classList.contains('lit')) return;
+    c.classList.add('lit');
+    c.closest('.page').classList.add('lit');
+    S.f.velita = true; S.f.regalo = true; save();
+    $('#giftWrap').hidden = true;
+    $('#giftMsg').hidden = true;
+    Sound.candle();
+    const r = c.getBoundingClientRect();
+    setTimeout(() => sparkle(r.left + r.width / 2, r.top + 30, ['✨', '⭐', '🌟', '💛'], 26), 400);
+    setTimeout(() => { const w = $('#wishBox'); w.hidden = false; w.classList.add('fade-in'); }, 1400);
+  }
+
   function openLetter() {
     const env = $('#envelope');
     if (env.classList.contains('open')) return;
     env.classList.add('open');
     $('#envhint').hidden = true;
-    S.f.abierta = true; save();
+    S.f.abierta = true; save(); Sound.chime();
     const r = env.getBoundingClientRect();
     sparkle(r.left + r.width / 2, r.top + r.height / 2, ['💌', '✨', '💗'], 24);
     setTimeout(() => $('#letter').classList.add('show'), 500);
@@ -392,7 +458,7 @@
 
   // ---------- Sueños ----------
   function addDream(t) {
-    S.dreams.push({ id: uid(), t, fin: '', mitad: '', paso: '' });
+    S.dreams.push({ id: uid(), t, fin: '', mitad: '', paso: '' }); Sound.chime();
     save(); renderDreams(true);
   }
   function renderDreams(openLast) {
@@ -417,7 +483,7 @@
     const inp = jar === 'brillo' ? $('#inBrillo') : $('#inNubes');
     const v = inp.value.trim();
     if (!v) { inp.focus(); return; }
-    S[jar].push(v); inp.value = ''; save(); renderJars(jar);
+    S[jar].push(v); inp.value = ''; save(); renderJars(jar); Sound.soft();
   }
   function renderJars(fresh) {
     [['brillo', '#jarBrillo', '#notesBrillo', ['⭐', '🌟', '✨']], ['nubes', '#jarNubes', '#notesNubes', ['☁️', '🌥️', '☁️']]].forEach(([k, jarSel, listSel, icons]) => {
@@ -441,6 +507,7 @@
     $('#pact').innerHTML = `
       <div class="pact">
         <p class="narr" style="margin-bottom:6px">Nosotros, <b>${esc(N1)}</b> y <b>${esc(N2)}</b>, en Medellín, el ${esc(fechaBonita())}, prometimos escribir juntos este capítulo:</p>
+        <h3>🕯️ El deseo de nuestra velita</h3>${list([S.f.deseo])}
         <h3>✨ Nuestros sueños</h3>${list(S.dreams.map(d => d.t + (d.paso ? ` — primer paso: ${d.paso}` : '')))}
         <h3>👑 Los cinco reinos</h3>${list(REALMS.map((r, i) => S.f['reino.' + i] ? `${r[0]} ${r[1]}: ${S.f['reino.' + i]}` : ''))}
         <h3>📜 Pactos de ${esc(N1)}</h3>${list([1, 2, 3].map(n => S.f[`pacto.el.${n}`]))}
@@ -526,6 +593,13 @@
     s += `<path d="M0 228 Q300 196 620 222 T1250 212 T1600 228 V260 H0Z" fill="#140f33"/>`;
     $('#city').innerHTML = s + '</svg>';
   })();
+
+  const soundBtn = $('#sound');
+  const paintSound = () => { soundBtn.textContent = Sound.isOn() ? '🎵' : '🔇'; soundBtn.setAttribute('aria-label', Sound.isOn() ? 'Silenciar música' : 'Activar música'); };
+  paintSound();
+  soundBtn.addEventListener('click', e => { e.stopPropagation(); Sound.toggle(); paintSound(); });
+  document.addEventListener('pointerdown', e => { if (e.target !== soundBtn) Sound.start(); }, { capture: true });
+  document.addEventListener('keydown', () => Sound.start(), { capture: true });
 
   renderDreams();
   renderJars();

@@ -269,3 +269,37 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
   #book { position: static; transform: none; width: 100%; height: auto; }
   .page.epilogue { position: static; opacity: 1; transform: none; box-shadow: none; overflow: visible; }
 }
+
+/* ---------- Botón de música ---------- */
+#sound { position: fixed; z-index: 4; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(245,201,106,.5); background: rgba(27,20,64,.6); backdrop-filter: blur(8px); font-size: 1.3rem; cursor: pointer; transition: transform .2s; }
+#sound:hover { transform: scale(1.1); }
+
+/* ---------- La velita y la rosa ---------- */
+.page.candle-page { transition: transform .9s cubic-bezier(.6,.05,.3,1), opacity .7s ease, box-shadow 2.5s ease; }
+.page.candle-page.lit { box-shadow: 0 30px 60px rgba(0,0,0,.45), inset 0 0 0 3000px rgba(24,14,26,.86); }
+.candle-page .narr, .candle-page h2, .candle-page .chapter, .candle-page .ink { transition: color 2s; }
+.candle-page.lit .narr, .candle-page.lit .ink { color: #fbe7c6; }
+.candle-page.lit h2 { color: #f5c96a; }
+.candle-page.lit .ink { background-image: repeating-linear-gradient(transparent, transparent 33px, rgba(245,201,106,.3) 33px, rgba(245,201,106,.3) 34px); }
+.candle-page.lit .ink::placeholder { color: rgba(251,231,198,.45); }
+
+.candle-stage { display: flex; justify-content: center; align-items: flex-end; gap: 34px; height: 250px; margin: 6px 0 14px; }
+.rose { width: 70px; height: 150px; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(0,0,0,.2)); }
+.candle { position: relative; width: 60px; height: 210px; background: none; border: none; cursor: pointer; padding: 0; }
+.candle .cwax { position: absolute; bottom: 0; left: 5px; width: 50px; height: 140px; border-radius: 9px 9px 6px 6px; background: linear-gradient(90deg, #eedcb8, #fff9ec 40%, #e5cc9c); box-shadow: inset 0 -12px 20px rgba(0,0,0,.08), 0 8px 14px rgba(0,0,0,.18); }
+.candle .cwax::before { content: ''; position: absolute; top: -2px; left: 8px; width: 12px; height: 26px; border-radius: 0 0 8px 8px; background: #fff6e2; }
+.candle .cwax::after { content: ''; position: absolute; top: -2px; right: 10px; width: 8px; height: 16px; border-radius: 0 0 6px 6px; background: #fff6e2; }
+.candle .wick { position: absolute; bottom: 138px; left: 28px; width: 4px; height: 14px; background: #3a2a20; border-radius: 2px; }
+.candle .flame { position: absolute; bottom: 148px; left: 19px; width: 22px; height: 42px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(ellipse at 50% 72%, #fff 0 14%, #ffe58f 30%, #ff9b2f 60%, rgba(255,90,0,0) 76%); transform-origin: 50% 90%; opacity: 0; transform: scale(.1); transition: opacity .6s, transform .8s cubic-bezier(.3,1.6,.5,1); }
+.candle.lit .flame { opacity: 1; transform: scale(1); animation: flicker .14s .8s infinite alternate; }
+@keyframes flicker { from { transform: scale(1) rotate(-2deg); } to { transform: scale(1.06, .95) rotate(2.5deg); } }
+.candle .glow { position: absolute; bottom: 80px; left: -90px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(255,196,90,.6), rgba(255,160,60,0) 65%); opacity: 0; transition: opacity 2s; pointer-events: none; }
+.candle.lit .glow { opacity: 1; animation: breathe 3s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.08); } }
+.candle:not(.lit) .cwax { animation: pulseCandle 2.2s ease-in-out infinite; }
+@keyframes pulseCandle { 50% { box-shadow: inset 0 -12px 20px rgba(0,0,0,.08), 0 0 22px rgba(245,201,106,.7); } }
+.gift-msg { text-align: center; font-family: var(--hand); font-size: 2rem; color: var(--rose-d); background: rgba(255,255,255,.7); border-radius: 16px; padding: 14px; margin: 0 auto; max-width: 420px; animation: pop .6s cubic-bezier(.3,1.6,.5,1); }
+.gift-msg small { font-size: 1.3rem; color: var(--ink-soft); }
+.fade-in { animation: fadeIn 1.4s ease both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } }
+@media print { #sound { display: none !important; } }
