@@ -77,7 +77,7 @@ window.STORY_CONFIG = {
       hora: "4:30 p. m.",
       icono: "🚗",
       titulo: "La subida a la montaña",
-      texto: "Subimos por Las Palmas mientras la ciudad empieza a encender sus luces. Lleva chaqueta: arriba hace fresquito.",
+      texto: "Subimos en la burrita por Las Palmas mientras la ciudad empieza a encender sus luces. Abrígate bien: arriba hace fresquito (y esta vez se vale abrazar fuerte sin susto).",
     },
     {
       hora: "5:30 p. m.",

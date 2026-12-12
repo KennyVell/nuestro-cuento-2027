@@ -243,7 +243,7 @@
         </div>
         <h3 class="center">Para llevar en la mochila del viaje</h3>
         <ul class="checklist">
-          ${['Chaqueta (en Las Palmas hace fresquito)', 'El iPad cargado, con este libro abierto', 'Un bolígrafo de verdad, por si acaso', 'Ganas de soñar sin límites'].map((t, i) => `
+          ${['Chaqueta y guantes para la burrita (en Las Palmas hace fresquito)', 'El iPad cargado, con este libro abierto', 'Un bolígrafo de verdad, por si acaso', 'Ganas de soñar sin límites'].map((t, i) => `
             <li><label><input type="checkbox" data-k="check.${i}" ${S.f['check.' + i] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}
         </ul>`
     },
