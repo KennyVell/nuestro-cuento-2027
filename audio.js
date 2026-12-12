@@ -71,7 +71,7 @@
 
   // 🎹 Piano sintetizado: armónicos ligeramente inarmónicos (como cuerdas reales),
   // dos cuerdas un pelín desafinadas, golpe de martillo y un brillo que se apaga.
-  function piano(m, t, vel = 0.7, dur = 3, dest = musicGain) {
+  function synthPiano(m, t, vel = 0.7, dur = 3, dest = musicGain) {
     const fr = f(m);
     const out = ctx.createGain(); out.gain.value = vel * 0.13;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4;
@@ -111,29 +111,89 @@
     hg.gain.value = vel * 0.05; src.connect(hf); hf.connect(hg); hg.connect(out); src.start(t);
   }
 
-  // Pieza original para piano en si menor, 64 bpm: arpegios lentos en la mano izquierda
-  // y una melodía sencilla, nostálgica pero esperanzada. Dos partes de 8 compases.
-  const BEAT = 60 / 64;
-  const Bm = [47, 54, 59, 62, 66], G = [43, 50, 55, 59, 62], D = [42, 50, 54, 57, 62], A = [45, 52, 57, 61, 64],
-        Em = [40, 47, 52, 55, 59], Fs = [42, 49, 54, 58, 61], Asus = [45, 52, 57, 62, 64], Dh = [38, 45, 50, 54, 57];
-  const CHORDS = [Bm, G, Dh, A, Bm, G, Em, Fs, G, A, D, Bm, Em, G, Asus, A];
+  // 🎹 Piano de verdad: grabaciones del Salamander Grand Piano (Yamaha C5, por Alexander Holm,
+  // licencia CC-BY 3.0). Hay una muestra cada 3 semitonos; las notas intermedias se afinan
+  // cambiando un poquito la velocidad de reproducción. Si no cargan, suena el piano sintetizado.
+  const SAMPLE_BASE = 'https://tonejs.github.io/audio/salamander/';
+  const PC = { 0: 'C', 3: 'Ds', 6: 'Fs', 9: 'A' };
+  const samples = {};
+  let samplesReady = null;
+
+  function decode(buf) {
+    return new Promise((res, rej) => {
+      const p = ctx.decodeAudioData(buf, res, rej);           // Safari viejito solo acepta callbacks
+      if (p && p.then) p.then(res, rej);
+    });
+  }
+
+  function loadSamples() {
+    if (samplesReady) return samplesReady;
+    const jobs = [];
+    for (let m = 33; m <= 96; m++) {
+      if (!(m % 12 in PC)) continue;
+      const name = PC[m % 12] + (Math.floor(m / 12) - 1);
+      jobs.push(fetch(SAMPLE_BASE + name + '.mp3')
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(decode)
+        .then(b => { samples[m] = b; })
+        .catch(() => {}));
+    }
+    samplesReady = Promise.all(jobs).then(() => Object.keys(samples).length);
+    return samplesReady;
+  }
+
+  function nearestSample(m) {
+    for (let d = 0; d <= 3; d++) {
+      if (samples[m - d]) return m - d;
+      if (samples[m + d]) return m + d;
+    }
+    return null;
+  }
+
+  function piano(m, t, vel = 0.7, dur = 3, dest = musicGain) {
+    const s = nearestSample(m);
+    if (s === null) return synthPiano(m, t, vel, dur, dest);
+    const src = ctx.createBufferSource(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    src.buffer = samples[s];
+    src.playbackRate.value = Math.pow(2, (m - s) / 12);
+    lp.type = 'lowpass'; lp.frequency.value = 1800 + vel * 7000;  // suave = más opaco, fuerte = más brillante
+    const level = 0.95 * Math.pow(vel, 1.7);
+    g.gain.setValueAtTime(level, t);
+    g.gain.setTargetAtTime(0, t + dur, 0.35);                       // pedal que se suelta
+    src.connect(lp); lp.connect(g);
+    let node = g;
+    if (ctx.createStereoPanner) {
+      const pan = ctx.createStereoPanner(); pan.pan.value = Math.max(-0.5, Math.min(0.5, (m - 64) / 44));
+      g.connect(pan); node = pan;
+    }
+    node.connect(dest);
+    src.start(t); src.stop(t + dur + 2.5);
+  }
+
+  // Pieza original para piano en re mayor, 72 bpm: arpegios que fluyen en la mano izquierda
+  // y una melodía luminosa que sube, tierna y enamorada. Dos partes de 8 compases.
+  const BEAT = 60 / 72;
+  const D = [38, 45, 50, 54, 57], Acs = [37, 45, 49, 52, 57], Bm = [35, 42, 47, 50, 54], Gmaj7 = [43, 50, 54, 59, 62],
+        Dfs = [42, 50, 54, 57, 62], G = [43, 50, 55, 59, 62], Em7 = [40, 47, 50, 55, 59], A = [45, 52, 57, 61, 64],
+        Fsm = [42, 49, 54, 57, 61];
+  const CHORDS = [D, Acs, Bm, Gmaj7, Dfs, G, Em7, A, G, A, Fsm, Bm, G, Dfs, Em7, A];
   const MELODY = [
-    [[0, 78, 2], [2, 76, 1], [3, 74, 1]],
-    [[0, 74, 1.5], [1.5, 76, 0.5], [2, 71, 2]],
-    [[0, 69, 1], [1, 74, 1], [2, 78, 1.5], [3.5, 81, 0.5]],
-    [[0, 79, 2], [2, 76, 2]],
-    [[0, 78, 1], [1, 83, 1.5], [2.5, 81, 0.5], [3, 78, 1]],
-    [[0, 79, 1.5], [1.5, 78, 0.5], [2, 74, 2]],
-    [[0, 76, 1], [1, 79, 1], [2, 83, 1], [3, 81, 1]],
-    [[0, 82, 2], [2, 78, 2]],
-    [[0, 83, 1.5], [1.5, 81, 0.5], [2, 79, 1], [3, 78, 1]],
-    [[0, 76, 1], [1, 78, 1], [2, 81, 2]],
-    [[0, 86, 2], [2, 85, 1], [3, 81, 1]],
-    [[0, 83, 3], [3, 78, 1]],
-    [[0, 79, 1], [1, 83, 1], [2, 88, 1.5], [3.5, 86, 0.5]],
-    [[0, 86, 1], [1, 83, 1], [2, 79, 2]],
-    [[0, 81, 1], [1, 79, 1], [2, 76, 1], [3, 74, 1]],
-    [[0, 73, 2], [2, 76, 2]]
+    [[0, 78, 1], [1, 81, 1], [2, 86, 1.5], [3.5, 85, 0.5]],
+    [[0, 85, 1], [1, 81, 1], [2, 76, 2]],
+    [[0, 78, 1], [1, 83, 1], [2, 86, 1], [3, 85, 1]],
+    [[0, 83, 2], [2, 78, 1], [3, 81, 1]],
+    [[0, 81, 1], [1, 78, 0.5], [1.5, 81, 0.5], [2, 86, 2]],
+    [[0, 88, 1], [1, 86, 1], [2, 83, 1], [3, 86, 1]],
+    [[0, 86, 1.5], [1.5, 83, 0.5], [2, 79, 1], [3, 81, 1]],
+    [[0, 76, 2], [2, 85, 1], [3, 88, 1]],
+    [[0, 90, 2], [2, 88, 1], [3, 86, 1]],
+    [[0, 88, 1.5], [1.5, 85, 0.5], [2, 81, 2]],
+    [[0, 85, 1], [1, 81, 1], [2, 78, 1], [3, 81, 1]],
+    [[0, 83, 3], [3, 86, 1]],
+    [[0, 86, 1], [1, 88, 1], [2, 90, 1.5], [3.5, 88, 0.5]],
+    [[0, 86, 2], [2, 81, 1], [3, 78, 1]],
+    [[0, 79, 1], [1, 83, 1], [2, 81, 1], [3, 76, 1]],
+    [[0, 76, 1], [1, 78, 1], [2, 81, 1], [3, 85, 1]]
   ];
   const ARP = [0, 1, 2, 3, 4, 3, 2, 1];
 
@@ -146,7 +206,7 @@
       MELODY[i].forEach(([b, m, d]) => {
         const v = 0.72 + Math.random() * 0.1 + (climax ? 0.06 : 0);
         piano(m, t + b * BEAT + sw(), v, d * BEAT + 0.6);
-        if (climax && i >= 10 && i <= 13) piano(m - 12, t + b * BEAT + 0.01, v * 0.45, d * BEAT + 0.4);
+        if (climax && i <= 13) piano(m - 12, t + b * BEAT + 0.01, v * 0.45, d * BEAT + 0.4);
       });
     }
     bar++;
@@ -183,7 +243,9 @@
     start() {
       if (!on || !init()) return;
       if (ctx.state === 'suspended') ctx.resume();
-      startMusic();
+      // Espera las grabaciones del piano (máximo 6 s); si no llegan, arranca con el de respaldo
+      const wait = new Promise(r => setTimeout(r, 6000));
+      Promise.race([loadSamples(), wait]).then(() => { if (on) startMusic(); });
     },
     toggle() {
       on = !on;

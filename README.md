@@ -18,7 +18,8 @@ Un libro de cuentos interactivo para la reunión de pareja de diciembre: recorda
 
 ## Detalles
 - Páginas que giran como un libro; se pasan arrastrando con el dedo desde cualquier parte.
-- Música de caja musical y sonidos generados en el navegador (botón 🎵 para silenciar).
+- Música de piano original y sonidos generados en el navegador (botón 🎵 para silenciar).
+- El piano usa las grabaciones del [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) de Alexander Holm (licencia [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)), que el navegador carga desde `tonejs.github.io`. Si no cargan, suena un piano sintetizado de respaldo.
 - Pensado para iPad en vertical.
 
 ## Personalizar
