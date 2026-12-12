@@ -139,9 +139,7 @@
       g += `<circle cx="${cx - 16}" cy="108" r="11" stroke="#3a2a2a" stroke-width="2.4" fill="none"/><circle cx="${cx + 16}" cy="108" r="11" stroke="#3a2a2a" stroke-width="2.4" fill="none"/><path d="M${cx - 5} 107 L${cx + 5} 107" stroke="#3a2a2a" stroke-width="2.4"/>`;
     }
     g += `<ellipse cx="${cx - 27}" cy="122" rx="7" ry="4.5" fill="#f28fad" opacity=".55"/><ellipse cx="${cx + 27}" cy="122" rx="7" ry="4.5" fill="#f28fad" opacity=".55"/>`;
-    // Sonrisa grande, con dientes
-    g += `<path d="M${cx - 11} 122 Q${cx} 137 ${cx + 11} 122 Z" fill="#7a3343" stroke="#7a3343" stroke-width="1.5" stroke-linejoin="round"/>`;
-    g += `<path d="M${cx - 9} 122.6 Q${cx} 128 ${cx + 9} 122.6 Z" fill="#fff"/>`;
+    g += `<path d="M${cx - 8} 123 Q${cx} 131 ${cx + 8} 123" stroke="#7a3343" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
 
     if (p.accessory === 'flower') g += flower(cx + dir * -34, 60);
 
