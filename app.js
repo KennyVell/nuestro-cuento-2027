@@ -41,7 +41,7 @@
       id: 'portada',
       cls: 'cover',
       html: () => `<div class="cover-inner">
-        <p class="chapter" style="margin-top:6px">Un cuento de diciembre · Medellín</p>
+        <p class="chapter" style="margin-top:6px">Un cuento de diciembre en Medellín</p>
         <h1>${esc(C.titulo)}</h1>
         ${flourish}
         ${Characters.couple(C)}
@@ -174,13 +174,13 @@
           <div class="jar-wrap">
             <h3>⭐ Lo que brilló</h3>
             <div class="jar stars" id="jarBrillo"></div>
-            <div class="add"><input class="ink-input" id="inBrillo" placeholder="Algo que salió bonito…" maxlength="80"><button class="btn small gold" data-jar="brillo">+</button></div>
+            <div class="add"><input class="ink-input" id="inBrillo" placeholder="Algo que salió bonito…" maxlength="80"><button class="btn small gold mas" data-jar="brillo" aria-label="Guardar como estrella">+</button></div>
             <ul class="notes" id="notesBrillo"></ul>
           </div>
           <div class="jar-wrap">
             <h3>☁️ Lo que se nubló</h3>
             <div class="jar clouds" id="jarNubes"></div>
-            <div class="add"><input class="ink-input" id="inNubes" placeholder="Algo que no salió como queríamos…" maxlength="80"><button class="btn small" data-jar="nubes">+</button></div>
+            <div class="add"><input class="ink-input" id="inNubes" placeholder="Algo que no salió como queríamos…" maxlength="80"><button class="btn small mas" data-jar="nubes" aria-label="Guardar como nube">+</button></div>
             <ul class="notes" id="notesNubes"></ul>
           </div>
         </div>
@@ -222,8 +222,8 @@
       html: () => `
         ${head('Capítulo VII', 'Muchas aventuras más')}
         ${C.moto ? `<div class="moto-wrap">${Characters.motoScene(C)}</div>
-        <p class="narr">${esc(C.moto.texto)}</p>` : ''}
-        <p class="narr dropcap">Los sueños sin fecha se quedan en el libro. Por eso, una aventura por cada estación del año, con día ya marcado en el calendario.</p>
+        <p class="narr dropcap">${esc(C.moto.texto)}</p>` : ''}
+        <p class="narr${C.moto ? '' : ' dropcap'}">Los sueños sin fecha se quedan en el libro. Por eso, una aventura por cada estación del año, con día ya marcado en el calendario.</p>
         <div class="seasons">
           ${SEASONS.map((s, i) => `
             <div class="season s${i + 1}">
@@ -653,11 +653,11 @@
       <details class="dream${d.ok ? ' ok' : ''}" ${openLast === d.id || (openLast === true && i === S.dreams.length - 1) ? 'open' : ''}>
         <summary><span>${d.ok ? '🌟' : '✨'} ${esc(d.t)}</span><button class="x" data-del-dream="${d.id}" aria-label="Quitar sueño">✕</button></summary>
         <div class="steps">
-          <div class="step" data-i="🏁"><label>Diciembre 2027 — lo logramos cuando…</label>
+          <div class="step" data-i="🏁"><label>En diciembre de 2027 lo logramos cuando…</label>
             <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="fin">${esc(d.fin)}</textarea></div>
-          <div class="step" data-i="🌗"><label>Junio 2027 — a mitad de camino vamos por…</label>
+          <div class="step" data-i="🌗"><label>En junio, a mitad de camino, vamos por…</label>
             <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="mitad">${esc(d.mitad)}</textarea></div>
-          <div class="step" data-i="🌱"><label>Enero 2027 — el primer pasito es…</label>
+          <div class="step" data-i="🌱"><label>En enero, el primer pasito es…</label>
             <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="paso">${esc(d.paso)}</textarea></div>
         </div>
         <p class="center" style="margin:10px 0 0"><button class="chip" data-ok-dream="${d.id}">${d.ok ? 'Todavía no, apagar la estrella' : '¡Lo cumplimos! Encender su estrella 🌟'}</button></p>

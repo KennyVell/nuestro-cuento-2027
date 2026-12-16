@@ -119,7 +119,7 @@ h3 { font-family: var(--serif); font-size: 1.35rem; margin: 0 0 .4em; color: var
   transition: transform .2s, box-shadow .2s;
   white-space: nowrap;
 }
-.btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 10px 24px rgba(168,56,106,.45); }
+@media (hover: hover) { .btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 10px 24px rgba(168,56,106,.45); } }
 .btn:active { transform: scale(.97); }
 .btn.gold { background: linear-gradient(135deg, var(--gold), var(--gold-d)); color: var(--night); box-shadow: 0 6px 18px rgba(201,151,58,.35); }
 .btn.small { font-size: 1rem; padding: 8px 18px; }
@@ -182,7 +182,7 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 .add { display: flex; gap: 10px; align-items: flex-end; margin: 10px 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
 .chip { border: 1px solid rgba(201,151,58,.6); background: rgba(255,255,255,.6); border-radius: 999px; padding: 5px 12px; font-size: .85rem; cursor: pointer; color: var(--ink); font-family: var(--sans); transition: background .2s, transform .2s; }
-.chip:hover { background: var(--gold); transform: translateY(-1px); }
+@media (hover: hover) { .chip:hover { background: var(--gold); transform: translateY(-1px); } }
 .dream { background: linear-gradient(135deg, #fff, #fdf0f4); border-radius: 14px; padding: 14px 16px; margin: 12px 0; box-shadow: 0 4px 14px rgba(120,60,90,.12); border: 1px solid rgba(242,143,173,.4); animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }
 .dream summary { cursor: pointer; font-family: var(--hand); font-size: 1.7rem; color: var(--rose-d); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -204,7 +204,7 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 .jar.clouds { background: linear-gradient(180deg, rgba(170,190,215,.55), rgba(120,140,170,.65)); }
 .token { position: absolute; font-size: 26px; cursor: pointer; transition: transform .3s; animation: drop .9s cubic-bezier(.3,1.4,.6,1) both; filter: drop-shadow(0 0 6px rgba(245,201,106,.8)); }
 .jar.clouds .token { filter: none; }
-.token:hover { transform: scale(1.3); }
+@media (hover: hover) { .token:hover { transform: scale(1.3); } }
 @keyframes drop { from { transform: translateY(-260px) rotate(-40deg); opacity: 0; } }
 .notes { list-style: none; padding: 0; margin: 0; font-family: var(--hand); font-size: 1.3rem; }
 .notes li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted rgba(110,90,140,.35); padding: 2px 0; }
@@ -213,13 +213,13 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 /* ---------- Reinos ---------- */
 .realms { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .realm { background: rgba(255,255,255,.7); border-radius: 16px; padding: 14px; border: 1px solid rgba(201,151,58,.4); transition: transform .3s, box-shadow .3s; }
-.realm:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: 0 10px 22px rgba(80,50,100,.15); }
+@media (hover: hover) { .realm:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: 0 10px 22px rgba(80,50,100,.15); } }
 .realm .icon { font-size: 2rem; }
 .realm p { margin: 2px 0 8px; font-size: .85rem; color: var(--ink-soft); }
 .rate { display: flex; gap: 2px; margin-bottom: 6px; }
 .rate button { background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 0 2px; filter: grayscale(1) opacity(.35); transition: transform .2s, filter .2s; }
 .rate button.on { filter: none; }
-.rate button:hover { transform: scale(1.25); }
+@media (hover: hover) { .rate button:hover { transform: scale(1.25); } }
 
 /* ---------- Pactos ---------- */
 .scroll { background: linear-gradient(90deg, #ecd9b4, #f8edd6 8%, #f8edd6 92%, #ecd9b4); border-radius: 8px; padding: 16px 18px; position: relative; box-shadow: 0 6px 14px rgba(0,0,0,.1); }
@@ -268,7 +268,7 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 #nav { position: fixed; z-index: 3; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; background: rgba(27,20,64,.6); backdrop-filter: blur(8px); padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(245,201,106,.35); }
 #nav button { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--gold); color: var(--night); font-size: 1.6rem; line-height: 1; cursor: pointer; transition: transform .2s, opacity .2s; }
 #nav button:disabled { opacity: .3; cursor: default; }
-#nav button:not(:disabled):hover { transform: scale(1.1); }
+@media (hover: hover) { #nav button:not(:disabled):hover { transform: scale(1.1); } }
 #dots { display: flex; }
 /* El punto se ve igual, pero el dedo tiene toda la franja para tocarlo */
 #dots button { position: relative; width: 21px; height: 40px; padding: 0; border-radius: 0; background: none; font-size: 0; }
@@ -292,7 +292,7 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 
 /* ---------- Botón de música ---------- */
 #sound { position: fixed; z-index: 4; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(245,201,106,.5); background: rgba(27,20,64,.6); backdrop-filter: blur(8px); font-size: 1.3rem; cursor: pointer; transition: transform .2s; }
-#sound:hover { transform: scale(1.1); }
+@media (hover: hover) { #sound:hover { transform: scale(1.1); } }
 
 /* ---------- La velita y la rosa ---------- */
 .page.candle-page { transition: box-shadow 2.5s ease; }
@@ -478,3 +478,50 @@ label.btn { display: inline-block; }
 .single .eyes, .single .arquitos { transition: opacity .12s ease; }
 .single.ojitos .eyes { opacity: 0; }
 .single.ojitos .arquitos { opacity: 1; }
+
+/* ---------- Últimos detalles ---------- */
+/* Lectura */
+.chapter { color: #8a6114; font-size: .84rem; letter-spacing: .2em; }
+.chapter, .narr, .q, .moment p { font-variant-numeric: lining-nums; }
+.narr { text-wrap: pretty; }
+.narr:not(.dropcap), .vacio, .guardar p, .fin { text-wrap: balance; }
+.narr.dropcap::first-letter { padding: 6px 3px 0 0; }
+.ink::placeholder, .ink-input::placeholder { color: rgba(96,76,98,.72); }
+.candle-page.lit .chapter { color: #e2b563; }
+.candle-page.lit .ink::placeholder { color: rgba(251,231,198,.65); }
+.ink { resize: none; }
+.m-back { font-size: 1.14rem; padding: 8px; }
+
+/* Tacto: que el dedo acierte a la primera */
+.chip { padding: 8px 14px; font-size: .92rem; }
+.btn.ghost { font-size: .95rem; padding: 12px 20px; }
+.btn.mas { font: 700 1.5rem/1 var(--sans); width: 44px; height: 44px; padding: 0; flex-shrink: 0; }
+.dream summary .x, .notes button { min-width: 44px; min-height: 40px; }
+.notes li { align-items: center; padding: 0; }
+.rate { gap: 0; margin-left: -4px; }
+.rate button { padding: 6px 4px; }
+.checklist { width: max-content; max-width: 100%; margin: 0 auto; }
+.checklist label { min-height: 40px; }
+:focus-visible { outline: 3px solid var(--rose-d); outline-offset: 3px; }
+.ink:focus-visible, .ink-input:focus-visible, .p-nota:focus-visible { outline: none; }
+#nav :focus-visible, #sound:focus-visible { outline-color: #fff; }
+
+/* Portada: los dos, un poquito más grandes */
+@media (min-width: 700px) and (min-height: 900px) { .cover .couple { width: min(100%, 460px); } }
+
+/* Sueños: los íconos del camino se distinguen */
+.steps { padding-left: 38px; }
+.steps::before { left: 14px; }
+.step::before { left: -38px; top: 0; width: 30px; height: 30px; font-size: 1rem; background: #fff3d4; box-shadow: 0 0 0 2px var(--gold); }
+.step label { display: block; padding-top: 4px; font-size: .92rem; }
+
+/* Reinos: tres arriba y dos centrados abajo */
+@media (min-width: 760px) {
+  .realms { grid-template-columns: repeat(6, 1fr); }
+  .realm { grid-column: span 2; }
+  .realm:nth-child(4) { grid-column: 2 / span 2; }
+}
+
+/* Epílogo: el lacre cae sobre el borde del pacto */
+.pact { padding-bottom: 58px; }
+.wax { position: relative; z-index: 1; margin: -62px auto 14px; }
