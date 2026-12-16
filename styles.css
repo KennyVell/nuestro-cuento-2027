@@ -529,7 +529,7 @@ label.btn { display: inline-block; }
 /* ---------- El vestidor ---------- */
 .cover .btn.ghost { margin-top: 2px; }
 .vestidor { width: min(100%, 640px); padding: 20px 22px; }
-.vestidor h3 { margin-bottom: 4px; }
+.vestidor h3 { margin-bottom: 4px; line-height: 1.1; text-wrap: balance; }
 .espejo { position: sticky; top: -18px; z-index: 1; background: var(--paper); padding: 6px 0 8px; }
 .espejo .couple { width: min(78%, 330px); }
 .percheros { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; text-align: left; margin-bottom: 18px; }

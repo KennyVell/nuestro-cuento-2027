@@ -883,7 +883,7 @@
     const filas = q => ROPA.filter(r => r.k.startsWith(q + '.')).map(r => `<div class="prenda" role="group" aria-label="${r.n}"><b>${r.n}</b><div class="colores">${Object.entries(r.c).map(([n, v]) =>
       `<button class="color" data-ropa="${r.k}" data-c="${v}" style="--c:${v}" aria-label="${r.n}: ${n}" title="${n}"></button>`).join('')}</div></div>`).join('');
     m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Cambiar nuestro estilo');
-    m.innerHTML = `<div class="modal-in vestidor"><h3>¿Cómo vamos vestidos?</h3><div class="espejo"></div>
+    m.innerHTML = `<div class="modal-in vestidor"><h3>¿Cómo vamos vestidos en la cita?</h3><div class="espejo"></div>
       <div class="percheros"><section><h4 class="de-el">${esc(N1)}</h4>${filas('el')}</section><section><h4 class="de-ella">${esc(N2)}</h4>${filas('ella')}</section></div>
       <div class="modal-b"><button class="btn ghost" data-v="azar">Sorpréndenos 🎲</button><button class="btn ghost" data-v="antes">Como antes</button><button class="btn gold" data-v="listo">¡Listos! ✨</button></div></div>`;
     const espejo = m.querySelector('.espejo');
