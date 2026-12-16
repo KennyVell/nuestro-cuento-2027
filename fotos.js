@@ -183,49 +183,47 @@
   }
 
   async function collage(fotos, { titulo, fecha, firma, dibujo }) {
-    try { await Promise.all(['700 84px "Cormorant Garamond"', '700 44px Caveat'].map(f => document.fonts.load(f))); } catch (_) { /* usa las del sistema */ }
-    const W = 1080, M = 64, GAP = 36, cols = fotos.length === 1 ? 1 : 2, P = 20;
+    try { await Promise.all([document.fonts.load('80px Mynerve')]); } catch (_) { /* usa las del sistema */ }
+    const W = 1080, M = 64, GAP = 36, cols = fotos.length === 1 ? 1 : 2, P = 0;
     const cw = cols === 1 ? 760 : (W - 2 * M - GAP) / 2, x0 = cols === 1 ? (W - cw) / 2 : M;
     const medir = document.createElement('canvas').getContext('2d');
-    medir.font = '700 40px Caveat, cursive';
-    const alto = Array(cols).fill(470), cajas = [];
+    medir.font = '34px Mynerve, cursive';
+    const alto = Array(cols).fill(490), cajas = [];
     for (const f of fotos) {
       const c = alto.indexOf(Math.min(...alto)), ih = (cw - 2 * P) * f.h / f.w;
       const notas = f.nota.trim() ? renglones(medir, f.nota, cw - 2 * P, 4) : [];
-      const h = P + ih + (notas.length ? 24 + notas.length * 42 + 14 : 56);
+      const h = P + ih + (notas.length ? 18 + notas.length * 44 + 14 : 10);
       cajas.push({ f, x: x0 + c * (cw + GAP), y: alto[c], h, ih, notas });
       alto[c] += h + GAP;
     }
     const H = Math.max(...alto) + 130, k = Math.min(1, 12000 / H);
     const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
     const g = cv.getContext('2d'); g.scale(k, k);
-    const fondo = g.createLinearGradient(0, 0, 0, H); fondo.addColorStop(0, '#3a2d7a'); fondo.addColorStop(.5, '#1b1440'); fondo.addColorStop(1, '#120d2e');
-    g.fillStyle = fondo; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < H / 8; i++) {
-      g.globalAlpha = .3 + Math.random() * .6; g.fillStyle = '#fff1cf';
-      g.beginPath(); g.arc(Math.random() * W, Math.random() * H, Math.random() * 2 + .4, 0, 7); g.fill();
-    }
+    g.fillStyle = '#2b2a2f'; g.fillRect(0, 0, W, H);          // cartulina negra, con su grano
+    g.fillStyle = 'rgba(255,255,255,.035)';
+    for (let i = 0; i < H * 4; i++) g.fillRect(Math.random() * W, Math.random() * H, 2, 2);
     g.globalAlpha = 1; g.textAlign = 'center';
     try {
       const svg = dibujo.replace('<svg ', '<svg width="400" height="270" ');
-      g.drawImage(await cargar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)), W / 2 - 170, 24, 340, 230);
+      const pareja = await cargar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+      g.fillStyle = '#3a5490'; g.fillRect(W / 2 - 220, 36, 440, 238);      // su foto, pegada arriba
+      g.drawImage(pareja, W / 2 - 170, 44, 340, 230);
     } catch (_) { /* sin dibujo */ }
-    g.fillStyle = '#f5c96a'; g.font = '700 84px "Cormorant Garamond", Georgia, serif'; g.fillText(titulo, W / 2, 340);
-    g.fillStyle = '#f8b9cc'; g.font = '700 44px Caveat, cursive'; g.fillText(fecha, W / 2, 402);
+    g.fillStyle = '#f4f1ea'; g.font = '80px Mynerve, cursive'; g.fillText(titulo, W / 2, 356);
+    g.fillStyle = '#bdb8c2'; g.font = '34px Mynerve, cursive'; g.fillText(fecha, W / 2, 418);
     let j = 0;
     for (const b of cajas) {
       const img = await cargar(url(b.f));
       g.save();
       g.translate(b.x + cw / 2, b.y + b.h / 2); g.rotate((j++ % 2 ? 1 : -1) * .012);
       g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 26; g.shadowOffsetY = 10;
-      g.fillStyle = '#fffdf7'; g.fillRect(-cw / 2, -b.h / 2, cw, b.h);
-      g.shadowColor = 'transparent';
       g.drawImage(img, -cw / 2 + P, -b.h / 2 + P, cw - 2 * P, b.ih);
-      g.fillStyle = '#2e2a6b'; g.font = '700 40px Caveat, cursive';
-      b.notas.forEach((t, i) => g.fillText(t, 0, -b.h / 2 + P + b.ih + 50 + i * 42));
+      g.shadowColor = 'transparent';
+      g.fillStyle = '#f4f1ea'; g.font = '34px Mynerve, cursive';
+      b.notas.forEach((t, i) => g.fillText(t, 0, -b.h / 2 + P + b.ih + 50 + i * 44));
       g.restore();
     }
-    g.fillStyle = '#f5c96a'; g.font = '700 46px Caveat, cursive'; g.fillText(firma, W / 2, H - 62);
+    g.fillStyle = '#f4f1ea'; g.font = '38px Mynerve, cursive'; g.fillText(firma, W / 2, H - 62);
     return aBlob(cv, 0.9);
   }
 

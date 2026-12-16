@@ -25,9 +25,17 @@
 
   const field = (k, ph = '', rows = 2) => `<textarea class="ink" data-k="${k}" rows="${rows}" placeholder="${esc(ph)}">${esc(S.f[k])}</textarea>`;
   const line = (k, ph = '', type = 'text') => `<input class="ink-input" type="${type}" data-k="${k}" placeholder="${esc(ph)}" value="${esc(S.f[k])}">`;
-  const flourish = `<svg class="flourish" viewBox="0 0 180 16"><path d="M2 8 Q45 -2 90 8 T178 8" stroke="#c9973a" fill="none" stroke-width="1.5"/><circle cx="90" cy="8" r="4" fill="#f28fad"/><circle cx="60" cy="5" r="2" fill="#c9973a"/><circle cx="120" cy="11" r="2" fill="#c9973a"/></svg>`;
-  const head = (ch, title) => `<p class="chapter">${ch}</p><h2>${title}</h2>${flourish}`;
-  const whoTag = (p, dir) => `<span class="who">${Characters.single(p, dir)} ${esc(p.name)}</span>`;
+  const head = (ch, title) => `<header class="cab"><h2>${title}</h2><p class="chapter">${ch}</p></header>`;
+  const whoTag = (p, dir) => `<span class="who ${p === C.el ? 'de-el' : 'de-ella'}">${Characters.single(p, dir)} ${esc(p.name)}</span>`;
+  // La foto de los dos, pegada en la página: ellos, y atrás la noche de Medellín
+  function fotoDeLosDos() {
+    let s = 2027; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const punto = (x, y, t, c, o) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${t.toFixed(1)}" fill="${c}" opacity="${o.toFixed(2)}"/>`;
+    const luces = Array.from({ length: 150 }, (_, i) => punto(r() * 600, 240 + r() * r() * 115, .8 + r() * 1.5, ['#f2c063', '#ffdf9e', '#f7a35c'][i % 3], .45 + r() * .55)).join('');
+    const cielo = Array.from({ length: 34 }, () => punto(r() * 600, r() * 150, .6 + r(), '#fff', .7)).join('');
+    return `<figure class="foto"><svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="600" height="400" fill="#3a5490"/>${cielo}
+      <path d="M0 210 Q90 120 190 190 T400 170 T600 200 V400 H0Z" fill="#2b4078"/><path d="M0 250 Q140 190 290 240 T600 225 V400 H0Z" fill="#1c2a54"/>${luces}<path d="M0 356 Q300 334 600 356 V400 H0Z" fill="#8f9f86"/></svg>${Characters.couple(C)}</figure>`;
+  }
 
   function fechaBonita() {
     const f = C.fecha || S.fecha;                       // la fecha queda marcada al abrir la carta
@@ -41,12 +49,11 @@
       id: 'portada',
       cls: 'cover',
       html: () => `<div class="cover-inner">
-        <p class="chapter" style="margin-top:6px">Un cuento de diciembre · Medellín</p>
         <h1>${esc(C.titulo)}</h1>
-        ${flourish}
-        ${Characters.couple(C)}
+        ${fotoDeLosDos()}
+        <p class="a-mano center">…un cuento de diciembre, en Medellín…</p>
         <p class="narr">Érase una vez, en la ciudad de la eterna primavera, dos corazones que decidieron dejar de soñar por separado… y empezar a soñar en equipo.</p>
-        <p class="center"><button class="btn gold" data-go="1">Abrir el libro ✨</button></p></div>`
+        <p><button class="btn gold" data-go="1">Abrir el libro ✨</button></p></div>`
     },
     {
       id: 'invitacion',
@@ -55,7 +62,7 @@
         <div class="envelope${S.f.abierta ? ' open' : ''}" id="envelope" role="button" tabindex="0" aria-label="Abrir la carta">
           <div class="env-back"></div><div class="env-flap"></div><div class="env-front"></div><div class="seal">♥</div>
         </div>
-        <p class="hint" id="envhint" ${S.f.abierta ? 'hidden' : ''}>toca el sello…</p>
+        <p class="hint center" id="envhint" ${S.f.abierta ? 'hidden' : ''}>toca el sello…</p>
         <div class="letter${S.f.abierta ? ' show' : ''}" id="letter">
           <div class="letter-paper">
             Querida ${esc(N2)}:<br><br>
@@ -80,26 +87,27 @@
         if (!L) return '';
         return `
         ${head('Capítulo 0', 'El primer libro')}
-        <p class="narr dropcap">${esc(L.inicio)}</p>
-        <p class="center hint" style="font-size:1.2rem">toca cada recuerdo ✨</p>
+        <p class="narr">${esc(L.inicio)}</p>
+        <p class="hint">toca cada recuerdo: atrás hay algo escrito</p>
         <div class="memories">
-          ${L.recuerdos.map((r, i) => `
-            <button class="memory" style="--d:${i * 0.06}s" aria-label="${esc(r.titulo)}">
+          ${L.recuerdos.map(r => `
+            <button class="memory" aria-label="${esc(r.titulo)}">
               <span class="m-in">
-                <span class="m-front"><span class="m-icon">${r.icono}</span><span class="m-title">${esc(r.titulo)}</span></span>
+                <span class="m-front">${r.icono}</span>
                 <span class="m-back">${esc(r.texto)}</span>
               </span>
+              <span class="m-title">${esc(r.titulo)}</span>
             </button>`).join('')}
         </div>
-        <p class="narr" style="margin-top:22px">${esc(L.final)}</p>
-        <p class="narr" style="font-style:normal;font-weight:700">Y ahora, ${esc(N2)}… viene la parte que todavía no está escrita.</p>`;
+        <p class="a-mano">${esc(L.final)}</p>
+        <p class="narr">Y ahora, ${esc(N2)}… viene la parte que todavía no está escrita.</p>`;
       }
     },
     {
       id: 'prelectura',
       html: () => `
         ${head('Capítulo I', 'Antes del viaje')}
-        <p class="narr dropcap">Todo buen viaje empieza mirando hacia adentro. Estas preguntas se responden por separado (sin copiarse 😉) y luego se leen en voz alta para arrancar la reunión.</p>
+        <p class="narr">Todo buen viaje empieza mirando hacia adentro. Estas preguntas se responden por separado (sin copiarse 😉) y luego se leen en voz alta para arrancar la reunión.</p>
         ${[
           ['pre.momento', '¿Qué momento de 2026 guardarías en un frasco para siempre?'],
           ['pre.aprendi', '¿Qué aprendí de mí este año?'],
@@ -118,7 +126,7 @@
       cls: 'candle-page' + (S.f.velita ? ' lit' : ''),
       html: () => `
         ${head('Capítulo II', 'Una velita para 2027')}
-        <p class="narr dropcap">Este diciembre no pudimos prender velitas juntos. Pero en Antioquia cada velita lleva un deseo… y los deseos no tienen fecha de vencimiento. Así que esta noche prendemos la nuestra, un poquito tarde pero con todo el corazón, por el sueño que vamos a cumplir en 2027.</p>
+        <p class="narr">Este diciembre no pudimos prender velitas juntos. Pero en Antioquia cada velita lleva un deseo… y los deseos no tienen fecha de vencimiento. Así que esta noche prendemos la nuestra, un poquito tarde pero con todo el corazón, por el sueño que vamos a cumplir en 2027.</p>
         <div class="candle-stage">
           <svg class="rose" viewBox="0 0 100 210" aria-hidden="true">
             <path d="M50 208 C47 170 53 128 50 84" stroke="#3f7a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
@@ -154,7 +162,7 @@
       id: 'suenos',
       html: () => `
         ${head('Capítulo III', 'El mapa de los sueños')}
-        <p class="narr dropcap">Si 2027 fuera un cuento perfecto, ¿qué pasaría en él? Primero se sueña en grande. Después, se camina el mapa al revés: desde el final feliz hasta el primer pasito.</p>
+        <p class="narr">Si 2027 fuera un cuento perfecto, ¿qué pasaría en él? Primero se sueña en grande. Después, se camina el mapa al revés: desde el final feliz hasta el primer pasito.</p>
         <div class="add">
           <input class="ink-input" id="dreamIn" placeholder="Un sueño para los dos…" maxlength="90">
           <button class="btn small" id="dreamAdd">Soñarlo ✨</button>
@@ -169,7 +177,7 @@
       id: 'frascos',
       html: () => `
         ${head('Capítulo IV', 'Estrellas y nubes de 2026')}
-        <p class="narr dropcap">Antes de escribir el próximo capítulo, miramos el que termina. Lo que brilló se guarda como estrella; lo que se nubló, como nube… porque hasta las nubes enseñan algo.</p>
+        <p class="narr">Antes de escribir el próximo capítulo, miramos el que termina. Lo que brilló se guarda como estrella; lo que se nubló, como nube… porque hasta las nubes enseñan algo.</p>
         <div class="jars">
           <div class="jar-wrap">
             <h3>⭐ Lo que brilló</h3>
@@ -191,14 +199,14 @@
       id: 'reinos',
       html: () => `
         ${head('Capítulo V', 'Los cinco reinos')}
-        <p class="narr dropcap">Nuestro mundo tiene cinco reinos. Para cada uno: ¿cómo lo sentimos hoy (de 1 a 5 estrellas) y qué intención le ponemos para 2027?</p>
+        <p class="narr">Nuestro mundo tiene cinco reinos. Para cada uno: ¿cómo lo sentimos hoy (de 1 a 5 estrellas) y qué intención le ponemos para 2027?</p>
         <div class="realms">
           ${REALMS.map((r, i) => `
             <div class="realm">
               <div class="icon">${r[0]}</div>
               <h3>${r[1]}</h3>
               <p>${r[2]}</p>
-              <div class="rate" data-rate="${i}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${(S.f['rate.' + i] || 0) >= v ? 'on' : ''}" aria-label="${v} estrellas">⭐</button>`).join('')}</div>
+              <div class="rate" data-rate="${i}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${(S.f['rate.' + i] || 0) >= v ? 'on' : ''}" aria-label="${v} estrellas">★</button>`).join('')}</div>
               ${field('reino.' + i, 'Nuestra intención…', 2)}
             </div>`).join('')}
         </div>`
@@ -207,8 +215,8 @@
       id: 'pactos',
       html: () => `
         ${head('Capítulo VI', 'Los pactos inquebrantables')}
-        <p class="narr dropcap">Hay cosas que no se negocian, ni con dragones, ni con trancones, ni con trabajo. Cada uno escribe sus tres no negociables para 2027: lo que necesita para sentir amor, paz y espacio para seguir siendo quien es.</p>
-        <div class="duo" style="gap:30px">
+        <p class="narr">Hay cosas que no se negocian, ni con dragones, ni con trancones, ni con trabajo. Cada uno escribe sus tres no negociables para 2027: lo que necesita para sentir amor, paz y espacio para seguir siendo quien es.</p>
+        <div class="duo">
           ${[['el', C.el, 1], ['ella', C.ella, -1]].map(([k, p, d]) => `
             <div class="scroll">
               ${whoTag(p, d)}
@@ -223,10 +231,10 @@
         ${head('Capítulo VII', 'Muchas aventuras más')}
         ${C.moto ? `<div class="moto-wrap">${Characters.motoScene(C)}</div>
         <p class="narr">${esc(C.moto.texto)}</p>` : ''}
-        <p class="narr dropcap">Los sueños sin fecha se quedan en el libro. Por eso, una aventura por cada estación del año, con día ya marcado en el calendario.</p>
+        <p class="narr">Los sueños sin fecha se quedan en el libro. Por eso, una aventura por cada estación del año, con día ya marcado en el calendario.</p>
         <div class="seasons">
           ${SEASONS.map((s, i) => `
-            <div class="season s${i + 1}">
+            <div class="season">
               <span class="big">${s.icon}</span>
               <span class="months">${s.months}</span>
               <h3>${s.name}</h3>
@@ -242,14 +250,14 @@
         ${head('Capítulo VIII', 'La velada')}
         <p class="narr">El mapa de nuestra cita, <span data-fecha>${esc(fechaBonita())}</span>.</p>
         <div class="timeline">
-          ${C.velada.map((m, i) => `
-            <div class="moment" style="animation-delay:${0.15 * i + 0.3}s">
+          ${C.velada.map(m => `
+            <div class="moment">
               <span class="dot">${m.icono}</span>
               <h3>${esc(m.titulo)}</h3>
               <p>${esc(m.texto)}</p>
             </div>`).join('')}
         </div>
-        <h3 class="center">Los ingredientes de la magia</h3>
+        <h3>Los ingredientes de la magia</h3>
         <ul class="checklist">
           ${['Este libro, abierto de par en par', 'Algo rico para compartir', 'Un bolígrafo de verdad, por si acaso', 'Ganas de soñar sin límites'].map((t, i) => `
             <li><label><input type="checkbox" data-k="check.${i}" ${S.f['check.' + i] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}
@@ -259,15 +267,15 @@
       id: 'album',
       html: () => `
         ${head('Capítulo IX', 'El álbum de esta cita')}
-        <p class="narr dropcap">Dicen que los recuerdos se guardan en el corazón… pero una fotico de respaldo nunca sobra. Escojan un reto, pongan su mejor cara y escriban debajo lo que no quieren olvidar.</p>
+        <p class="narr">Dicen que los recuerdos se guardan en el corazón… pero una fotico de respaldo nunca sobra. Escojan un reto, pongan su mejor cara y escriban debajo lo que no quieren olvidar.</p>
         <div class="chips retos" id="retos"></div>
-        <p class="center alb-b">
+        <p class="alb-b">
           <button class="btn" id="tomar">Tomar una foto 📸</button>
           <label class="btn ghost" for="galeria">Traer de la galería 🖼️</label>
           <input type="file" id="galeria" class="oculto" accept="image/*" multiple>
         </p>
         <div class="album" id="album"></div>
-        <p class="center" id="collageWrap" hidden><button class="btn gold" id="collage">Hacer un recuerdo para compartir 💌</button></p>
+        <p id="collageWrap" hidden><button class="btn gold" id="collage">Hacer un recuerdo para compartir 💌</button></p>
         <p class="tip">🔒 Las fotos se quedan en este dispositivo. Nadie más las ve, a menos que ustedes las compartan.</p>`,
       onShow: renderAlbum
     },
@@ -275,7 +283,7 @@
       id: 'capsula',
       html: () => `
         ${head('Capítulo X', 'La cápsula del tiempo')}
-        <p class="narr dropcap">Este libro sabe guardar secretos. Cada uno le escribe una carta al otro, la sella sin dejarla ver… y el libro no la suelta hasta diciembre de 2027.</p>
+        <p class="narr">Este libro sabe guardar secretos. Cada uno le escribe una carta al otro, la sella sin dejarla ver… y el libro no la suelta hasta diciembre de 2027.</p>
         <div id="cap"></div>
         <p class="tip">💡 ¿Qué le quieres decir? Lo que más amas hoy, lo que le deseas para el año, una promesa, una apuesta o un chisme de los buenos.</p>`,
       onShow: renderCap
@@ -296,8 +304,8 @@
           <button class="btn ghost" id="imprimir">Imprimir 📜</button>
         </div>
         <p class="fin">…felices para siempre,<br>un año a la vez.</p>
-        ${Characters.couple(C)}
-        <p class="center no-print alb-b" style="margin-top:24px"><label class="btn ghost" for="recuperar">Abrir un recuerdo guardado</label><input type="file" id="recuperar" class="oculto" accept=".html,text/html"><button class="btn ghost" id="reset">Empezar un cuento nuevo</button></p>`,
+        ${fotoDeLosDos()}
+        <p class="no-print alb-b" style="margin-top:34px"><label class="btn ghost" for="recuperar">Abrir un recuerdo guardado</label><input type="file" id="recuperar" class="oculto" accept=".html,text/html"><button class="btn ghost" id="reset">Empezar un cuento nuevo</button></p>`,
       onShow: renderPact
     }
   ];
@@ -320,6 +328,7 @@
   // ---------- Construcción ----------
   const book = $('#book');
   book.innerHTML = pages.map((p, i) => `<section class="page ${p.cls || ''}" data-i="${i}" aria-label="Página ${i + 1}"><div class="page-content">${p.html()}</div><div class="shade"></div></section>`).join('');
+  book.insertAdjacentHTML('beforeend', '<div id="espiral" aria-hidden="true"></div>');
   const els = $$('.page', book);
   const dots = $('#dots');
   dots.innerHTML = pages.map((_, i) => `<button aria-label="Ir a la página ${i + 1}" data-go="${i}"></button>`).join('');
@@ -614,7 +623,7 @@
     const n = S.dreams.length, W = 600, pts = S.dreams.map((d, i) => [n === 1 ? W / 2 : 50 + i * (W - 100) / (n - 1), 45 + Math.sin(i * 2.1 + 1) * 20]);
     const ok = S.dreams.filter(d => d.ok).length;
     return `<figure class="conste"><svg viewBox="0 0 ${W} 90" role="img" aria-label="${ok} de ${n} sueños cumplidos">
-      <polyline points="${pts.map(p => p.join()).join(' ')}" fill="none" stroke="#f5c96a" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 6"/>
+      <polyline points="${pts.map(p => p.join()).join(' ')}" fill="none" stroke-width="1.5" stroke-dasharray="3 6"/>
       ${pts.map(([x, y], i) => `<path transform="translate(${x} ${y}) scale(${S.dreams[i].ok ? 1.25 : .8})" class="${S.dreams[i].ok ? 'on' : ''}" d="M0 -13 L3.6 -4.2 L13 -3.6 L5.8 2.4 L8.1 11.6 L0 6.5 L-8.1 11.6 L-5.8 2.4 L-13 -3.6 L-3.6 -4.2Z"/>`).join('')}
     </svg><figcaption>${ok ? `${ok} de ${n} ${n === 1 ? 'sueño cumplido' : 'sueños cumplidos'} 🌟` : 'Nuestra constelación: cada sueño cumplido enciende su estrella'}</figcaption></figure>`;
   }
@@ -625,14 +634,14 @@
       <details class="dream${d.ok ? ' ok' : ''}" ${openLast === d.id || (openLast === true && i === S.dreams.length - 1) ? 'open' : ''}>
         <summary><span>${d.ok ? '🌟' : '✨'} ${esc(d.t)}</span><button class="x" data-del-dream="${d.id}" aria-label="Quitar sueño">✕</button></summary>
         <div class="steps">
-          <div class="step" data-i="🏁"><label>Diciembre 2027 — lo logramos cuando…</label>
+          <div class="step" data-i="🏁"><label>En diciembre de 2027 lo logramos cuando…</label>
             <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="fin">${esc(d.fin)}</textarea></div>
-          <div class="step" data-i="🌗"><label>Junio 2027 — a mitad de camino vamos por…</label>
+          <div class="step" data-i="🌗"><label>En junio, a mitad de camino, vamos por…</label>
             <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="mitad">${esc(d.mitad)}</textarea></div>
-          <div class="step" data-i="🌱"><label>Enero 2027 — el primer pasito es…</label>
+          <div class="step" data-i="🌱"><label>En enero, el primer pasito es…</label>
             <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="paso">${esc(d.paso)}</textarea></div>
         </div>
-        <p class="center" style="margin:10px 0 0"><button class="chip" data-ok-dream="${d.id}">${d.ok ? 'Todavía no, apagar la estrella' : '¡Lo cumplimos! Encender su estrella 🌟'}</button></p>
+        <p style="margin:10px 0 0"><button class="chip" data-ok-dream="${d.id}">${d.ok ? 'Todavía no, apagar la estrella' : '¡Lo cumplimos! Encender su estrella 🌟'}</button></p>
       </details>`).join('');
   }
 
@@ -758,7 +767,7 @@
     $('#cap').innerHTML = `<div class="duo">${[['el', C.el, N2, 1], ['ella', C.ella, N1, -1]].map(([k, p, otro, d]) => {
       const c = S.cap[k];
       if (!c) return `<div class="carta">${whoTag(p, d)}${field('cap.' + k, `${k === 'el' ? 'Querida' : 'Querido'} ${otro} del futuro…`, 6)}
-        <p class="center"><button class="btn small" data-sellar="${k}">Sellar mi carta 🔒</button></p></div>`;
+        <p><button class="btn small" data-sellar="${k}">Sellar mi carta 🔒</button></p></div>`;
       return `<div class="carta sellada"><div class="c-sello">♥</div><b>De ${esc(p.name)} para ${esc(otro)}</b>
         ${abierta ? `<button class="btn small gold" data-leer="${k}">Abrir la carta 💌</button><p class="c-texto" hidden>${esc(c.t)}</p>`
           : `<small>Sellada. Se abre en ${esc(fechaCapsula())}.</small>${c.fecha === hoy() ? `<button class="btn ghost" data-reabrir="${k}">Soy ${esc(p.name)} y me faltó algo</button>` : ''}`}</div>`;
@@ -887,19 +896,19 @@
   (function city() {
     const W = 1600, H = 260;
     let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">`;
-    s += `<path d="M0 120 Q200 40 380 110 T760 90 T1150 70 T1600 110 V260 H0Z" fill="#2a2160"/>`;
-    s += `<path d="M0 165 Q160 110 340 155 T700 145 T1080 135 T1600 155 V260 H0Z" fill="#1f1850"/>`;
+    s += `<path d="M0 120 Q200 40 380 110 T760 90 T1150 70 T1600 110 V260 H0Z" fill="#1f2a4f"/>`;
+    s += `<path d="M0 165 Q160 110 340 155 T700 145 T1080 135 T1600 155 V260 H0Z" fill="#18213f"/>`;
     const cols = ['#ffd27a', '#ffb85c', '#fff1c1', '#ff9fb8'];
     for (let i = 0; i < 320; i++) {
       const x = Math.random() * W, y = 165 + Math.random() * 90;
       s += `<circle class="light" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1 + Math.random() * 1.4).toFixed(1)}" fill="${cols[i % 4]}" style="animation-delay:${(Math.random() * 3).toFixed(2)}s"/>`;
     }
-    s += `<path id="cable" d="M930 200 L1500 80" stroke="#8c86c8" stroke-width="1.4" fill="none"/>`;
+    s += `<path id="cable" d="M930 200 L1500 80" stroke="#7f8db5" stroke-width="1.4" fill="none"/>`;
     for (let i = 0; i < 4; i++) {
-      s += `<g><rect x="-7" y="2" width="14" height="10" rx="2" fill="#f5c96a"/><line x1="0" y1="0" x2="0" y2="2" stroke="#8c86c8"/>
+      s += `<g><rect x="-7" y="2" width="14" height="10" rx="2" fill="#f5c96a"/><line x1="0" y1="0" x2="0" y2="2" stroke="#7f8db5"/>
         <animateMotion dur="48s" repeatCount="indefinite" begin="-${i * 12}s"><mpath href="#cable"/></animateMotion></g>`;
     }
-    s += `<path d="M0 228 Q300 196 620 222 T1250 212 T1600 228 V260 H0Z" fill="#140f33"/>`;
+    s += `<path d="M0 228 Q300 196 620 222 T1250 212 T1600 228 V260 H0Z" fill="#0e1429"/>`;
     $('#city').innerHTML = s + '</svg>';
   })();
 

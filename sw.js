@@ -4,7 +4,7 @@ const LIBRO = 'cuento-libro-' + V, MEDIA = 'cuento-media-v1';
 const ARCHIVOS = ['styles.css', 'config.js', 'characters.js', 'audio.js', 'fotos.js', 'recuerdo.js', 'offline.js', 'app.js', 'ensayo.js'].map(f => `${f}?v=${V}`)
   .concat(['./', 'manifest.webmanifest', 'icono-180.png', 'icono-512.png']);
 
-const LETRAS = 'https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Nunito:wght@400;600;700&display=swap';
+const LETRAS = 'https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Mynerve&display=swap';
 const NOTAS = [];
 for (let m = 33; m <= 96; m += 3) NOTAS.push('https://tonejs.github.io/audio/salamander/' + { 0: 'C', 3: 'Ds', 6: 'Fs', 9: 'A' }[m % 12] + (Math.floor(m / 12) - 1) + '.mp3');
 

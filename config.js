@@ -55,7 +55,7 @@ window.STORY_CONFIG = {
       { icono: "👕", titulo: "Iguales", texto: "…se vistieron igual…" },
       { icono: "📺", titulo: "Famosos", texto: "…salieron en televisión…" },
       { icono: "🦎", titulo: "Las iguanas", texto: "…fueron a ver iguanas…" },
-      { icono: "🎓", titulo: "La U", texto: "…vivieron su último día en la U." },
+      { icono: "🎓", titulo: "La universidad", texto: "…vivieron su último día en la U." },
       { icono: "💼", titulo: "A trabajar", texto: "…y empezaron a trabajar." },
       { icono: "🎤", titulo: "El primer concierto", texto: "…fueron a su primer concierto…" },
       { icono: "🍪", titulo: "Las galletas", texto: "…encontraron personajes iguales a ellos, hasta en las galletas." },
