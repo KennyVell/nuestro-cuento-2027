@@ -101,6 +101,7 @@
     g += `<path d="M${cx - 23} 94 Q${cx - 16} 90 ${cx - 9} 94 M${cx + 9} 94 Q${cx + 16} 90 ${cx + 23} 94" stroke="${hd}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
     g += `<g class="eyes"><ellipse cx="${cx - 16}" cy="108" rx="5" ry="6.5" fill="#2a1a1f"/><ellipse cx="${cx + 16}" cy="108" rx="5" ry="6.5" fill="#2a1a1f"/>`;
     g += `<circle cx="${cx - 14}" cy="105.5" r="1.9" fill="#fff"/><circle cx="${cx + 18}" cy="105.5" r="1.9" fill="#fff"/></g>`;
+    g += `<path class="arquitos" opacity="0" d="M${cx - 23} 111 Q${cx - 16} 100 ${cx - 9} 111 M${cx + 9} 111 Q${cx + 16} 100 ${cx + 23} 111" stroke="#2a1a1f" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;   // ojitos cerrados de alegría, tipo anime
     if (p.glasses) {
       g += `<circle cx="${cx - 16}" cy="108" r="11" stroke="#3a2a2a" stroke-width="2.4" fill="none"/><circle cx="${cx + 16}" cy="108" r="11" stroke="#3a2a2a" stroke-width="2.4" fill="none"/><path d="M${cx - 5} 107 L${cx + 5} 107" stroke="#3a2a2a" stroke-width="2.4"/>`;
     }

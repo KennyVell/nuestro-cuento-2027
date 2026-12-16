@@ -475,3 +475,6 @@ label.btn { display: inline-block; }
   0% { opacity: 0; transform: translate(-50%, 6px) scale(.4); } 25% { opacity: 1; }
   100% { opacity: 0; transform: translate(calc(-50% + var(--x)), -30px) scale(1.05) rotate(10deg); }
 }
+.single .eyes, .single .arquitos { transition: opacity .12s ease; }
+.single.ojitos .eyes { opacity: 0; }
+.single.ojitos .arquitos { opacity: 1; }

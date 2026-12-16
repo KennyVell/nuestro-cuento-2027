@@ -458,7 +458,8 @@
     muneco._calma = setTimeout(() => muneco.classList.remove('feliz'), 1600);
     if (reduce || Date.now() - (muneco._salto || 0) < 2400) return;      // un saltico cada tanto, no en cada letra
     muneco._salto = Date.now();
-    muneco.classList.add('salta');
+    muneco.classList.add('salta', 'ojitos');
+    setTimeout(() => muneco.classList.remove('ojitos'), 1200);           // cierra los ojitos y los vuelve a abrir
     setTimeout(() => muneco.classList.remove('salta'), 700);
     const m = muneco.getBoundingClientRect(), w = muneco.parentNode.getBoundingClientRect();
     for (const lado of [-1, 1]) {
