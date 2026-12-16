@@ -58,6 +58,12 @@
 
   // Reduce la foto (máx. 1600 px) para que el álbum sea liviano
   async function agregar(blob, reto = '') {
+    const nueva = async (b, w, h) => {
+      const rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n: Date.now() + Math.random(), nota: '', reto, w, h, type: 'image/jpeg', buf: await new Response(b).arrayBuffer() };
+      await guardar(rec);
+      return rec;
+    };
+    if (blob.medida) return nueva(blob, ...blob.medida);      // la cámara del cuento ya la entrega lista
     const u = URL.createObjectURL(blob);
     try {
       const img = await cargar(u);
@@ -65,13 +71,7 @@
       const cv = document.createElement('canvas');
       cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
       cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      const b = await aBlob(cv);
-      const rec = {
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        n: Date.now() + Math.random(), nota: '', reto, w: cv.width, h: cv.height, type: 'image/jpeg', buf: await new Response(b).arrayBuffer()
-      };
-      await guardar(rec);
-      return rec;
+      return await nueva(await aBlob(cv), cv.width, cv.height);
     } finally { URL.revokeObjectURL(u); }
   }
 
@@ -83,7 +83,7 @@
       el.className = 'cam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Cámara');
       el.innerHTML = `
         <p class="cam-t"></p>
-        <div class="cam-v"><video playsinline muted autoplay></video><img alt="La foto que acabas de tomar" hidden><div class="cam-n" aria-live="assertive"></div><div class="cam-f"></div></div>
+        <div class="cam-v"><video playsinline muted autoplay></video><canvas role="img" aria-label="La foto que acabas de tomar" hidden></canvas><div class="cam-n" aria-live="assertive"></div><div class="cam-f"></div></div>
         <div class="cam-b" data-modo="vivo">
           <button data-a="cerrar" aria-label="Cerrar la cámara">✕</button>
           <button data-a="tiempo" aria-label="Temporizador">⏱️ 3 s</button>
@@ -102,15 +102,14 @@
       el.querySelector('.cam-t').textContent = titulo;
       document.body.appendChild(el);
 
-      const video = el.querySelector('video'), foto = el.querySelector('img'), num = el.querySelector('.cam-n');
-      let stream = null, lado = 'user', espera = 3, blob = null, vista = null, contando = false, cerrado = false, turno = 0;
+      const video = el.querySelector('video'), foto = el.querySelector('canvas'), num = el.querySelector('.cam-n');
+      let stream = null, lado = 'user', espera = 3, lista = null, eligiendo = false, contando = false, cerrado = false, turno = 0;
       const modo = m => el.querySelectorAll('[data-modo]').forEach(x => { x.hidden = x.dataset.modo !== m; });
       const parar = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
 
       function fin(r) {
         if (cerrado) return;
         cerrado = true; parar();
-        if (vista) URL.revokeObjectURL(vista);
         document.removeEventListener('keydown', tecla, true);
         el.remove(); resolve(r);
       }
@@ -139,15 +138,25 @@
         }
         num.textContent = ''; contando = false;
         if (cerrado || !video.videoWidth) return;
-        const cv = document.createElement('canvas');
-        cv.width = video.videoWidth; cv.height = video.videoHeight;
-        cv.getContext('2d').drawImage(video, 0, 0);
+        const k = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+        foto.width = Math.round(video.videoWidth * k); foto.height = Math.round(video.videoHeight * k);
+        foto.getContext('2d').drawImage(video, 0, 0, foto.width, foto.height);
+        foto.hidden = false; video.hidden = true; modo('lista');           // la foto y los botones salen de una
         const f = el.querySelector('.cam-f'); f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
         if (window.Sound) Sound.shutter();
-        blob = await aBlob(cv, 0.92);
-        if (cerrado) return;
-        vista = URL.createObjectURL(blob);
-        foto.src = vista; foto.hidden = false; video.hidden = true; modo('lista');
+        // …y se comprime por detrás, mientras deciden si les encanta
+        const medida = [foto.width, foto.height];
+        lista = new Promise(r => setTimeout(r, 60)).then(() => aBlob(foto, 0.9)).then(b => Object.assign(b, { medida }));
+        lista.catch(() => {});
+      }
+      function otraVez() {
+        lista = null; foto.hidden = true; video.hidden = false; modo('vivo'); video.play().catch(() => {});
+      }
+      async function usar() {
+        if (eligiendo || !lista) return;
+        eligiendo = true;
+        try { fin(await lista); } catch (_) { alert('Esa foto no se pudo guardar. Tómenla otra vez.'); otraVez(); }
+        eligiendo = false;
       }
 
       el.addEventListener('click', e => {
@@ -158,11 +167,8 @@
         if (a === 'tiempo' && !contando) { espera = espera === 3 ? 10 : espera === 10 ? 0 : 3; b.textContent = espera ? `⏱️ ${espera} s` : '⏱️ Ya'; }
         if (a === 'girar' && !contando) { lado = lado === 'user' ? 'environment' : 'user'; abrir(); }
         if (a === 'foto') disparar();
-        if (a === 'usar') fin(blob);
-        if (a === 'repetir') {
-          URL.revokeObjectURL(vista); vista = null; blob = null;
-          foto.hidden = true; foto.removeAttribute('src'); video.hidden = false; modo('vivo'); video.play().catch(() => {});
-        }
+        if (a === 'usar') usar();
+        if (a === 'repetir' && !eligiendo) otraVez();
       });
       el.querySelector('input').addEventListener('change', e => { if (e.target.files[0]) fin(e.target.files[0]); });
 
