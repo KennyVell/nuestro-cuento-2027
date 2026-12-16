@@ -68,10 +68,12 @@
       }
       g += `<path d="M${cx} 44 L${cx} 60" stroke="${hd}" stroke-width="2"/>`;
       g += `<path d="M${cx - 30} 58 Q${cx - 44} 80 ${cx - 46} 110 M${cx + 30} 58 Q${cx + 44} 80 ${cx + 46} 110" stroke="${shade(h, 0.2)}" stroke-width="2" fill="none" opacity=".7"/>`;
-      // Orejitas por encima: el pelo va acomodado detrás
+      // Orejitas, con un mechón fino que les pasa por delante
       if (!opts.helmet) for (const d of [-1, 1]) {
-        g += `<ellipse cx="${cx + d * 45}" cy="109" rx="7.5" ry="9" fill="${s}"/>`;
-        g += `<path d="M${cx + d * 46} 104.5 q${d * 4.5} 4 ${d * .5} 9" stroke="${shade(s, -0.16)}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+        const x = n => cx + d * n;
+        g += `<ellipse cx="${x(46.5)}" cy="109" rx="7.5" ry="9" fill="${s}"/>`;
+        g += `<path d="M${x(48.5)} 104.5 q${d * 3.6} 4 0 9" stroke="${shade(s, -0.16)}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+        g += `<path d="M${x(35)} 78 C${x(39)} 90 ${x(41)} 100 ${x(41)} 113 C${x(41)} 130 ${x(40)} 146 ${x(42)} 162 C${x(46)} 146 ${x(47.5)} 128 ${x(46.5)} 112 C${x(46)} 98 ${x(44)} 86 ${x(41)} 76 Z" fill="${hl}"/>`;
       }
     } else if (style === 'curlyFringe') {
       // Rizos arriba que caen hacia la frente, lados cortos
