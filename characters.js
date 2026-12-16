@@ -180,8 +180,8 @@
     return s + '</svg>';
   }
 
-  function single(p, dir = 1) {
-    return `<svg class="single" viewBox="40 20 220 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${p.name}">${person(p, 150, dir, [150 + dir * 34, 200])}</svg>`;
+  function single(p, dir = 1, cara = false) {
+    return `<svg class="single${cara ? ' cara' : ''}" viewBox="${cara ? '78 22 144 144' : '40 20 220 250'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${p.name}">${person(p, 150, dir, [150 + dir * 34, 200])}</svg>`;
   }
 
   // ---------- Escena: los dos en la moto, camino a la finca ----------

@@ -68,7 +68,7 @@ window.STORY_CONFIG = {
   },
 
   // La velada: sirve para cualquier lugar y cualquier día (en la casa, en un restaurante, donde sea).
-  // La fecha se toma sola del día en que se abre la carta. Para fijarla: fecha: "2026-12-31"
+  // El libro solo muestra mes y año; se toman solos al abrir la carta. Para fijarla: fecha: "2026-12-31"
   fecha: "",
 
   velada: [

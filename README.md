@@ -27,7 +27,7 @@ Un libro de cuentos interactivo para la reunión de pareja de diciembre: recorda
 - Pensado para iPad, y también se adapta a celulares.
 
 ## Personalizar
-Todo está en `config.js`: nombres, cómo se ven los personajes, la moto, los recuerdos, la velada, los retos de fotos y la fecha de la cápsula. La fecha de la cita se marca sola el día en que se abre la carta.
+Todo está en `config.js`: nombres, cómo se ven los personajes, la moto, los recuerdos, la velada, los retos de fotos y la fecha de la cápsula. De la cita solo se muestran el mes y el año, que se toman solos al abrir la carta.
 
 ## La cartica con QR
 `cartica/` es una hoja carta para imprimir por una sola cara y doblar dos veces (al 100 %, sin ajustar). Con `cartica/?digital` sale la versión para enviar por chat.

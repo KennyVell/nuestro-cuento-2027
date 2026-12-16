@@ -27,12 +27,12 @@
   const line = (k, ph = '', type = 'text') => `<input class="ink-input" type="${type}" data-k="${k}" placeholder="${esc(ph)}" value="${esc(S.f[k])}">`;
   const flourish = `<svg class="flourish" viewBox="0 0 180 16"><path d="M2 8 Q45 -2 90 8 T178 8" stroke="#c9973a" fill="none" stroke-width="1.5"/><circle cx="90" cy="8" r="4" fill="#f28fad"/><circle cx="60" cy="5" r="2" fill="#c9973a"/><circle cx="120" cy="11" r="2" fill="#c9973a"/></svg>`;
   const head = (ch, title) => `<p class="chapter">${ch}</p><h2>${title}</h2>${flourish}`;
-  const whoTag = (p, dir) => `<span class="who">${Characters.single(p, dir)} ${esc(p.name)}</span>`;
+  const whoTag = (p, dir, cara) => `<span class="who ${p === C.el ? 'de-el' : 'de-ella'}">${Characters.single(p, dir, cara)} ${esc(p.name)}</span>`;   // cara: solo el rostro; si no, cuerpo completo
 
   function fechaBonita() {
-    const f = C.fecha || S.fecha;                       // la fecha queda marcada al abrir la carta
+    const f = C.fecha || S.fecha;                       // solo mes y año, a propósito: el día no se dice
     const d = f ? new Date(f + 'T12:00:00') : new Date();
-    return d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return d.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
   }
 
   // ---------- Páginas ----------
@@ -61,7 +61,7 @@
             Querida ${esc(N2)}:<br><br>
             Cuando las montañas de Medellín se visten de luces, quiero invitarte a una reunión muy especial: la más importante del año. Sin jefes, sin correos, sin afanes (y sin revisar el celular… bueno, solo este libro 😄). Solo tú, yo, y el mapa de todo lo que vamos a vivir en 2027.
             <div class="meta">
-              📅 <b><span data-fecha>${esc(fechaBonita())}</span></b><br>
+              📅 <b>En <span data-fecha>${esc(fechaBonita())}</span></b><br>
               📍 <b>Donde estemos los dos</b><br>
               🎒 <b>Solo trae ganas de soñar</b>
             </div>
@@ -105,11 +105,11 @@
           ['pre.aprendi', '¿Qué aprendí de mí este año?'],
           ['pre.necesito', '¿Qué necesito más de nosotros en 2027?'],
           ['pre.gracias', '¿Qué le agradezco al otro y quizá no le he dicho?']
-        ].map(([k, q]) => `
+        ].map(([k, q], i) => `
           <p class="q">${q}</p>
           <div class="duo">
-            <div>${whoTag(C.el, 1)}${field(k + '.el', 'Escribe aquí…')}</div>
-            <div>${whoTag(C.ella, -1)}${field(k + '.ella', 'Escribe aquí…')}</div>
+            <div>${whoTag(C.el, 1, i > 0)}${field(k + '.el', 'Escribe aquí…')}</div>
+            <div>${whoTag(C.ella, -1, i > 0)}${field(k + '.ella', 'Escribe aquí…')}</div>
           </div>`).join('')}
         <p class="tip">💡 Por turnos: mientras uno escribe, el otro mira para otro lado… sin espiar.</p>`
     },
@@ -240,7 +240,7 @@
       id: 'velada',
       html: () => `
         ${head('Capítulo VIII', 'La velada')}
-        <p class="narr">El mapa de nuestra cita, <span data-fecha>${esc(fechaBonita())}</span>.</p>
+        <p class="narr">El mapa de nuestra cita de <span data-fecha>${esc(fechaBonita())}</span>.</p>
         <div class="timeline">
           ${C.velada.map((m, i) => `
             <div class="moment" style="animation-delay:${0.15 * i + 0.3}s">
@@ -657,19 +657,19 @@
 
   // ---------- Epílogo ----------
   function pactoHtml(paraArchivo) {
-    const list = arr => {
+    const list = (arr, de = '') => {
       const a = arr.filter(x => x && String(x).trim());
-      return a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="empty">(página por escribir)</p>`;
+      return a.length ? `<ul class="${de}">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="empty">(página por escribir)</p>`;
     };
     const fmt = f => { if (!f) return ''; const d = new Date(f + 'T12:00:00'); return isNaN(d) ? f : d.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }); };
     return `
       <div class="pact">
-        <p class="narr" style="margin-bottom:6px">Nosotros, <b>${esc(N1)}</b> y <b>${esc(N2)}</b>, el ${esc(fechaBonita())}, prometimos escribir juntos este capítulo:</p>
+        <p class="narr" style="margin-bottom:6px">Nosotros, <b>${esc(N1)}</b> y <b>${esc(N2)}</b>, en ${esc(fechaBonita())}, prometimos escribir juntos este capítulo:</p>
         <h3>🕯️ El deseo de nuestra velita</h3>${list([S.f.deseo])}
         <h3>✨ Nuestros sueños</h3>${list(S.dreams.map(d => d.t + (d.paso ? ` — primer paso: ${d.paso}` : '')))}
         <h3>👑 Los cinco reinos</h3>${list(REALMS.map((r, i) => S.f['reino.' + i] ? `${r[0]} ${r[1]}: ${S.f['reino.' + i]}` : ''))}
-        <h3>📜 Pactos de ${esc(N1)}</h3>${list([1, 2, 3].map(n => S.f[`pacto.el.${n}`]))}
-        <h3>📜 Pactos de ${esc(N2)}</h3>${list([1, 2, 3].map(n => S.f[`pacto.ella.${n}`]))}
+        <h3>📜 Pactos de ${esc(N1)}</h3>${list([1, 2, 3].map(n => S.f[`pacto.el.${n}`]), 'de-el')}
+        <h3>📜 Pactos de ${esc(N2)}</h3>${list([1, 2, 3].map(n => S.f[`pacto.ella.${n}`]), 'de-ella')}
         <h3>🗓️ Nuestras cuatro aventuras</h3>${list(SEASONS.map((s, i) => S.f[`plan.${i}.que`] ? `${s.icon} ${fmt(S.f[`plan.${i}.fecha`]) || s.months}: ${S.f[`plan.${i}.que`]}` : ''))}
         <h3>⭐ De 2026 nos llevamos</h3>${list(S.brillo)}
         ${S.cap.el || S.cap.ella ? `<h3>💌 La cápsula del tiempo</h3>${list([['el', N1, N2], ['ella', N2, N1]].map(([k, a, b]) => S.cap[k] ? `Carta de ${a} para ${b}: sellada hasta ${fechaCapsula()}` : ''))}` : ''}
@@ -757,10 +757,10 @@
     const abierta = hoy() >= C.capsula;
     $('#cap').innerHTML = `<div class="duo">${[['el', C.el, N2, 1], ['ella', C.ella, N1, -1]].map(([k, p, otro, d]) => {
       const c = S.cap[k];
-      if (!c) return `<div class="carta">${whoTag(p, d)}${field('cap.' + k, `${k === 'el' ? 'Querida' : 'Querido'} ${otro} del futuro…`, 6)}
+      if (!c) return `<div class="carta">${whoTag(p, d, true)}${field('cap.' + k, `${k === 'el' ? 'Querida' : 'Querido'} ${otro} del futuro…`, 6)}
         <p class="center"><button class="btn small" data-sellar="${k}">Sellar mi carta 🔒</button></p></div>`;
       return `<div class="carta sellada"><div class="c-sello">♥</div><b>De ${esc(p.name)} para ${esc(otro)}</b>
-        ${abierta ? `<button class="btn small gold" data-leer="${k}">Abrir la carta 💌</button><p class="c-texto" hidden>${esc(c.t)}</p>`
+        ${abierta ? `<button class="btn small gold" data-leer="${k}">Abrir la carta 💌</button><p class="c-texto de-${k}" hidden>${esc(c.t)}</p>`
           : `<small>Sellada. Se abre en ${esc(fechaCapsula())}.</small>${c.fecha === hoy() ? `<button class="btn ghost" data-reabrir="${k}">Soy ${esc(p.name)} y me faltó algo</button>` : ''}`}</div>`;
     }).join('')}</div>`;
     $$('#cap textarea').forEach(crecer);
@@ -782,13 +782,13 @@
     await fotosListas; guardarPendientes();
     const preguntas = [['pre.momento', 'El momento de 2026 que guardaríamos en un frasco'], ['pre.aprendi', 'Lo que aprendí de mí'], ['pre.necesito', 'Lo que necesito más de nosotros'], ['pre.gracias', 'Lo que te agradezco']];
     const pre = preguntas.map(([k, q]) => {
-      const r = [[N1, S.f[k + '.el']], [N2, S.f[k + '.ella']]].filter(x => x[1] && x[1].trim());
-      return r.length ? `<p class="q">${q}</p><ul>${r.map(([n, t]) => `<li>${n}: ${esc(t)}</li>`).join('')}</ul>` : '';
+      const r = [[N1, S.f[k + '.el'], 'de-el'], [N2, S.f[k + '.ella'], 'de-ella']].filter(x => x[1] && x[1].trim());
+      return r.length ? `<p class="q">${q}</p><ul>${r.map(([n, t, de]) => `<li class="${de}">${n}: ${esc(t)}</li>`).join('')}</ul>` : '';
     }).join('');
     const nubes = (S.nubes.length ? `<h3>☁️ Lo que se nubló</h3><ul>${S.nubes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
       + (S.f.aprendizaje ? `<h3>🌤️ Y de las nubes aprendimos</h3><ul><li>${esc(S.f.aprendizaje)}</li></ul>` : '');
     const html = await Recuerdo.crear(S, fotos, { titulo: C.titulo, nombres: `${N1} y ${N2}`, pareja: Characters.couple(C), cuerpo: pactoHtml(true) + nubes + (pre ? '<h2>Antes del viaje</h2>' + pre : '') });
-    Recuerdo.entregar(new File([html], `nuestro-cuento-${hoy()}.html`, { type: 'text/html' }), { titulo: 'Nuestro recuerdo', texto: 'Un solo archivo con todo el cuento y las fotos. Guárdenlo en Archivos y mándenselo también por WhatsApp: así cada uno tiene su copia.' });
+    Recuerdo.entregar(new File([html], `nuestro-cuento-${hoy().slice(0, 7)}.html`, { type: 'text/html' }), { titulo: 'Nuestro recuerdo', texto: 'Un solo archivo con todo el cuento y las fotos. Guárdenlo en Archivos y mándenselo también por WhatsApp: así cada uno tiene su copia.' });
   });
   $('#recuperar').addEventListener('change', async e => {
     const a = e.target.files[0]; e.target.value = '';

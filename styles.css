@@ -269,9 +269,11 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 #nav button { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--gold); color: var(--night); font-size: 1.6rem; line-height: 1; cursor: pointer; transition: transform .2s, opacity .2s; }
 #nav button:disabled { opacity: .3; cursor: default; }
 #nav button:not(:disabled):hover { transform: scale(1.1); }
-#dots { display: flex; gap: 7px; }
-#dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.3); font-size: 0; }
-#dots button.on { background: var(--gold); transform: scale(1.35); box-shadow: 0 0 10px var(--gold); }
+#dots { display: flex; }
+/* El punto se ve igual, pero el dedo tiene toda la franja para tocarlo */
+#dots button { position: relative; width: 21px; height: 40px; padding: 0; border-radius: 0; background: none; font-size: 0; }
+#dots button::before { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: rgba(255,255,255,.3); transition: transform .2s; }
+#dots button.on::before { background: var(--gold); transform: scale(1.35); box-shadow: 0 0 10px var(--gold); }
 
 #fx { position: fixed; inset: 0; pointer-events: none; z-index: 10; overflow: hidden; }
 .particle { position: absolute; font-size: 22px; will-change: transform, opacity; }
@@ -427,7 +429,7 @@ label.btn { display: inline-block; }
 .mini img { display: block; width: 100%; }
 .mini figcaption { font: 700 1.1rem/1.15 var(--hand); color: #2e2a6b; text-align: center; padding-top: 5px; overflow-wrap: anywhere; }
 
-@media (max-width: 480px) { #dots { gap: 5px; } #dots button { width: 8px; height: 8px; } #nav { gap: 8px; } .album { grid-template-columns: 1fr 1fr; gap: 18px 14px; } }
+@media (max-width: 480px) { #dots button { width: 16px; } #dots button::before { width: 8px; height: 8px; margin: -4px; } #nav { gap: 6px; } .album { grid-template-columns: 1fr 1fr; gap: 18px 14px; } }
 @media print { .modal, .cam, #pillEnsayo { display: none !important; } }
 
 /* Celular acostado: barra más bajita para que quepa más página */
@@ -440,3 +442,19 @@ label.btn { display: inline-block; }
   .cam-b { min-height: 60px; }
   .cam-b .disparo { width: 58px; height: 58px; }
 }
+
+/* ---------- Cada uno escribe con su tinta ---------- */
+.de-el, .pact .de-el, [data-k$=".el"], [data-k^="pacto.el."] { color: #1f5aa6; }
+.de-ella, .pact .de-ella, [data-k$=".ella"], [data-k^="pacto.ella."] { color: #a3265a; }
+
+/* Unas veces de cuerpo completo, otras solo la carita */
+.who { gap: 10px; font-size: 1rem; min-height: 60px; }
+.single.cara { width: 54px; height: 54px; border-radius: 50%; background: #f1dcc3; box-shadow: 0 0 0 2px #fffaf0, 0 0 0 3.5px currentColor; margin: 3px; }
+.scroll .single { width: 92px; height: 104px; }
+
+/* ---------- La llama alumbra la página ---------- */
+.candle-page .page-content { isolation: isolate; overflow-x: hidden; }
+.candle-stage { position: relative; }
+.candle-stage::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 70px; width: 860px; height: 660px; transform: translate(-44%, -50%); background: radial-gradient(closest-side, rgba(255,178,84,.5), rgba(255,146,56,.2) 45%, rgba(255,140,50,0)); opacity: 0; transition: opacity 2.5s ease; pointer-events: none; }
+.candle-page.lit .candle-stage::before { opacity: 1; animation: alumbrar 4s 2.5s ease-in-out infinite; }
+@keyframes alumbrar { 50% { opacity: .82; } }
