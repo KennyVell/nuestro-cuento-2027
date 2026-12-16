@@ -104,8 +104,9 @@
     if (p.glasses) {
       g += `<circle cx="${cx - 16}" cy="108" r="11" stroke="#3a2a2a" stroke-width="2.4" fill="none"/><circle cx="${cx + 16}" cy="108" r="11" stroke="#3a2a2a" stroke-width="2.4" fill="none"/><path d="M${cx - 5} 107 L${cx + 5} 107" stroke="#3a2a2a" stroke-width="2.4"/>`;
     }
-    g += `<ellipse cx="${cx - 27}" cy="122" rx="7" ry="4.5" fill="#f28fad" opacity=".55"/><ellipse cx="${cx + 27}" cy="122" rx="7" ry="4.5" fill="#f28fad" opacity=".55"/>`;
-    g += `<path d="M${cx - 8} 123 Q${cx} 131 ${cx + 8} 123" stroke="#7a3343" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    g += `<g class="cachetes"><ellipse cx="${cx - 27}" cy="122" rx="7" ry="4.5" fill="#f28fad" opacity=".55"/><ellipse cx="${cx + 27}" cy="122" rx="7" ry="4.5" fill="#f28fad" opacity=".55"/></g>`;
+    g += `<path class="boca" d="M${cx - 8} 123 Q${cx} 131 ${cx + 8} 123" stroke="#7a3343" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    g += `<path class="risa" opacity="0" d="M${cx - 12} 121 Q${cx} 138 ${cx + 12} 121" stroke="#7a3343" stroke-width="3" fill="none" stroke-linecap="round"/>`;   // sonrisa grande: solo mientras se escribe
 
     if (p.accessory === 'flower' && !opts.helmet) g += flower(cx + dir * -34, 60);
     return g;

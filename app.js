@@ -447,7 +447,34 @@
   }, true);
 
   // ---------- Interacciones ----------
+  // Mientras alguien escribe, su muñequito sonríe, da un saltico y suelta detallitos
+  const DETALLES = ['💗', '⭐', '🌹', '✨'];
+  let turno = 0;
+  function alegrar(campo) {
+    const muneco = campo.closest('.scroll, .carta, .duo > div')?.querySelector('.who .single');
+    if (!muneco) return;
+    muneco.classList.add('feliz');
+    clearTimeout(muneco._calma);
+    muneco._calma = setTimeout(() => muneco.classList.remove('feliz'), 1600);
+    if (reduce || Date.now() - (muneco._salto || 0) < 2400) return;      // un saltico cada tanto, no en cada letra
+    muneco._salto = Date.now();
+    muneco.classList.add('salta');
+    setTimeout(() => muneco.classList.remove('salta'), 700);
+    const m = muneco.getBoundingClientRect(), w = muneco.parentNode.getBoundingClientRect();
+    for (const lado of [-1, 1]) {
+      const d = document.createElement('span');
+      d.className = 'detallito'; d.setAttribute('aria-hidden', 'true');
+      d.textContent = DETALLES[turno++ % DETALLES.length];
+      d.style.left = m.left - w.left + m.width * (.5 + lado * .4) + 'px';
+      d.style.top = m.top - w.top + 8 + 'px';
+      d.style.setProperty('--x', lado * 12 + 'px');
+      d.style.animationDelay = lado > 0 ? '.18s' : '0s';
+      muneco.parentNode.append(d);
+      setTimeout(() => d.remove(), 2000);
+    }
+  }
   document.addEventListener('input', e => {
+    if (e.target.matches('[data-k]') && e.target.value && !/^delete/.test(e.inputType || '')) alegrar(e.target);
     const t = e.target;
     if (t.tagName === 'TEXTAREA') crecer(t);
     if (t.dataset.nota) {

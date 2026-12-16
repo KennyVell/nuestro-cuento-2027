@@ -458,3 +458,20 @@ label.btn { display: inline-block; }
 .candle-stage::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 70px; width: 860px; height: 660px; transform: translate(-44%, -50%); background: radial-gradient(closest-side, rgba(255,178,84,.5), rgba(255,146,56,.2) 45%, rgba(255,140,50,0)); opacity: 0; transition: opacity 2.5s ease; pointer-events: none; }
 .candle-page.lit .candle-stage::before { opacity: 1; animation: alumbrar 4s 2.5s ease-in-out infinite; }
 @keyframes alumbrar { 50% { opacity: .82; } }
+
+/* ---------- Los muñequitos se alegran cuando alguien escribe ---------- */
+.who { position: relative; }
+.single .boca, .single .risa, .single .cachetes { transition: opacity .3s ease; }
+.single.feliz .boca { opacity: 0; }
+.single.feliz .risa { opacity: 1; }
+.single.feliz .cachetes ellipse { opacity: .95; }
+.single.salta { transform-origin: 50% 100%; animation: saltico .65s ease-out; }
+@keyframes saltico {
+  0% { transform: none; } 18% { transform: scale(1.05, .94); }
+  48% { transform: translateY(-9px) scale(.98, 1.03); } 78% { transform: scale(1.03, .97); } 100% { transform: none; }
+}
+.detallito { position: absolute; z-index: 2; font-size: 17px; line-height: 1; opacity: 0; pointer-events: none; animation: detallito 1.6s ease-out both; }
+@keyframes detallito {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(.4); } 25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), -30px) scale(1.05) rotate(10deg); }
+}
