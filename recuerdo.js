@@ -14,16 +14,16 @@
     return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titulo)} · ${esc(nombres)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Mynerve&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;padding:24px 14px;background:#141a33;color:#f4f1ea;font:1.12rem/1.5 Alegreya,Georgia,serif}
-main{max-width:760px;margin:auto;background:#2b2a2f;border-radius:5px;padding:34px clamp(18px,6vw,58px)}
-h1,h2,h3{font-family:Mynerve,cursive;font-weight:400;line-height:1.15}h1{font-size:2.9rem;margin:.5em 0}h2{font-size:2rem;margin:1.4em 0 .5em}h3{font-size:1.3rem;margin:1.3em 0 .2em}
-ul{margin:.2em 0;padding-left:22px}li,figcaption,.r{font-family:Mynerve,cursive;font-size:1.12rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
-.empty{opacity:.6;font-style:italic}svg{display:block;width:100%;max-height:300px;background:#3a5490;padding-top:18px}.q{font-weight:700;margin:1em 0 .1em}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px;background:#1b1440;color:#3b2a3f;font:1.15rem/1.5 'Cormorant Garamond',Georgia,serif}
+main{max-width:760px;margin:auto;background:#fbf3e4;border-radius:18px;padding:34px clamp(18px,5vw,54px);box-shadow:0 0 0 2px #c9973a}
+h1,h2{text-align:center;color:#2a2160;line-height:1.1}h1{font-size:2.8rem;margin:.2em 0}h2{margin-top:1.6em}h3{color:#d9577f;margin:1.1em 0 .2em}
+ul{margin:.2em 0;padding-left:22px}li,figcaption,.r{font-family:Caveat,cursive;font-size:1.45rem;line-height:1.25;color:#2e2a6b;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{opacity:.6;font-style:italic}svg{display:block;width:280px;margin:auto}.q{font-weight:700;margin:1em 0 .1em}
 .album{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;align-items:start}
-figure{margin:0;break-inside:avoid}img{width:100%;display:block}figcaption{text-align:center;min-height:1.2em;margin-top:8px}
-@media print{body{background:#fff;padding:0}main{background:none;padding:0}body{color:#222}}
+figure{margin:0;background:#fff;padding:12px 12px 16px;box-shadow:0 6px 18px rgba(60,30,60,.25);break-inside:avoid}img{width:100%;display:block}figcaption{text-align:center;min-height:1.2em;margin-top:8px}
+@media print{body{background:#fff;padding:0}main{box-shadow:none}}
 </style></head><body><main>
 ${pareja}
 <h1>${esc(titulo)}</h1>

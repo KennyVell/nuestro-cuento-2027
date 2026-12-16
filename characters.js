@@ -181,7 +181,7 @@
   }
 
   function single(p, dir = 1) {
-    return `<svg class="single" viewBox="78 22 144 144" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${p.name}">${person(p, 150, dir, [150 + dir * 34, 200])}</svg>`;
+    return `<svg class="single" viewBox="40 20 220 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${p.name}">${person(p, 150, dir, [150 + dir * 34, 200])}</svg>`;
   }
 
   // ---------- Escena: los dos en la moto, camino a la finca ----------
@@ -222,7 +222,7 @@
     if (sign) {
       s += `<rect x="608" y="226" width="7" height="66" fill="#6b4a2e"/>`;
       s += `<rect x="560" y="214" width="112" height="32" rx="5" fill="#2e7d4f" stroke="#fff" stroke-width="2.5"/>`;
-      s += `<text x="616" y="236" text-anchor="middle" font-family="Alegreya, serif" font-weight="700" font-size="15" fill="#fff">${sign} →</text>`;
+      s += `<text x="616" y="236" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="700" font-size="15" fill="#fff">${sign} →</text>`;
     }
     return s + '</g>';
   }
