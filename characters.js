@@ -1,5 +1,6 @@
 // Ilustraciones de los personajes, dibujadas con SVG a partir de STORY_CONFIG.
 (function () {
+  let dibujos = 0;
   function shade(hex, amt) {
     let c = hex.replace('#', '');
     if (c.length === 3) c = c.split('').map(x => x + x).join('');
@@ -121,7 +122,7 @@
     // Pelo con puntas más claras (degradado), si se configura hairEnds
     let hl = h, hb = hd;
     if (p.hairEnds) {
-      const id = 'hg' + Math.round(cx);
+      const id = 'hg' + (++dibujos);       // único por dibujo: si se repite, al imprimir se pierde el pelo
       g += `<defs><linearGradient id="${id}" x1="0" y1="60" x2="0" y2="195" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${h}"/><stop offset=".4" stop-color="${h}"/><stop offset="1" stop-color="${p.hairEnds}"/></linearGradient>`;
       g += `<linearGradient id="${id}b" x1="0" y1="60" x2="0" y2="195" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${hd}"/><stop offset=".4" stop-color="${hd}"/><stop offset="1" stop-color="${shade(p.hairEnds, -0.15)}"/></linearGradient></defs>`;
       hl = `url(#${id})`; hb = `url(#${id}b)`;
