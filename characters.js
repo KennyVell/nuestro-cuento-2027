@@ -68,6 +68,11 @@
       }
       g += `<path d="M${cx} 44 L${cx} 60" stroke="${hd}" stroke-width="2"/>`;
       g += `<path d="M${cx - 30} 58 Q${cx - 44} 80 ${cx - 46} 110 M${cx + 30} 58 Q${cx + 44} 80 ${cx + 46} 110" stroke="${shade(h, 0.2)}" stroke-width="2" fill="none" opacity=".7"/>`;
+      // Orejitas por encima: el pelo va acomodado detrás
+      if (!opts.helmet) for (const d of [-1, 1]) {
+        g += `<ellipse cx="${cx + d * 45}" cy="109" rx="7.5" ry="9" fill="${s}"/>`;
+        g += `<path d="M${cx + d * 46} 104.5 q${d * 4.5} 4 ${d * .5} 9" stroke="${shade(s, -0.16)}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+      }
     } else if (style === 'curlyFringe') {
       // Rizos arriba que caen hacia la frente, lados cortos
       g += `<path d="M${cx - 46} 98 C${cx - 50} 54 ${cx + 50} 54 ${cx + 46} 98 C${cx + 40} 80 ${cx + 24} 72 ${cx + 6} 72 C${cx - 14} 72 ${cx - 38} 80 ${cx - 46} 98 Z" fill="${h}"/>`;
