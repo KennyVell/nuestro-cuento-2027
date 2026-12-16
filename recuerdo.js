@@ -43,6 +43,7 @@ ${figs.length ? `<h2>El álbum</h2><div class="album">${figs.join('\n')}</div>` 
     const textos = a => (Array.isArray(a) ? a.map(String) : []);
     const S = { f: obj(s.f), brillo: textos(s.brillo), nubes: textos(s.nubes), cap: {}, dreams: [] };
     if (/^\d{4}-\d\d-\d\d$/.test(s.fecha)) S.fecha = s.fecha;
+    for (const [k, v] of Object.entries(obj(s.estilo))) if (/^[\w.]+$/.test(k) && /^#[0-9a-f]{6}$/i.test(v)) (S.estilo = S.estilo || {})[k] = v;
     for (const k of ['el', 'ella']) if (obj(s.cap)[k]) S.cap[k] = { t: String(s.cap[k].t), fecha: String(s.cap[k].fecha) };
     S.dreams = (Array.isArray(s.dreams) ? s.dreams : []).map(x => ({
       id: String(x.id).replace(/\W/g, ''), t: String(x.t), fin: String(x.fin || ''), mitad: String(x.mitad || ''), paso: String(x.paso || ''), ok: !!x.ok

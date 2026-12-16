@@ -35,6 +35,19 @@
     return d.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
   }
 
+  // ---------- El vestidor: los colores que escogen quedan en todo el libro ----------
+  const ROPA = [
+    { k: 'el.outfitColor', n: 'Chaqueta', c: { Negra: '#22242b', 'Azul noche': '#1f3566', Vino: '#6e2036', 'Verde bosque': '#2f4f3d', Café: '#6b4630', Gris: '#757c88' } },
+    { k: 'el.shirtColor', n: 'Camisa', c: { Caqui: '#c2bf9f', Blanca: '#fbfaf5', 'Azul cielo': '#a9c8e8', Rosada: '#f3bccb', Mostaza: '#dba93f', Roja: '#c23a4b' } },
+    { k: 'el.pantsColor', n: 'Pantalón', c: { Oscuro: '#2b2f3a', 'Azul jean': '#3f5f8f', Beige: '#b8a282', Gris: '#80858f', Café: '#5a3d2b', Blanco: '#efe9dc' } },
+    { k: 'ella.flowerColor', n: 'Flor', c: { Rosada: '#ffd1dc', Roja: '#e0405a', Blanca: '#ffffff', Naranja: '#ff9a5c', Lila: '#c3a5ec', Azul: '#8fb8ee' } },
+    { k: 'ella.outfitColor', n: 'Vestido', c: { 'Verde salvia': '#93a487', Rojo: '#bb2f45', Rosado: '#eaa0b5', 'Azul noche': '#2b3f78', Lila: '#a995d6', Amarillo: '#e8bf58' } }
+  ];
+  const deRopa = k => { const [quien, que] = k.split('.'); return [C[quien], que]; };
+  const color = r => { const v = (S.estilo || {})[r.k]; return Object.values(r.c).includes(v) ? v : Object.values(r.c)[0]; };
+  function vestir() { for (const r of ROPA) { const [p, que] = deRopa(r.k); p[que] = color(r); } }
+  vestir();
+
   // ---------- Páginas ----------
   const pages = [
     {
@@ -46,7 +59,8 @@
         ${flourish}
         ${Characters.couple(C)}
         <p class="narr">Érase una vez, en la ciudad de la eterna primavera, dos corazones que decidieron dejar de soñar por separado… y empezar a soñar en equipo.</p>
-        <p class="center"><button class="btn gold" data-go="1">Abrir el libro ✨</button></p></div>`
+        <p class="center"><button class="btn gold" data-go="1">Abrir el libro ✨</button></p>
+        <p class="center"><button class="btn ghost" data-vestir>Cambiar nuestro estilo 👗</button></p></div>`
     },
     {
       id: 'invitacion',
@@ -500,6 +514,7 @@
     const t = e.target.closest('button, [data-go], #envelope, .token');
     if (!t || t.closest('.modal, .cam')) return;
 
+    if ('vestir' in t.dataset) return abrirVestidor();
     if (t.id === 'tomar') return tomarFoto('');
     if (t.dataset.reto) return tomarFoto(C.retos[+t.dataset.reto].texto);
     if (t.dataset.ver) return verFoto(t.dataset.ver);
@@ -836,13 +851,66 @@
   if (ENSAYO) {
     window.Ensayo = {
       cargar: () => fotosListas,
-      usado() { const r = leerLibro(); return fotosReales > 0 || Object.values(r.f || {}).some(Boolean) || ['dreams', 'brillo', 'nubes'].some(k => (r[k] || []).length) || Object.keys(r.cap || {}).length > 0; },
+      usado() { const r = leerLibro(); return fotosReales > 0 || Object.values(r.f || {}).some(Boolean) || ['dreams', 'brillo', 'nubes'].some(k => (r[k] || []).length) || ['cap', 'estilo'].some(k => Object.keys(r[k] || {}).length > 0); },
       async limpiar() {
         localStorage.removeItem(KEY); localStorage.removeItem(KEY + ':p');
         Fotos.usar(REAL); await Fotos.vaciar().catch(() => {}); Fotos.usar(PRUEBA); fotosReales = 0;
       },
       portada() { localStorage.setItem(KEY + ':p', 0); }
     };
+  }
+
+  // Vuelve a dibujar a los dos, con la ropa de ahora, en todas las páginas
+  function redibujar() {
+    $$('.page .couple').forEach(x => { x.outerHTML = Characters.couple(C); });
+    $$('.page .who .single').forEach(x => {
+      const el = x.parentNode.classList.contains('de-el');
+      x.outerHTML = Characters.single(el ? C.el : C.ella, el ? 1 : -1, x.classList.contains('cara'));
+    });
+    $$('.page .moto-scene').forEach(x => { x.outerHTML = Characters.motoScene(C); });
+  }
+  function celebrar(donde, quienes) {
+    for (const q of quienes) {
+      const g = donde.querySelector(q === 'el' ? '.sway-l' : '.sway-r');
+      if (!g) continue;
+      g.classList.add('feliz', 'ojitos', 'salta');
+      setTimeout(() => g.classList.remove('ojitos', 'salta'), 1000);
+      setTimeout(() => g.classList.remove('feliz'), 1600);
+    }
+  }
+  function abrirVestidor() {
+    const m = document.createElement('div'), volver = document.activeElement;
+    const filas = q => ROPA.filter(r => r.k.startsWith(q + '.')).map(r => `<div class="prenda" role="group" aria-label="${r.n}"><b>${r.n}</b><div class="colores">${Object.entries(r.c).map(([n, v]) =>
+      `<button class="color" data-ropa="${r.k}" data-c="${v}" style="--c:${v}" aria-label="${r.n}: ${n}" title="${n}"></button>`).join('')}</div></div>`).join('');
+    m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Cambiar nuestro estilo');
+    m.innerHTML = `<div class="modal-in vestidor"><h3>¿Cómo vamos vestidos?</h3><div class="espejo"></div>
+      <div class="percheros"><section><h4 class="de-el">${esc(N1)}</h4>${filas('el')}</section><section><h4 class="de-ella">${esc(N2)}</h4>${filas('ella')}</section></div>
+      <div class="modal-b"><button class="btn ghost" data-v="azar">Sorpréndenos 🎲</button><button class="btn ghost" data-v="antes">Como antes</button><button class="btn gold" data-v="listo">¡Listos! ✨</button></div></div>`;
+    const espejo = m.querySelector('.espejo');
+    const pintar = quienes => {
+      vestir(); espejo.innerHTML = Characters.couple(C); celebrar(espejo, quienes);
+      m.querySelectorAll('.color').forEach(b => b.setAttribute('aria-pressed', color(ROPA.find(r => r.k === b.dataset.ropa)) === b.dataset.c));
+    };
+    const cerrar = () => {
+      document.removeEventListener('keydown', tecla); m.remove(); redibujar(); volver && volver.focus({ preventScroll: true });
+      const p = $('.cover .couple'); if (!p) return;
+      celebrar(p, ['el', 'ella']); Sound.chime();
+      const r = p.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height / 3, ['✨', '💗', '🌸', '⭐'], 16);
+    };
+    const tecla = e => { if (e.key === 'Escape') cerrar(); };
+    m.addEventListener('click', e => {
+      const b = e.target.closest('button'), v = b && b.dataset.v;
+      if (e.target === m || v === 'listo') return cerrar();
+      if (!b) return;
+      S.estilo = S.estilo || {};
+      if (b.dataset.ropa) S.estilo[b.dataset.ropa] = b.dataset.c;
+      else if (v === 'azar') {
+        for (const r of ROPA) { const otros = Object.values(r.c).filter(c => c !== color(r)); S.estilo[r.k] = otros[Math.floor(Math.random() * otros.length)]; }
+      } else if (v === 'antes') delete S.estilo;
+      save(); Sound.soft(); pintar(b.dataset.ropa ? [b.dataset.ropa.split('.')[0]] : ['el', 'ella']);
+    });
+    document.addEventListener('keydown', tecla);
+    pintar([]); document.body.append(m); m.querySelector('[data-v="listo"]').focus({ preventScroll: true });
   }
 
   // La pantalla no se apaga mientras leen (así la velita no se queda a oscuras)

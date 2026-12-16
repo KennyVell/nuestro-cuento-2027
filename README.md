@@ -42,3 +42,5 @@ Al cambiar cualquier archivo, hay que subir el número `?v=` en `index.html`: as
 
 ## Despliegue
 Sitio estático, sin compilación: GitHub Pages lo sirve desde la rama `main`.
+
+En la portada, «Cambiar nuestro estilo» deja escoger los colores de la ropa y de la flor; quedan guardados en el dispositivo y en el archivo de recuerdo.

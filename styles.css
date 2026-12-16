@@ -525,3 +525,26 @@ label.btn { display: inline-block; }
 /* Epílogo: el lacre cae sobre el borde del pacto */
 .pact { padding-bottom: 58px; }
 .wax { position: relative; z-index: 1; margin: -62px auto 14px; }
+
+/* ---------- El vestidor ---------- */
+.cover .btn.ghost { margin-top: 2px; }
+.vestidor { width: min(100%, 640px); padding: 20px 22px; }
+.vestidor h3 { margin-bottom: 4px; }
+.espejo { position: sticky; top: -18px; z-index: 1; background: var(--paper); padding: 6px 0 8px; }
+.espejo .couple { width: min(78%, 330px); }
+.percheros { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; text-align: left; margin-bottom: 18px; }
+.percheros h4 { margin: 0 0 4px; font-size: 1.05rem; }
+.prenda { margin-bottom: 10px; }
+.prenda b { font-size: .95rem; font-weight: 600; color: var(--ink-soft); }
+.colores { display: grid; grid-template-columns: repeat(6, 44px); justify-content: start; }
+.color { width: 44px; height: 44px; padding: 0; border: none; background: none; cursor: pointer; display: grid; place-items: center; }
+.color::before { content: ''; width: 32px; height: 32px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(59,42,63,.28); transition: transform .2s; }
+.color[aria-pressed="true"]::before { transform: scale(.82); box-shadow: inset 0 0 0 1px rgba(59,42,63,.28), 0 0 0 4px var(--paper), 0 0 0 7px var(--gold-d); }
+@media (max-width: 660px) { .percheros { grid-template-columns: 1fr; } .vestidor { padding: 16px; } .espejo .couple { width: 210px; } .colores { grid-template-columns: repeat(6, minmax(40px, 46px)); } .color { width: 100%; } }
+.couple .boca, .couple .risa { transition: opacity .3s ease; }
+.couple .eyes, .couple .arquitos { transition: opacity .12s ease; }
+.couple .feliz .boca, .couple .ojitos .eyes { opacity: 0; }
+.couple .feliz .risa, .couple .ojitos .arquitos { opacity: 1; }
+.couple .salta .person { transform-box: fill-box; transform-origin: 50% 100%; animation: saltico .65s ease-out; }
+.modal { align-content: safe center; }
+@media (max-height: 560px) { .espejo .couple { width: 150px; } .vestidor h3 { font-size: 1.3rem; } }

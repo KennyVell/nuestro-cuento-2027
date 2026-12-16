@@ -10,11 +10,11 @@
     return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
 
-  function flower(x, y) {
+  function flower(x, y, color = '#ffd1dc') {
     let s = '';
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2;
-      s += `<circle cx="${x + Math.cos(a) * 7}" cy="${y + Math.sin(a) * 7}" r="6" fill="#ffd1dc"/>`;
+      s += `<circle cx="${x + Math.cos(a) * 7}" cy="${y + Math.sin(a) * 7}" r="6" fill="${color}"/>`;
     }
     return s + `<circle cx="${x}" cy="${y}" r="4.5" fill="#f5c96a"/>`;
   }
@@ -118,7 +118,7 @@
     g += `<path class="boca" d="M${cx - 8} 123 Q${cx} 131 ${cx + 8} 123" stroke="#7a3343" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
     g += `<path class="risa" opacity="0" d="M${cx - 12} 121 Q${cx} 138 ${cx + 12} 121" stroke="#7a3343" stroke-width="3" fill="none" stroke-linecap="round"/>`;   // sonrisa grande: solo mientras se escribe
 
-    if (p.accessory === 'flower' && !opts.helmet) g += flower(cx + dir * -34, 60);
+    if (p.accessory === 'flower' && !opts.helmet) g += flower(cx + dir * -34, 60, p.flowerColor);
     return g;
   }
 
