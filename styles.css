@@ -548,3 +548,5 @@ label.btn { display: inline-block; }
 .couple .salta .person { transform-box: fill-box; transform-origin: 50% 100%; animation: saltico .65s ease-out; }
 .modal { align-content: safe center; }
 @media (max-height: 560px) { .espejo .couple { width: 150px; } .vestidor h3 { font-size: 1.3rem; } }
+.m-falda { transform-box: fill-box; transform-origin: 100% 0; animation: vuelo .5s ease-in-out infinite alternate; }
+@keyframes vuelo { to { transform: rotate(5deg) scaleX(1.05); } }

@@ -252,7 +252,7 @@
     const top = o.top || p.outfitColor, pants = o.pants || p.pantsColor || '#2b2f3a';
     let g = '';
     g += `<path d="M${o.hip[0]} ${o.hip[1]} L${o.knee[0]} ${o.knee[1]} L${o.foot[0]} ${o.foot[1]}" stroke="${pants}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-    g += `<ellipse cx="${o.foot[0] + 5}" cy="${o.foot[1] + 4}" rx="9" ry="5" fill="#3a2a2a"/>`;
+    g += `<ellipse cx="${o.foot[0] + 5}" cy="${o.foot[1] + 4}" rx="9" ry="5" fill="${o.shoe || '#3a2a2a'}"/>`;
     g += `<path d="M${o.hip[0]} ${o.hip[1]} L${o.shoulder[0]} ${o.shoulder[1]}" stroke="${top}" stroke-width="${o.torso || 24}" stroke-linecap="round"/>`;
     if (o.collar) g += `<path d="M${o.shoulder[0] - 2} ${o.shoulder[1] - 9} l6 9 l6 -9 Z" fill="${o.collar}"/>`;
     return g;
@@ -304,8 +304,17 @@
     // Cata atrás, abrazando a Kenny, con el pelo al viento
     const E = cfg.ella, K = cfg.el;
     b += `<path class="m-hair" d="M94 26 C74 28 60 46 30 42 C44 58 66 66 96 60 Z" fill="url(#mHairW)"/>`;
-    b += seatedBody(E, { hip: [96, 98], knee: [124, 108], foot: [116, 136], shoulder: [104, 68], top: E.outfitColor, pants: '#3b5478', torso: 22 });
-    b += arm(E, [[108, 74], [128, 84], [146, 86]], E.outfitColor);
+    const falda = E.outfit === 'dress', vs = shade(E.outfitColor, -0.25);
+    b += seatedBody(E, { hip: [96, 98], knee: [124, 108], foot: [116, 136], shoulder: [104, 68], top: E.outfitColor, pants: falda ? E.skin : '#3b5478', torso: 22, shoe: falda ? shade(E.outfitColor, -0.35) : '' });
+    if (falda) {
+      // La falda cae sobre las piernas y por detrás el viento le levanta el vuelo
+      b += `<g class="m-falda"><path d="M90 91 C82 94 74 95 60 95 C64 101 60 106 57 112 C66 111 70 116 76 119 C84 116 92 118 102 116 Z" fill="${shade(E.outfitColor, -0.1)}"/><path d="M57 112 C66 111 70 116 76 119" stroke="${vs}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
+      b += `<path d="M87 84 C82 98 80 108 76 119 Q86 127 96 122 Q106 129 115 122 Q124 125 132 117 C136 108 130 100 122 97 L112 86 Z" fill="${E.outfitColor}"/>`;
+      b += `<path d="M77 117 Q86 124.500 96 119.500 Q106 126.500 115 119.500 Q124 122.500 131 115" stroke="${vs}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+      b += `<path d="M87 86 Q98 92 112 87" stroke="${vs}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      b += `<circle cx="92" cy="104" r="1.5" fill="#fff" opacity=".55"/><circle cx="105" cy="111" r="1.5" fill="#fff" opacity=".55"/><circle cx="109" cy="98" r="1.4" fill="#fff" opacity=".55"/>`;
+    }
+    b += arm(E, [[108, 74], [128, 84], [146, 86]], falda ? E.skin : E.outfitColor);
     b += headAt(E, 101, 40, 0.47, m.cascoElla || '#f4f1ec', 'url(#mHairG)');
     // Kenny adelante, manejando la burrita
     b += seatedBody(K, { hip: [134, 98], knee: [164, 104], foot: [156, 136], shoulder: [146, 68], top: K.outfitColor, pants: K.pantsColor, collar: K.shirtColor });
