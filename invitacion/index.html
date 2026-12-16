@@ -72,20 +72,16 @@
 <script src="../config.js"></script>
 <script src="../characters.js"></script>
 <script>
-  // ✏️ Cuando esté decidido el lugar, cámbialo aquí (o deja la sorpresa).
-  const LUGAR = 'Sorpresa 🤫 (tranquilo, bonito y con buena vista)';
-
+  // ✏️ Sin día ni lugar a propósito: sirve para cualquier plan. Si quieres, cambia las frases aquí.
+  const DETALLES = [
+    ['📅', '<b>Una noche de diciembre</b> (yo te aviso cuál)'],
+    ['🤫', 'El lugar es sorpresa'],
+    ['📖', 'Vamos a escribir nuestro 2027'],
+    ['💛', 'Solo trae ganas de soñar']
+  ];
   const C = window.STORY_CONFIG;
-  const fecha = new Date(C.fecha + 'T12:00:00');
-  const dia = fecha.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
-  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-
   document.getElementById('art').innerHTML = Characters.couple(C);
-  document.getElementById('details').innerHTML = `
-    <div><span class="ico">📅</span><b>${cap(dia)}</b></div>
-    <div><span class="ico">🕔</span><b>${C.hora}</b> · te recojo en la oficina</div>
-    <div><span class="ico">🏍️</span>Llegamos en la burrita: trae chaqueta</div>
-    <div><span class="ico">📍</span>${LUGAR}</div>`;
+  document.getElementById('details').innerHTML = DETALLES.map(([i, t]) => `<div><span class="ico">${i}</span>${t}</div>`).join('');
   document.getElementById('sign').textContent = `Con todo mi amor, ${C.el.name}`;
 
   // Cielo estrellado (semilla fija para que siempre salga igual)

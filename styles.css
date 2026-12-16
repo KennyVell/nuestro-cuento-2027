@@ -340,3 +340,92 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 .m-hearts { animation: floaty 2.4s ease-in-out infinite; }
 .m-beam { animation: beam 2s ease-in-out infinite alternate; }
 @keyframes beam { to { opacity: .45; } }
+
+
+/* ---------- El álbum ---------- */
+[hidden] { display: none !important; }
+.oculto { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.alb-b { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+label.btn { display: inline-block; }
+.retos { justify-content: center; }
+.retos .chip { padding: 9px 15px; font-size: .95rem; }
+.chip.hecho { background: rgba(147,164,135,.35); border-color: #93a487; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px 20px; align-items: start; padding: 10px 6px 18px; }
+.vacio { grid-column: 1 / -1; text-align: center; font-family: var(--hand); font-size: 1.5rem; color: var(--ink-soft); border: 2px dashed rgba(201,151,58,.5); border-radius: 16px; padding: 34px 18px; margin: 0; }
+.pola { position: relative; margin: 0; background: #fffdf7; padding: 11px 11px 8px; border-radius: 3px; box-shadow: 0 8px 20px rgba(60,30,60,.25); transform: rotate(var(--r)); transition: transform .3s; }
+.pola:focus-within { transform: none; z-index: 1; }
+.pola::before { content: ''; position: absolute; top: -10px; left: 50%; width: 74px; height: 22px; margin-left: -37px; background: rgba(245,201,106,.6); transform: rotate(-3deg); }
+.p-img { display: block; width: 100%; padding: 0; border: none; background: #2a2160; cursor: zoom-in; }
+.p-img img { display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+.p-nota { width: 100%; display: block; border: none; outline: none; background: transparent; resize: none; overflow: hidden; text-align: center; font: 700 1.4rem/1.2 var(--hand); color: #2e2a6b; padding: 9px 4px 5px; }
+.p-nota::placeholder { color: rgba(109,90,110,.55); }
+.p-x { position: absolute; top: -12px; right: -12px; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fffdf7; background: var(--night-2); color: #fff; cursor: pointer; }
+.pola.nueva { animation: caer .8s cubic-bezier(.3,1.4,.5,1); }
+.pola.nueva img { animation: revelar 3.5s ease-out; }
+@keyframes caer { from { transform: translateY(-120px) rotate(14deg); opacity: 0; } }
+@keyframes revelar { from { filter: brightness(2.2) sepia(1) contrast(.3); opacity: .25; } }
+
+/* Cámara */
+.cam { position: fixed; inset: 0; z-index: 30; background: #0e0a26; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: max(16px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom)); gap: 12px; color: #fff; }
+.cam-t { margin: 0; font-family: var(--hand); font-size: 2rem; color: var(--gold); text-align: center; }
+.cam-v { position: relative; flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; }
+.cam-v video, .cam-v img { grid-area: 1/1; max-width: 100%; max-height: 100%; min-height: 0; border: 8px solid #fffdf7; border-radius: 6px; background: #1b1440; }
+.cam-v video.espejo { transform: scaleX(-1); }
+.cam-n { grid-area: 1/1; z-index: 2; font: 700 9rem/1 var(--serif); color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.6); pointer-events: none; }
+.cam-n.late { animation: late 1s ease-out; }
+@keyframes late { from { transform: scale(1.7); opacity: 0; } 30% { transform: scale(1); opacity: 1; } to { opacity: .3; } }
+.cam-f { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.cam-f.flash { animation: flash .5s ease-out; }
+@keyframes flash { from { opacity: 1; } }
+.cam-b { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; min-height: 84px; }
+.cam-b button { font: 700 1rem var(--sans); color: #fff; background: rgba(255,255,255,.14); border: none; border-radius: 999px; padding: 14px 20px; min-width: 52px; cursor: pointer; }
+.cam-b .disparo { width: 80px; height: 80px; padding: 0; background: var(--rose-d); border: 6px solid #fff; border-radius: 50%; }
+.cam-b .disparo:active { transform: scale(.92); }
+.cam-b .si { background: var(--gold); color: var(--night); }
+.cam-e { flex-direction: column; }
+.cam-e input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+/* Ventanas */
+.modal { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; align-content: center; gap: 16px; padding: 18px; background: rgba(14,10,38,.78); overflow-y: auto; }
+.modal-in { width: min(100%, 520px); background: var(--paper); border-radius: 20px; padding: 24px; box-shadow: 0 0 0 2px var(--gold-d), 0 30px 60px rgba(0,0,0,.5); text-align: center; }
+.modal-in h3 { font-size: 1.8rem; }
+.modal-in p { margin: 0 0 14px; line-height: 1.45; }
+.modal-in > img { max-width: 100%; max-height: 46vh; border-radius: 8px; margin-bottom: 14px; }
+.modal-b { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.modal-b a.btn { text-decoration: none; }
+.modal.ver figure { margin: 0; background: #fffdf7; padding: 14px; max-width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+.modal.ver img { display: block; max-width: 100%; max-height: 70vh; margin: auto; }
+.modal.ver figcaption { font: 700 1.8rem/1.2 var(--hand); color: #2e2a6b; text-align: center; padding-top: 10px; overflow-wrap: anywhere; }
+.ensayo ul { list-style: none; padding: 0; margin: 0 0 18px; text-align: left; }
+.ensayo li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dotted rgba(110,90,140,.4); }
+.ensayo li > span { font-size: 1.5rem; width: 32px; text-align: center; }
+.ensayo li div { flex: 1; }
+.ensayo small { display: block; color: var(--ink-soft); font-size: .9rem; }
+#pillEnsayo { position: fixed; z-index: 6; left: 14px; top: max(14px, env(safe-area-inset-top)); border: none; border-radius: 999px; padding: 11px 16px; background: var(--rose-d); color: #fff; font: 700 .95rem var(--sans); cursor: pointer; }
+
+/* ---------- Cápsula del tiempo ---------- */
+.carta { background: #fffaf0; border: 1px solid rgba(201,151,58,.5); border-radius: 12px; padding: 14px 16px; box-shadow: 0 6px 16px rgba(80,50,100,.1); }
+.carta.sellada { min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; font-family: var(--serif); font-size: 1.25rem; background: linear-gradient(160deg, #ecd1aa, #dcb680); }
+.carta.sellada small { font-family: var(--sans); font-size: .9rem; }
+.c-sello { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; color: #ffd9df; background: radial-gradient(circle at 35% 35%, #e9667f, #9e2042); box-shadow: 0 3px 8px rgba(0,0,0,.35); animation: pop .6s cubic-bezier(.3,1.7,.5,1); }
+.c-texto { font-family: var(--hand); font-size: 1.5rem; line-height: 1.3; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+
+/* ---------- Constelación de sueños ---------- */
+.conste { margin: 14px 0; background: linear-gradient(180deg, #2a2160, #1b1440); border-radius: 16px; padding: 8px 12px 10px; }
+.conste svg { display: block; width: 100%; height: auto; overflow: visible; }
+.conste path { fill: rgba(255,255,255,.28); }
+.conste path.on { fill: #f5c96a; filter: drop-shadow(0 0 7px #f5c96a); }
+.conste figcaption { text-align: center; color: #fbe7c6; font-family: var(--hand); font-size: 1.25rem; }
+.dream.ok { background: linear-gradient(135deg, #fffaf0, #fdeec2); border-color: var(--gold); }
+
+/* ---------- Epílogo: guardar ---------- */
+.guardar { text-align: center; background: rgba(245,201,106,.18); border-radius: 16px; padding: 16px; margin: 18px 0; }
+.guardar p { margin: 0 0 12px; }
+.guardar .btn { margin: 4px; }
+.mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; align-items: start; }
+.mini figure { margin: 0; background: #fff; padding: 7px 7px 9px; box-shadow: 0 3px 10px rgba(60,30,60,.2); break-inside: avoid; }
+.mini img { display: block; width: 100%; }
+.mini figcaption { font: 700 1.1rem/1.15 var(--hand); color: #2e2a6b; text-align: center; padding-top: 5px; overflow-wrap: anywhere; }
+
+@media (max-width: 480px) { #dots { gap: 5px; } #dots button { width: 8px; height: 8px; } #nav { gap: 8px; } .album { grid-template-columns: 1fr 1fr; gap: 18px 14px; } }
+@media print { .modal, .cam, #pillEnsayo { display: none !important; } }

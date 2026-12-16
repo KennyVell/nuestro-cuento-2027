@@ -8,10 +8,20 @@
   const uid = () => Math.random().toString(36).slice(2, 9);
 
   // ---------- Estado (se guarda en este navegador) ----------
-  let S;
-  try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { S = {}; }
-  S.f = S.f || {}; S.dreams = S.dreams || []; S.brillo = S.brillo || []; S.nubes = S.nubes || [];
-  const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+  // En modo ensayo (?ensayo) todo vive en memoria: no se lee ni se toca el libro de verdad.
+  const ENSAYO = /[?&]ensayo\b/.test(location.search);
+  const leerLibro = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const S = ENSAYO ? {} : leerLibro();
+  S.f = S.f || {}; S.dreams = S.dreams || []; S.brillo = S.brillo || []; S.nubes = S.nubes || []; S.cap = S.cap || {};
+  let avisado = false, persistir = false;
+  function save() {
+    if (ENSAYO) return;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {
+      if (!avisado) { avisado = true; alert('Este dispositivo no está dejando guardar. ¿Está en navegación privada? Ábranlo en una pestaña normal.'); }
+    }
+    if (!persistir && navigator.storage && navigator.storage.persist) { persistir = true; navigator.storage.persist().catch(() => {}); }
+  }
+  const hoy = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 
   const field = (k, ph = '', rows = 2) => `<textarea class="ink" data-k="${k}" rows="${rows}" placeholder="${esc(ph)}">${esc(S.f[k])}</textarea>`;
   const line = (k, ph = '', type = 'text') => `<input class="ink-input" type="${type}" data-k="${k}" placeholder="${esc(ph)}" value="${esc(S.f[k])}">`;
@@ -20,8 +30,8 @@
   const whoTag = (p, dir) => `<span class="who">${Characters.single(p, dir)} ${esc(p.name)}</span>`;
 
   function fechaBonita() {
-    const d = new Date(C.fecha + 'T12:00:00');
-    if (isNaN(d)) return C.fecha;
+    const f = C.fecha || S.fecha;                       // la fecha queda marcada al abrir la carta
+    const d = f ? new Date(f + 'T12:00:00') : new Date();
     return d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
@@ -51,9 +61,9 @@
             Querida ${esc(N2)}:<br><br>
             Cuando las montañas de Medellín se visten de luces, quiero invitarte a una reunión muy especial: la más importante del año. Sin jefes, sin correos, sin afanes (y sin revisar el celular… bueno, solo este libro 😄). Solo tú, yo, y el mapa de todo lo que vamos a vivir en 2027.
             <div class="meta">
-              📅 <b>${esc(fechaBonita())}</b><br>
-              🕰️ <b>${esc(C.hora)}</b><br>
-              📍 <b>${esc(C.lugar)}</b>
+              📅 <b><span data-fecha>${esc(fechaBonita())}</span></b><br>
+              📍 <b>Donde estemos los dos</b><br>
+              🎒 <b>Solo trae ganas de soñar</b>
             </div>
             Este libro será nuestra guía. Cada capítulo es una parte de la reunión, y al final lo sellaremos juntos.<br><br>
             Con todo mi amor,<br>${esc(N1)}
@@ -101,7 +111,7 @@
             <div>${whoTag(C.el, 1)}${field(k + '.el', 'Escribe aquí…')}</div>
             <div>${whoTag(C.ella, -1)}${field(k + '.ella', 'Escribe aquí…')}</div>
           </div>`).join('')}
-        <p class="tip">💡 Por turnos: mientras uno escribe, el otro mira el paisaje… sin espiar.</p>`
+        <p class="tip">💡 Por turnos: mientras uno escribe, el otro mira para otro lado… sin espiar.</p>`
     },
     {
       id: 'velita',
@@ -230,22 +240,45 @@
       id: 'velada',
       html: () => `
         ${head('Capítulo VIII', 'La velada')}
-        <p class="narr">El mapa de esta noche, ${esc(fechaBonita())}.</p>
+        <p class="narr">El mapa de nuestra cita, <span data-fecha>${esc(fechaBonita())}</span>.</p>
         <div class="timeline">
           ${C.velada.map((m, i) => `
             <div class="moment" style="animation-delay:${0.15 * i + 0.3}s">
               <span class="dot">${m.icono}</span>
-              <span class="time">${esc(m.hora)}</span>
               <h3>${esc(m.titulo)}</h3>
               <p>${esc(m.texto)}</p>
-              ${m.mapa ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.mapa)}" target="_blank" rel="noopener">📍 Ver en el mapa</a>` : ''}
             </div>`).join('')}
         </div>
-        <h3 class="center">Para llevar en la mochila del viaje</h3>
+        <h3 class="center">Los ingredientes de la magia</h3>
         <ul class="checklist">
-          ${['Chaqueta y guantes para la burrita (en Las Palmas hace fresquito)', 'El iPad cargado, con este libro abierto', 'Un bolígrafo de verdad, por si acaso', 'Ganas de soñar sin límites'].map((t, i) => `
+          ${['Este libro, abierto de par en par', 'Algo rico para compartir', 'Un bolígrafo de verdad, por si acaso', 'Ganas de soñar sin límites'].map((t, i) => `
             <li><label><input type="checkbox" data-k="check.${i}" ${S.f['check.' + i] ? 'checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}
         </ul>`
+    },
+    {
+      id: 'album',
+      html: () => `
+        ${head('Capítulo IX', 'El álbum de esta cita')}
+        <p class="narr dropcap">Dicen que los recuerdos se guardan en el corazón… pero una fotico de respaldo nunca sobra. Escojan un reto, pongan su mejor cara y escriban debajo lo que no quieren olvidar.</p>
+        <div class="chips retos" id="retos"></div>
+        <p class="center alb-b">
+          <button class="btn" id="tomar">Tomar una foto 📸</button>
+          <label class="btn ghost" for="galeria">Traer de la galería 🖼️</label>
+          <input type="file" id="galeria" class="oculto" accept="image/*" multiple>
+        </p>
+        <div class="album" id="album"></div>
+        <p class="center" id="collageWrap" hidden><button class="btn gold" id="collage">Hacer un recuerdo para compartir 💌</button></p>
+        <p class="tip">🔒 Las fotos se quedan en este dispositivo. Nadie más las ve, a menos que ustedes las compartan.</p>`,
+      onShow: renderAlbum
+    },
+    {
+      id: 'capsula',
+      html: () => `
+        ${head('Capítulo X', 'La cápsula del tiempo')}
+        <p class="narr dropcap">Este libro sabe guardar secretos. Cada uno le escribe una carta al otro, la sella sin dejarla ver… y el libro no la suelta hasta diciembre de 2027.</p>
+        <div id="cap"></div>
+        <p class="tip">💡 ¿Qué le quieres decir? Lo que más amas hoy, lo que le deseas para el año, una promesa, una apuesta o un chisme de los buenos.</p>`,
+      onShow: renderCap
     },
     {
       id: 'epilogo',
@@ -256,11 +289,15 @@
         <div class="wax${S.f.sellado ? ' on' : ''}" id="wax">♥</div>
         <p class="center no-print" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
           <button class="btn" id="sellar">${S.f.sellado ? 'Sellado con amor 💋' : 'Sellar con un beso 💋'}</button>
-          <button class="btn gold" id="imprimir">Guardar / imprimir 📜</button>
         </p>
+        <div class="guardar no-print">
+          <p>Para que este cuento no se pierda nunca, guarden una copia con todo lo que escribieron y sus fotos. 💾</p>
+          <button class="btn gold" id="respaldar">Guardar nuestro recuerdo 💾</button>
+          <button class="btn ghost" id="imprimir">Imprimir 📜</button>
+        </div>
         <p class="fin">…felices para siempre,<br>un año a la vez.</p>
         ${Characters.couple(C)}
-        <p class="center no-print" style="margin-top:24px"><button class="btn ghost" id="reset">Empezar un cuento nuevo</button></p>`,
+        <p class="center no-print alb-b" style="margin-top:24px"><label class="btn ghost" for="recuperar">Abrir un recuerdo guardado</label><input type="file" id="recuperar" class="oculto" accept=".html,text/html"><button class="btn ghost" id="reset">Empezar un cuento nuevo</button></p>`,
       onShow: renderPact
     }
   ];
@@ -289,7 +326,7 @@
 
   // ---------- Pasar páginas como en un libro de verdad ----------
   let started = false;
-  let cur = Math.min(+(localStorage.getItem(KEY + ':p') || 0), pages.length - 1);
+  let cur = ENSAYO ? 0 : Math.max(0, Math.min(+localStorage.getItem(KEY + ':p') || 0, pages.length - 1));
   let turning = null;     // giro de hoja en curso
   let suppressClick = false;
 
@@ -306,14 +343,16 @@
     $$('button', dots).forEach((b, k) => b.classList.toggle('on', k === i));
     $('#prev').disabled = i === 0;
     $('#next').disabled = i === pages.length - 1;
-    localStorage.setItem(KEY + ':p', i);
+    if (!ENSAYO) { try { localStorage.setItem(KEY + ':p', i); } catch (_) { /* nada */ } }
     if (pages[i].onShow) pages[i].onShow();
+    $$('textarea', els[i]).forEach(crecer);
   }
 
   // Hacia adelante la hoja actual gira sobre el lomo hacia la izquierda;
   // hacia atrás, la hoja anterior vuelve desde la izquierda.
   function beginTurn(target) {
     const dir = target > cur ? 1 : -1;
+    if (pages[target].onShow) pages[target].onShow();   // que la hoja ya venga con su contenido
     const top = dir === 1 ? els[cur] : els[target];
     const under = dir === 1 ? els[target] : els[cur];
     (dir === 1 ? under : top).querySelector('.page-content').scrollTop = 0;
@@ -358,7 +397,7 @@
   $('#prev').onclick = () => go(cur - 1);
   $('#next').onclick = () => go(cur + 1);
   document.addEventListener('keydown', e => {
-    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) || $('.modal:not([hidden]), .cam')) return;
     if (e.key === 'ArrowRight') go(cur + 1);
     if (e.key === 'ArrowLeft') go(cur - 1);
   });
@@ -410,7 +449,11 @@
   // ---------- Interacciones ----------
   document.addEventListener('input', e => {
     const t = e.target;
-    if (t.dataset.k) {
+    if (t.tagName === 'TEXTAREA') crecer(t);
+    if (t.dataset.nota) {
+      const f = fotos.find(x => x.id === t.dataset.nota);
+      if (f) { f.nota = t.value; clearTimeout(espera[f.id]); espera[f.id] = setTimeout(() => guardarNota(f), 500); }
+    } else if (t.dataset.k) {
       S.f[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value;
       save();
     } else if (t.dataset.dreamId) {
@@ -419,9 +462,31 @@
     }
   });
 
+  // Los cuadros de texto crecen con lo que se escribe
+  function crecer(t) {
+    t.style.height = 'auto';
+    if (t.scrollHeight) t.style.height = Math.max(t.scrollHeight, t.rows * 34) + 'px';
+  }
+
   document.addEventListener('click', e => {
     const t = e.target.closest('button, [data-go], #envelope, .token');
-    if (!t) return;
+    if (!t || t.closest('.modal, .cam')) return;
+
+    if (t.id === 'tomar') return tomarFoto('');
+    if (t.dataset.reto) return tomarFoto(C.retos[+t.dataset.reto].texto);
+    if (t.dataset.ver) return verFoto(t.dataset.ver);
+    if (t.dataset.delFoto) return quitarFoto(t.dataset.delFoto);
+    if (t.id === 'collage') return hacerCollage(t);
+    if (t.id === 'respaldar') return respaldar(t);
+    if (t.dataset.sellar) return sellarCarta(t);
+    if (t.dataset.reabrir) return reabrirCarta(t.dataset.reabrir);
+    if (t.dataset.leer) { t.hidden = true; t.nextElementSibling.hidden = false; Sound.gift(); return; }
+    if (t.dataset.okDream) {
+      const d = S.dreams.find(x => x.id === t.dataset.okDream);
+      d.ok = !d.ok; save(); renderDreams(d.id);
+      if (d.ok) { Sound.seal(); sparkle(innerWidth / 2, innerHeight / 3, ['🌟', '✨', '⭐', '🎉'], 50); }
+      return;
+    }
 
     if (t.classList.contains('memory')) {
       t.classList.toggle('flipped');
@@ -498,8 +563,10 @@
     }
     if (t.id === 'imprimir') return window.print();
     if (t.id === 'reset') {
-      if (confirm('¿Borrar todo lo escrito en este libro y empezar de nuevo?')) {
-        localStorage.removeItem(KEY); localStorage.removeItem(KEY + ':p'); location.reload();
+      if (confirm('¿Borrar todo lo escrito, las fotos y las cartas de la cápsula, y empezar de nuevo? No se puede deshacer.')) {
+        if (ENSAYO) { location.reload(); return; }
+        localStorage.removeItem(KEY); localStorage.removeItem(KEY + ':p');
+        Fotos.vaciar().catch(() => {}).then(() => location.reload());
       }
     }
   });
@@ -530,7 +597,8 @@
     if (env.classList.contains('open')) return;
     env.classList.add('open');
     $('#envhint').hidden = true;
-    S.f.abierta = true; save(); Sound.chime();
+    S.f.abierta = true; S.fecha = hoy(); save(); Sound.chime();
+    $$('[data-fecha]').forEach(x => { x.textContent = fechaBonita(); });
     const r = env.getBoundingClientRect();
     sparkle(r.left + r.width / 2, r.top + r.height / 2, ['💌', '✨', '💗'], 24);
     setTimeout(() => $('#letter').classList.add('show'), 500);
@@ -541,12 +609,21 @@
     S.dreams.push({ id: uid(), t, fin: '', mitad: '', paso: '' }); Sound.chime();
     save(); renderDreams(true);
   }
+  // Cada sueño es una estrella de nuestra constelación; al cumplirse, se enciende
+  function constelacion() {
+    const n = S.dreams.length, W = 600, pts = S.dreams.map((d, i) => [n === 1 ? W / 2 : 50 + i * (W - 100) / (n - 1), 45 + Math.sin(i * 2.1 + 1) * 20]);
+    const ok = S.dreams.filter(d => d.ok).length;
+    return `<figure class="conste"><svg viewBox="0 0 ${W} 90" role="img" aria-label="${ok} de ${n} sueños cumplidos">
+      <polyline points="${pts.map(p => p.join()).join(' ')}" fill="none" stroke="#f5c96a" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 6"/>
+      ${pts.map(([x, y], i) => `<path transform="translate(${x} ${y}) scale(${S.dreams[i].ok ? 1.25 : .8})" class="${S.dreams[i].ok ? 'on' : ''}" d="M0 -13 L3.6 -4.2 L13 -3.6 L5.8 2.4 L8.1 11.6 L0 6.5 L-8.1 11.6 L-5.8 2.4 L-13 -3.6 L-3.6 -4.2Z"/>`).join('')}
+    </svg><figcaption>${ok ? `${ok} de ${n} ${n === 1 ? 'sueño cumplido' : 'sueños cumplidos'} 🌟` : 'Nuestra constelación: cada sueño cumplido enciende su estrella'}</figcaption></figure>`;
+  }
   function renderDreams(openLast) {
     const box = $('#dreams');
     if (!S.dreams.length) { box.innerHTML = `<p class="tip">Aún no hay sueños en el mapa. Escriban el primero o toquen una idea ☝️</p>`; return; }
-    box.innerHTML = S.dreams.map((d, i) => `
-      <details class="dream" ${openLast && i === S.dreams.length - 1 ? 'open' : ''}>
-        <summary><span>✨ ${esc(d.t)}</span><button class="x" data-del-dream="${d.id}" aria-label="Quitar sueño">✕</button></summary>
+    box.innerHTML = constelacion() + S.dreams.map((d, i) => `
+      <details class="dream${d.ok ? ' ok' : ''}" ${openLast === d.id || (openLast === true && i === S.dreams.length - 1) ? 'open' : ''}>
+        <summary><span>${d.ok ? '🌟' : '✨'} ${esc(d.t)}</span><button class="x" data-del-dream="${d.id}" aria-label="Quitar sueño">✕</button></summary>
         <div class="steps">
           <div class="step" data-i="🏁"><label>Diciembre 2027 — lo logramos cuando…</label>
             <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="fin">${esc(d.fin)}</textarea></div>
@@ -555,6 +632,7 @@
           <div class="step" data-i="🌱"><label>Enero 2027 — el primer pasito es…</label>
             <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="paso">${esc(d.paso)}</textarea></div>
         </div>
+        <p class="center" style="margin:10px 0 0"><button class="chip" data-ok-dream="${d.id}">${d.ok ? 'Todavía no, apagar la estrella' : '¡Lo cumplimos! Encender su estrella 🌟'}</button></p>
       </details>`).join('');
   }
 
@@ -578,15 +656,15 @@
   }
 
   // ---------- Epílogo ----------
-  function renderPact() {
+  function pactoHtml(paraArchivo) {
     const list = arr => {
       const a = arr.filter(x => x && String(x).trim());
       return a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="empty">(página por escribir)</p>`;
     };
     const fmt = f => { if (!f) return ''; const d = new Date(f + 'T12:00:00'); return isNaN(d) ? f : d.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' }); };
-    $('#pact').innerHTML = `
+    return `
       <div class="pact">
-        <p class="narr" style="margin-bottom:6px">Nosotros, <b>${esc(N1)}</b> y <b>${esc(N2)}</b>, en Medellín, el ${esc(fechaBonita())}, prometimos escribir juntos este capítulo:</p>
+        <p class="narr" style="margin-bottom:6px">Nosotros, <b>${esc(N1)}</b> y <b>${esc(N2)}</b>, el ${esc(fechaBonita())}, prometimos escribir juntos este capítulo:</p>
         <h3>🕯️ El deseo de nuestra velita</h3>${list([S.f.deseo])}
         <h3>✨ Nuestros sueños</h3>${list(S.dreams.map(d => d.t + (d.paso ? ` — primer paso: ${d.paso}` : '')))}
         <h3>👑 Los cinco reinos</h3>${list(REALMS.map((r, i) => S.f['reino.' + i] ? `${r[0]} ${r[1]}: ${S.f['reino.' + i]}` : ''))}
@@ -594,8 +672,159 @@
         <h3>📜 Pactos de ${esc(N2)}</h3>${list([1, 2, 3].map(n => S.f[`pacto.ella.${n}`]))}
         <h3>🗓️ Nuestras cuatro aventuras</h3>${list(SEASONS.map((s, i) => S.f[`plan.${i}.que`] ? `${s.icon} ${fmt(S.f[`plan.${i}.fecha`]) || s.months}: ${S.f[`plan.${i}.que`]}` : ''))}
         <h3>⭐ De 2026 nos llevamos</h3>${list(S.brillo)}
+        ${S.cap.el || S.cap.ella ? `<h3>💌 La cápsula del tiempo</h3>${list([['el', N1, N2], ['ella', N2, N1]].map(([k, a, b]) => S.cap[k] ? `Carta de ${a} para ${b}: sellada hasta ${fechaCapsula()}` : ''))}` : ''}
+        ${fotos.length && !paraArchivo ? `<h3>📸 Lo que vivimos juntos</h3><div class="mini">${fotos.map(f => `<figure><img src="${Fotos.url(f)}" alt="" draggable="false"><figcaption>${esc(f.nota)}</figcaption></figure>`).join('')}</div>` : ''}
       </div>`;
   }
+  function renderPact() { $('#pact').innerHTML = pactoHtml(); }
+
+  // ---------- El álbum ----------
+  let fotos = [];
+  const espera = {};
+  const REAL = 'nuestro-cuento-2027', PRUEBA = 'nuestro-cuento-ensayo';
+  let fotosReales = 0;
+  const fotosListas = (async () => {
+    if (ENSAYO) {
+      fotosReales = (await Fotos.todas()).length;
+      Fotos.usar(PRUEBA); await Fotos.vaciar();
+    } else fotos = await Fotos.todas();
+  })().catch(() => {});
+
+  const giro = id => ((parseInt(id.slice(-3), 36) % 50) / 10 - 2.5).toFixed(1);
+  function renderAlbum(nueva) {
+    const hechos = new Set(fotos.map(f => f.reto));
+    $('#retos').innerHTML = C.retos.map((r, i) => `<button class="chip${hechos.has(r.texto) ? ' hecho' : ''}" data-reto="${i}">${hechos.has(r.texto) ? '✅' : r.icono} ${esc(r.texto)}</button>`).join('');
+    $('#album').innerHTML = fotos.length ? fotos.map(f => `
+      <figure class="pola${f.id === nueva ? ' nueva' : ''}" style="--r:${giro(f.id)}deg">
+        <button class="p-img" data-ver="${esc(f.id)}" aria-label="Ver la foto en grande"><img src="${Fotos.url(f)}" width="${+f.w}" height="${+f.h}" alt="${esc(f.nota || f.reto || 'Foto de nuestra cita')}" draggable="false"></button>
+        <textarea class="p-nota" rows="1" maxlength="140" data-nota="${esc(f.id)}" placeholder="Escribe una notica…" aria-label="Notica de la foto">${esc(f.nota)}</textarea>
+        <button class="p-x" data-del-foto="${esc(f.id)}" aria-label="Quitar la foto">✕</button>
+      </figure>`).join('') : '<p class="vacio">Aquí van a quedar sus fotos… la primera siempre sale movida, y esa es la mejor 😄</p>';
+    $('#collageWrap').hidden = !fotos.length;
+    $$('#album textarea').forEach(crecer);
+    if (nueva) { const el = $('#album .nueva'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }
+  async function guardarNota(f) {
+    delete espera[f.id];
+    if (fotos.includes(f)) await Fotos.guardar(f).catch(() => {});
+  }
+  const guardarPendientes = () => Object.keys(espera).forEach(id => { clearTimeout(espera[id]); const f = fotos.find(x => x.id === id); if (f) guardarNota(f); });
+  document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.nota) guardarPendientes(); });
+  addEventListener('pagehide', guardarPendientes);
+
+  async function sumarFotos(blobs, reto) {
+    let ultima = null, fallas = 0;
+    await fotosListas;
+    for (const b of blobs) {
+      try { const f = await Fotos.agregar(b, reto); fotos.push(f); ultima = f.id; } catch (_) { fallas++; }
+    }
+    if (ultima) { renderAlbum(ultima); Sound.chime(); sparkle(innerWidth / 2, innerHeight / 2, ['📸', '💛', '✨'], 18); }
+    if (fallas) alert(fallas === 1 ? 'Una foto no se pudo guardar. Puede que el iPad no tenga espacio o que el formato no sirva.' : `${fallas} fotos no se pudieron guardar. Puede que el iPad no tenga espacio o que el formato no sirva.`);
+  }
+  async function tomarFoto(reto) {
+    const b = await Fotos.camara(reto || 'Una foto para el cuento');
+    if (b) sumarFotos([b], reto);
+  }
+  async function quitarFoto(id) {
+    if (!confirm('¿Quitar esta foto del álbum?')) return;
+    clearTimeout(espera[id]); delete espera[id];
+    fotos = fotos.filter(f => f.id !== id);
+    await Fotos.borrar(id).catch(() => {});
+    renderAlbum();
+  }
+  function verFoto(id) {
+    const f = fotos.find(x => x.id === id), m = document.createElement('div');
+    m.className = 'modal ver'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Foto en grande');
+    m.innerHTML = `<figure><img src="${Fotos.url(f)}" alt="${esc(f.nota || f.reto)}"><figcaption>${esc(f.nota)}</figcaption></figure><button class="btn small gold">Cerrar</button>`;
+    m.onclick = () => m.remove();
+    document.body.appendChild(m);
+  }
+  async function ocupado(btn, texto, tarea) {
+    const antes = btn.textContent;
+    btn.disabled = true; btn.textContent = texto;
+    try { await tarea(); } catch (_) { alert('Algo no salió bien. Inténtenlo otra vez.'); }
+    btn.disabled = false; btn.textContent = antes;
+  }
+  const hacerCollage = btn => ocupado(btn, 'Pegando las fotos… ✨', async () => {
+    const b = await Fotos.collage(fotos, { titulo: C.titulo, fecha: fechaBonita(), firma: `${N1} y ${N2} 💛`, dibujo: Characters.couple(C) });
+    Recuerdo.entregar(new File([b], 'nuestro-album.jpg', { type: 'image/jpeg' }), { titulo: 'Nuestro álbum', texto: 'Listo para mandarlo por WhatsApp o guardarlo en las fotos.' });
+  });
+  $('#galeria').addEventListener('change', e => { const a = [...e.target.files]; e.target.value = ''; if (a.length) sumarFotos(a, ''); });
+
+  // ---------- La cápsula del tiempo ----------
+  const fechaCapsula = () => new Date(C.capsula + 'T12:00:00').toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+  function renderCap() {
+    const abierta = hoy() >= C.capsula;
+    $('#cap').innerHTML = `<div class="duo">${[['el', C.el, N2, 1], ['ella', C.ella, N1, -1]].map(([k, p, otro, d]) => {
+      const c = S.cap[k];
+      if (!c) return `<div class="carta">${whoTag(p, d)}${field('cap.' + k, `${k === 'el' ? 'Querida' : 'Querido'} ${otro} del futuro…`, 6)}
+        <p class="center"><button class="btn small" data-sellar="${k}">Sellar mi carta 🔒</button></p></div>`;
+      return `<div class="carta sellada"><div class="c-sello">♥</div><b>De ${esc(p.name)} para ${esc(otro)}</b>
+        ${abierta ? `<button class="btn small gold" data-leer="${k}">Abrir la carta 💌</button><p class="c-texto" hidden>${esc(c.t)}</p>`
+          : `<small>Sellada. Se abre en ${esc(fechaCapsula())}.</small>${c.fecha === hoy() ? `<button class="btn ghost" data-reabrir="${k}">Soy ${esc(p.name)} y me faltó algo</button>` : ''}`}</div>`;
+    }).join('')}</div>`;
+    $$('#cap textarea').forEach(crecer);
+  }
+  function sellarCarta(btn) {
+    const k = btn.dataset.sellar, t = (S.f['cap.' + k] || '').trim();
+    if (!t) { $(`[data-k="cap.${k}"]`).focus(); return; }
+    const r = btn.getBoundingClientRect();
+    S.cap[k] = { t, fecha: hoy() }; delete S.f['cap.' + k]; save(); renderCap(); Sound.seal();
+    sparkle(r.left + r.width / 2, r.top, ['💌', '🔒', '✨', '💛'], 26);
+  }
+  function reabrirCarta(k) {
+    if (!confirm(`¿De verdad eres ${k === 'el' ? N1 : N2}? Sin trampas 👀`)) return;
+    S.f['cap.' + k] = S.cap[k].t; delete S.cap[k]; save(); renderCap();
+  }
+
+  // ---------- Guardar y recuperar el recuerdo completo ----------
+  const respaldar = btn => ocupado(btn, 'Empacando el cuento… 💾', async () => {
+    await fotosListas; guardarPendientes();
+    const preguntas = [['pre.momento', 'El momento de 2026 que guardaríamos en un frasco'], ['pre.aprendi', 'Lo que aprendí de mí'], ['pre.necesito', 'Lo que necesito más de nosotros'], ['pre.gracias', 'Lo que te agradezco']];
+    const pre = preguntas.map(([k, q]) => {
+      const r = [[N1, S.f[k + '.el']], [N2, S.f[k + '.ella']]].filter(x => x[1] && x[1].trim());
+      return r.length ? `<p class="q">${q}</p><ul>${r.map(([n, t]) => `<li>${n}: ${esc(t)}</li>`).join('')}</ul>` : '';
+    }).join('');
+    const nubes = (S.nubes.length ? `<h3>☁️ Lo que se nubló</h3><ul>${S.nubes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
+      + (S.f.aprendizaje ? `<h3>🌤️ Y de las nubes aprendimos</h3><ul><li>${esc(S.f.aprendizaje)}</li></ul>` : '');
+    const html = await Recuerdo.crear(S, fotos, { titulo: C.titulo, nombres: `${N1} y ${N2}`, pareja: Characters.couple(C), cuerpo: pactoHtml(true) + nubes + (pre ? '<h2>Antes del viaje</h2>' + pre : '') });
+    Recuerdo.entregar(new File([html], `nuestro-cuento-${hoy()}.html`, { type: 'text/html' }), { titulo: 'Nuestro recuerdo', texto: 'Un solo archivo con todo el cuento y las fotos. Guárdenlo en Archivos y mándenselo también por WhatsApp: así cada uno tiene su copia.' });
+  });
+  $('#recuperar').addEventListener('change', async e => {
+    const a = e.target.files[0]; e.target.value = '';
+    if (!a) return;
+    if (ENSAYO) return alert('En el ensayo no se puede recuperar un recuerdo. Ábrelo en el libro de verdad.');
+    let r;
+    try { r = Recuerdo.leer(await a.text()); } catch (_) { return alert('Ese archivo no parece un recuerdo de este cuento.'); }
+    if (!confirm('¿Reemplazar lo que hay en este libro por el recuerdo guardado?')) return;
+    try {
+      await Fotos.vaciar();
+      for (const f of r.fotos) await Fotos.guardar(f);
+      localStorage.setItem(KEY, JSON.stringify(r.S)); localStorage.setItem(KEY + ':p', 0);
+      location.reload();
+    } catch (_) { alert('No se pudo recuperar completo. Puede que falte espacio en el dispositivo.'); }
+  });
+
+  if (ENSAYO) {
+    window.Ensayo = {
+      cargar: () => fotosListas,
+      usado() { const r = leerLibro(); return fotosReales > 0 || Object.values(r.f || {}).some(Boolean) || ['dreams', 'brillo', 'nubes'].some(k => (r[k] || []).length) || Object.keys(r.cap || {}).length > 0; },
+      async limpiar() {
+        localStorage.removeItem(KEY); localStorage.removeItem(KEY + ':p');
+        Fotos.usar(REAL); await Fotos.vaciar().catch(() => {}); Fotos.usar(PRUEBA); fotosReales = 0;
+      },
+      portada() { localStorage.setItem(KEY + ':p', 0); }
+    };
+  }
+
+  // La pantalla no se apaga mientras leen (así la velita no se queda a oscuras)
+  let luz = null;
+  async function despierta() {
+    if (luz || document.hidden || !navigator.wakeLock) return;
+    try { luz = await navigator.wakeLock.request('screen'); luz.addEventListener('release', () => { luz = null; }); } catch (_) { luz = null; }
+  }
+  document.addEventListener('pointerup', despierta);
+  document.addEventListener('visibilitychange', despierta);
 
   // ---------- Efectos ----------
   const fx = $('#fx');
@@ -684,4 +913,5 @@
   renderDreams();
   renderJars();
   go(cur);
+  fotosListas.then(() => { if (pages[cur].onShow) pages[cur].onShow(); });
 })();

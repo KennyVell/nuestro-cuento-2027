@@ -213,6 +213,8 @@
   }
 
   function tick() {
+    if (ctx.state !== 'running') return;
+    if (nextBar < ctx.currentTime) nextBar = ctx.currentTime + 0.1;      // si el iPad durmió la página, no amontonar notas
     while (nextBar < ctx.currentTime + 1.2) { scheduleBar(nextBar); nextBar += BEAT * 4; }
   }
 
@@ -235,6 +237,12 @@
     clearInterval(timer);
   }
 
+  // La música se calla al salir de la página y vuelve al regresar
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend().catch(() => {}); else if (on) ctx.resume().catch(() => {});
+  });
+
   const ready = () => on && ctx && ctx.state === 'running';
 
   window.Sound = {
@@ -242,7 +250,7 @@
     // Llamar dentro de un toque/clic del usuario (los navegadores lo exigen)
     start() {
       if (!on || !init()) return;
-      if (ctx.state === 'suspended') ctx.resume();
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});           // en iPad también puede quedar «interrupted»
       // Espera las grabaciones del piano (máximo 6 s); si no llegan, arranca con el de respaldo
       const wait = new Promise(r => setTimeout(r, 6000));
       Promise.race([loadSamples(), wait]).then(() => { if (on) startMusic(); });
@@ -252,6 +260,11 @@
       localStorage.setItem(KEY, on ? 'on' : 'off');
       if (on) this.start(); else if (ctx) stopMusic();
       return on;
+    },
+    shutter() {
+      if (!ready()) return;
+      noise(ctx.currentTime, 0.05, 2500, 1500, 0.7, 'highpass');
+      noise(ctx.currentTime + 0.09, 0.07, 1800, 900, 0.6);
     },
     page() {
       if (!ready()) return;

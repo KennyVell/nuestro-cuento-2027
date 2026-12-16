@@ -67,44 +67,48 @@ window.STORY_CONFIG = {
     ]
   },
 
-  // La velada: miércoles 16 de diciembre de 2026. Kenny la recoge en la oficina (Cortezza, Las Palmas)
-  fecha: "2026-12-16",
-  hora: "5:00 p. m.",
-  lugar: "Te recojo en la oficina (la burrita ya sabe el camino)",
+  // La velada: sirve para cualquier lugar y cualquier día (en la casa, en un restaurante, donde sea).
+  // La fecha se toma sola del día en que se abre la carta. Para fijarla: fecha: "2026-12-31"
+  fecha: "",
 
   velada: [
     {
-      hora: "5:00 p. m.",
-      icono: "🏍️",
-      titulo: "La princesa sale de la torre",
-      texto: "Kenny y la burrita esperan a la salida de Cortezza. Se cierra el computador, se acaba la jornada: desde aquí, el único pendiente es soñar. Abrígate bien: arriba hace fresquito (y esta vez se vale abrazar fuerte sin susto).",
-      mapa: "Edificio Cortezza Las Palmas Medellín"
+      icono: "💛",
+      titulo: "Un lugar para dos",
+      texto: "No importa dónde: si estamos los dos, ese es el lugar del cuento. Se guardan los celulares, se acaban los afanes y empieza la magia."
     },
     {
-      hora: "5:30 p. m.",
-      icono: "🌅",
+      icono: "📖",
       titulo: "La Reunión de las Estrellas",
-      texto: "Mesa junto a la ventana en Simah, al atardecer. Abrimos este libro y escribimos 2027 entre los dos, capítulo por capítulo.",
-      mapa: "Simah restaurante Las Palmas Medellín"
+      texto: "Abrimos este libro y escribimos 2027 entre los dos, capítulo por capítulo."
     },
     {
-      hora: "7:30 p. m.",
-      icono: "🍷",
-      titulo: "La cena del reino",
-      texto: "Brindamos por lo que brilló en 2026 y por los sueños que acabamos de dibujar.",
+      icono: "🥂",
+      titulo: "El banquete del reino",
+      texto: "Algo rico para compartir y un brindis por lo que brilló en 2026 y por los sueños que acabamos de dibujar."
     },
     {
-      hora: "9:00 p. m.",
-      icono: "🎄",
-      titulo: "Paseo entre los Alumbrados",
-      texto: "Bajamos a Parques del Río a caminar entre las luces de diciembre con el cuento ya sellado.",
-      mapa: "Parques del Río Medellín"
+      icono: "📸",
+      titulo: "El retrato de los héroes",
+      texto: "Toda gran historia necesita pruebas. Nos tomamos las fotos de esta noche (se vale salir despeinados)."
     },
     {
-      hora: "10:00 p. m.",
       icono: "🤫",
       titulo: "El final secreto",
       texto: "Eso… todavía no se puede contar."
     }
-  ]
+  ],
+
+  // Retos para el álbum de fotos
+  retos: [
+    { icono: "🤳", texto: "Una selfie de los dos" },
+    { icono: "🕯️", texto: "La velita prendida" },
+    { icono: "🤝", texto: "Nuestras manos" },
+    { icono: "🌹", texto: "Cata con su rosa" },
+    { icono: "😝", texto: "La cara más chistosa" },
+    { icono: "😘", texto: "Un besito" }
+  ],
+
+  // Desde este día se puede abrir la cápsula del tiempo
+  capsula: "2027-12-01"
 };
