@@ -61,10 +61,12 @@
 
     // Flequillo
     if (style === 'longMiddle') {
-      g += `<path d="M${cx - 49} 116 C${cx - 58} 40 ${cx + 58} 40 ${cx + 49} 116 C${cx + 46} 84 ${cx + 24} 64 ${cx} 60 C${cx - 24} 64 ${cx - 46} 84 ${cx - 49} 116 Z" fill="${h}"/>`;
+      // Una sola caída por lado, de la raya a las puntas: enmarca la cara y tapa las orejas
+      for (const d of [-1, 1]) {
+        const x = n => cx + d * n;
+        g += `<path d="M${cx - d} 42 L${cx - d} 60 L${cx} 60 C${x(26)} 65 ${x(41)} 84 ${x(42)} 112 C${x(43)} 140 ${x(38)} 164 ${x(44)} 188 C${x(58)} 168 ${x(61)} 130 ${x(54)} 90 C${x(53)} 58 ${x(30)} 42 ${cx - d} 42 Z" fill="${hl}"/>`;
+      }
       g += `<path d="M${cx} 44 L${cx} 60" stroke="${hd}" stroke-width="2"/>`;
-      g += `<path d="M${cx - 48} 100 Q${cx - 60} 156 ${cx - 42} 184 Q${cx - 40} 142 ${cx - 41} 104 Z" fill="${hl}"/>`;
-      g += `<path d="M${cx + 48} 100 Q${cx + 60} 156 ${cx + 42} 184 Q${cx + 40} 142 ${cx + 41} 104 Z" fill="${hl}"/>`;
       g += `<path d="M${cx - 30} 58 Q${cx - 44} 80 ${cx - 46} 110 M${cx + 30} 58 Q${cx + 44} 80 ${cx + 46} 110" stroke="${shade(h, 0.2)}" stroke-width="2" fill="none" opacity=".7"/>`;
     } else if (style === 'curlyFringe') {
       // Rizos arriba que caen hacia la frente, lados cortos
