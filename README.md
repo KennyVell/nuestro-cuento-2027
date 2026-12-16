@@ -24,10 +24,13 @@ Un libro de cuentos interactivo para la reunión de pareja de diciembre: recorda
 - El piano usa las grabaciones del [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) de Alexander Holm (licencia [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)), que el navegador carga desde `tonejs.github.io`. Si no cargan, suena un piano sintetizado de respaldo.
 - Cada sueño es una estrella: al cumplirlo se enciende en la constelación.
 - Funciona sin internet después de la primera visita (`sw.js`).
-- Pensado para iPad en vertical.
+- Pensado para iPad, y también se adapta a celulares.
 
 ## Personalizar
 Todo está en `config.js`: nombres, cómo se ven los personajes, la moto, los recuerdos, la velada, los retos de fotos y la fecha de la cápsula. La fecha de la cita se marca sola el día en que se abre la carta.
+
+## La cartica con QR
+`cartica/` es una hoja carta para imprimir por una sola cara y doblar dos veces (al 100 %, sin ajustar). Con `cartica/?digital` sale la versión para enviar por chat.
 
 ## Ensayo
 Abriendo la página con `?ensayo` al final se puede probar todo sin guardar nada en el libro de verdad, y revisar que el dispositivo esté listo.

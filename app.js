@@ -719,7 +719,7 @@
       try { const f = await Fotos.agregar(b, reto); fotos.push(f); ultima = f.id; } catch (_) { fallas++; }
     }
     if (ultima) { renderAlbum(ultima); Sound.chime(); sparkle(innerWidth / 2, innerHeight / 2, ['📸', '💛', '✨'], 18); }
-    if (fallas) alert(fallas === 1 ? 'Una foto no se pudo guardar. Puede que el iPad no tenga espacio o que el formato no sirva.' : `${fallas} fotos no se pudieron guardar. Puede que el iPad no tenga espacio o que el formato no sirva.`);
+    if (fallas) alert(fallas === 1 ? 'Una foto no se pudo guardar. Puede que el dispositivo no tenga espacio o que el formato no sirva.' : `${fallas} fotos no se pudieron guardar. Puede que el dispositivo no tenga espacio o que el formato no sirva.`);
   }
   async function tomarFoto(reto) {
     const b = await Fotos.camara(reto || 'Una foto para el cuento');

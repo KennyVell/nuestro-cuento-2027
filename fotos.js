@@ -95,7 +95,7 @@
           <button data-a="usar" class="si">Me encanta 💛</button>
         </div>
         <div class="cam-b cam-e" data-modo="error" hidden>
-          <p>No pude abrir la cámara aquí adentro. Usemos la del iPad:</p>
+          <p>No pude abrir la cámara aquí adentro. Usemos la del dispositivo:</p>
           <label class="btn gold">Abrir la cámara 📷<input type="file" accept="image/*" capture="user"></label>
           <button data-a="cerrar">Cerrar</button>
         </div>`;

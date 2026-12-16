@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cartica · Nuestro Cuento 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* Una hoja carta, impresa por una sola cara y doblada dos veces = cartica de 10,8 × 14 cm.
+     Los dos cuadros de arriba van al revés: al doblar, quedan adentro y al derecho.
+     Con ?digital se ve la versión de 1080 × 1350 para enviar. */
+  @page { size: 8.5in 11in; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: 'Cormorant Garamond', Georgia, serif; color: #3b2a3f; background: #fff; text-align: center; }
+  .hoja { position: relative; width: 8.5in; height: 11in; display: grid; grid-template: 1fr 1fr / 1fr 1fr; overflow: hidden; }
+  .hoja::before, .hoja::after { content: ''; position: absolute; z-index: 1; }
+  .hoja::before { left: 50%; top: 0; bottom: 0; border-left: 1px dotted #ddd2c2; }
+  .hoja::after { top: 50%; left: 0; right: 0; border-top: 1px dotted #ddd2c2; }
+  .cara { position: relative; padding: .62in .55in; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .vuelta { transform: rotate(180deg); }
+  .marco::before { content: ''; position: absolute; inset: .36in; border: 1.6px solid #c9973a; border-radius: .16in; }
+  .marco::after { content: ''; position: absolute; inset: .41in; border: .7px solid #c9973a; border-radius: .12in; opacity: .6; }
+  .kicker { font: 700 8.5px 'Nunito', sans-serif; letter-spacing: .26em; color: #b07f22; text-transform: uppercase; }
+  h1 { font-size: 49px; line-height: 1; color: #2a2160; margin-top: 8px; }
+  h2 { font-size: 27px; line-height: 1.05; color: #2a2160; }
+  .mano { font-family: 'Caveat', cursive; font-weight: 700; color: #d9577f; font-size: 24px; line-height: 1.15; }
+  .art { width: 3in; margin: 10px 0 6px; }
+  .art svg { display: block; width: 100%; height: auto; }
+  .flor { width: 130px; margin: 8px 0; display: block; }
+  .texto { font-size: 17.5px; line-height: 1.36; }
+  .texto p + p { margin-top: 9px; }
+  .firma { font-family: 'Caveat', cursive; font-weight: 700; font-size: 25px; color: #2a2160; margin-top: 12px; }
+  .qr { position: relative; width: 1.9in; margin: 12px 0 10px; padding: 5px; background: #fff; border: 1.6px solid #c9973a; border-radius: 12px; }
+  .qr img { display: block; width: 100%; }
+  .qr b { position: absolute; color: #e2557f; font-size: 22px; line-height: 1; background: #fff; padding: 0 3px; }
+  .qr b:first-of-type { top: -12px; left: 50%; transform: translateX(-50%); }
+  .pasos { font-size: 15.5px; line-height: 1.35; }
+  .url { font: 600 8px 'Nunito', sans-serif; color: #6d5a6e; margin-top: 7px; }
+  .atras .moto { width: 2.5in; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+  .atras .moto svg { display: block; width: 100%; height: auto; }
+  .atras p { font-size: 14px; font-style: italic; color: #6d5a6e; }
+
+  .digital { display: none; }
+  body.es-digital { width: 1080px; height: 1350px; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #3a2d7a 0%, #1b1440 60%, #120d2e 100%); }
+  .es-digital .hoja { display: none; }
+  .es-digital .digital { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 60px; height: 1230px; padding: 50px 80px; background: linear-gradient(180deg, #fdf7ea, #f3e6cc); border-radius: 36px; }
+  .digital::before { content: ''; position: absolute; inset: 20px; border: 2.5px solid #c9973a; border-radius: 24px; opacity: .6; }
+  .digital .kicker { font-size: 22px; }
+  .digital h1 { font-size: 96px; margin-top: 14px; }
+  .digital .mano { font-size: 50px; margin-top: 6px; }
+  .digital .art { width: 520px; margin: 6px 0 0; }
+  .digital .qr { width: 400px; padding: 10px; margin: 22px 0 16px; border-width: 3px; border-radius: 24px; }
+  .digital .qr b { font-size: 46px; top: -24px !important; }
+  .digital .pasos { font-size: 33px; line-height: 1.25; }
+  .digital .firma { font-size: 46px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main class="hoja">
+  <section class="cara vuelta">
+    <h2>Este es el portal</h2>
+    <div class="qr"><b>♥</b><img src="qr.svg" alt="Código QR que abre Nuestro Cuento 2027"></div>
+    <p class="pasos">Abre la cámara de tu iPad,<br>apunta aquí y toca el enlace.</p>
+    <p class="mano" style="margin-top:8px">Pero espérame… se abre de a dos</p>
+    <p class="url">kennyvell.github.io/nuestro-cuento-2027</p>
+  </section>
+
+  <section class="cara vuelta">
+    <h2 data-saludo></h2>
+    <svg class="flor" viewBox="0 0 180 16"><path d="M2 8 Q45 -2 90 8 T178 8" stroke="#c9973a" fill="none" stroke-width="1.5"/><circle cx="90" cy="8" r="4" fill="#f28fad"/></svg>
+    <div class="texto">
+      <p>Hace un tiempo me regalaste un libro hecho a mano, con nuestra historia adentro.</p>
+      <p>Se me quedó dando vueltas en la cabeza… porque a ese cuento le faltaba un capítulo: el que viene.</p>
+      <p>Así que te hice otro. Este también está hecho a mano, solo que tiene las páginas en blanco, para que las escribamos juntos.</p>
+    </div>
+    <p class="firma">Con todo mi amor,</p>
+    <div style="height:.5in"></div>
+  </section>
+
+  <section class="cara atras">
+    <div class="moto" data-moto></div>
+    <p>Edición única.<br>Solo existe una, como tú.</p>
+  </section>
+
+  <section class="cara marco">
+    <p class="kicker">Un cuento para dos</p>
+    <h1 data-para></h1>
+    <div class="art" data-pareja></div>
+    <p class="mano">Ábreme con cuidado:<br>adentro hay un portal</p>
+  </section>
+</main>
+
+<main class="digital">
+  <p class="kicker">Un cuento para dos</p>
+  <h1 data-para></h1>
+  <p class="mano">Te hice un libro… y le falta lo mejor: nosotros</p>
+  <div class="art" data-pareja></div>
+  <div class="qr"><b>♥</b><img src="qr.svg" alt="Código QR que abre Nuestro Cuento 2027"></div>
+  <p class="pasos">Apunta aquí con la cámara de tu iPad.<br><i>Pero espérame… se abre de a dos.</i></p>
+  <p class="firma" data-firma></p>
+</main>
+
+<script src="../config.js"></script>
+<script src="../characters.js"></script>
+<script>
+  const C = window.STORY_CONFIG, poner = (s, h) => document.querySelectorAll(s).forEach(e => { e.innerHTML = h; });
+  // Solo queda una de las dos versiones: los dibujos repetidos se roban los degradados entre sí
+  const digital = /[?&]digital\b/.test(location.search);
+  document.body.classList.toggle('es-digital', digital);
+  document.querySelector(digital ? '.hoja' : '.digital').remove();
+  poner('[data-para]', `Para ${C.ella.name}`);
+  poner('[data-saludo]', `Mi ${C.ella.name}:`);
+  poner('[data-firma]', `Con todo mi amor, ${C.el.name}`);
+  poner('[data-pareja]', Characters.couple(C));
+  poner('[data-moto]', Characters.motoScene(C));
+</script>
+</body>
+</html>
