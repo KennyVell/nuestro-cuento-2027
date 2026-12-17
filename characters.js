@@ -52,7 +52,7 @@
 
     // Barba y bigote
     if (p.beard) {
-      g += `<path d="M${cx - 45} 108 Q${cx - 42} 149 ${cx} 151 Q${cx + 42} 149 ${cx + 45} 108 Q${cx + 38} 138 ${cx + 12} 141 Q${cx} 143 ${cx - 12} 141 Q${cx - 38} 138 ${cx - 45} 108 Z" fill="${h}" opacity=".85"/>`;
+      g += `<path d="M${cx - 45} 108 Q${cx - 42} 149 ${cx} 151 Q${cx + 42} 149 ${cx + 45} 108 Q${cx + 38} 138 ${cx + 12} 141 Q${cx} 143 ${cx - 12} 141 Q${cx - 38} 138 ${cx - 45} 108 Z" fill="${h}" opacity="${opts.impreso ? 1 : .85}"/>`;
       g += `<path d="M${cx - 11} 120 Q${cx} 115 ${cx + 11} 120" stroke="${h}" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".9"/>`;
     }
     if (p.earring) {
@@ -126,7 +126,7 @@
   }
 
   // dir = +1 si la pareja está a la derecha, -1 si está a la izquierda
-  function person(p, cx, dir, hand) {
+  function person(p, cx, dir, hand, impreso = false) {
     const s = p.skin, h = p.hair, hd = shade(h, -0.25), o = p.outfitColor, od = shade(o, -0.25);
     const pants = p.pantsColor || shade(o, -0.45);
     const style = p.hairStyle || 'short';
@@ -154,15 +154,22 @@
     const shoe = p.shoeColor || (p.outfit === 'dress' ? shade(o, -0.35) : '#3a2a2a');
     g += `<ellipse cx="${cx - 11}" cy="250" rx="10" ry="5" fill="${shoe}"/><ellipse cx="${cx + 11}" cy="250" rx="10" ry="5" fill="${shoe}"/>`;
 
+    // El cuello continúa en los hombros bajo el escote.
+    if (impreso && p.outfit === 'dress') {
+      g += `<path transform="translate(${cx} 0)" d="M-27 158Q-25 149-14 148L-7 147V135H7V147L14 148Q25 149 27 158L19 166H-19Z" fill="${s}"/>`;
+    }
     // Cuerpo
     if (p.outfit === 'dress') {
-      g += `<path d="M${cx - 20} 146 Q${cx - 26} 185 ${cx - 46} 224 Q${cx} 236 ${cx + 46} 224 Q${cx + 26} 185 ${cx + 20} 146 Z" fill="${o}"/>`;
+      if (impreso) g += `<path d="M${cx - 19} 152 Q${cx - 26} 185 ${cx - 46} 224 Q${cx} 236 ${cx + 46} 224 Q${cx + 26} 185 ${cx + 19} 152 Q${cx} 158 ${cx - 19} 152 Z" fill="${o}"/>`;
+      else g += `<path d="M${cx - 20} 146 Q${cx - 26} 185 ${cx - 46} 224 Q${cx} 236 ${cx + 46} 224 Q${cx + 26} 185 ${cx + 20} 146 Z" fill="${o}"/>`;
       g += `<g transform="translate(${cx} 0)"><path d="M-11 176Q-15 201-31 221L-19 223ZM14 177Q16 202 31 221L20 224Z" fill="${od}" opacity=".38"/><path d="M-4 181L-9 225H1Z" fill="#fff" opacity=".14"/></g>`;
+      if (impreso) g += `<path transform="translate(${cx} 0)" d="M-16 148L-14 158M16 148L14 158" stroke="${o}" stroke-width="5" fill="none"/>`;
       g += `<path d="M${cx - 41} 219 Q${cx} 230 ${cx + 41} 219" stroke="${od}" stroke-width="3" fill="none"/>`;
       g += `<path d="M${cx - 21} 170 Q${cx} 177 ${cx + 21} 170" stroke="${od}" stroke-width="4" fill="none"/>`;
       g += `<circle cx="${cx - 18}" cy="200" r="2.2" fill="#fff" opacity=".5"/><circle cx="${cx + 12}" cy="190" r="2" fill="#fff" opacity=".5"/><circle cx="${cx + 2}" cy="212" r="2.2" fill="#fff" opacity=".5"/>`;
     } else {
-      g += `<path d="M${cx - 26} 150 Q${cx - 32} 180 ${cx - 29} 210 L${cx + 29} 210 Q${cx + 32} 180 ${cx + 26} 150 Z" fill="${o}"/>`;
+      if (impreso) g += `<path d="M${cx - 28} 158 Q${cx - 27} 149 ${cx - 19} 147 L${cx} 141 L${cx + 19} 147 Q${cx + 27} 149 ${cx + 28} 158 Q${cx + 30} 180 ${cx + 27} 210 L${cx - 27} 210 Q${cx - 30} 180 ${cx - 28} 158 Z" fill="${o}"/>`;
+      else g += `<path d="M${cx - 26} 150 Q${cx - 32} 180 ${cx - 29} 210 L${cx + 29} 210 Q${cx + 32} 180 ${cx + 26} 150 Z" fill="${o}"/>`;
       g += `<path d="M${cx - 9} 147 L${cx} 166 L${cx + 9} 147 Z" fill="${p.shirtColor || '#fff8ec'}"/>`;
       g += `<path transform="translate(${cx} 0)" d="M-19 150L-11 163L-15 166L-2 190L-9 150ZM19 150L11 163L15 166L2 190L9 150Z" fill="#fff" opacity=".095"/>`;
       if (p.tie !== false) g += `<path d="M${cx - 3} 156 L${cx + 3} 156 L${cx + 4.5} 180 L${cx} 186 L${cx - 4.5} 180 Z" fill="${p.accentColor || '#c9405e'}"/>`;
@@ -170,7 +177,7 @@
     }
 
     // Cuello
-    g += `<rect x="${cx - 7}" y="134" width="14" height="18" rx="4" fill="${shade(s, -0.08)}"/>`;
+    if (!impreso || p.outfit !== "dress") g += `<rect x="${cx - 7}" y="134" width="14" height="18" rx="4" fill="${shade(s, -0.08)}"/>`;
 
     // Brazos
     const sleeve = p.outfit === 'dress' ? s : o;
@@ -180,7 +187,11 @@
     g += `<path d="M${innerX} 156 Q${innerX + dir * 6} 186 ${hand[0]} ${hand[1]}" stroke="${sleeve}" stroke-width="11" fill="none" stroke-linecap="round"/>`;
     g += `<circle cx="${hand[0]}" cy="${hand[1]}" r="6.5" fill="${s}"/>`;
 
-    g += drawHead(p, cx, dir, { hl, hd });
+    const cabeza = drawHead(p, cx, dir, { hl, hd, impreso });
+    if (impreso && p.outfit === 'dress') {
+      g += `<rect x="${cx - 7}" y="134" width="14" height="14" rx="2" fill="${shade(s,-.10)}"/>`;
+      g += `<g transform="translate(0 -3)">${cabeza}</g>`;
+    } else g += cabeza;
 
     return `<g class="person">${g}</g>`;
   }
@@ -190,8 +201,8 @@
     const heart = opts.heart !== false;
     let s = `<svg class="couple" viewBox="0 0 400 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${left.name} y ${right.name} tomados de la mano">`;
     s += `<ellipse cx="200" cy="254" rx="130" ry="10" fill="#000" opacity=".12"/>`;
-    s += `<g class="sway-l">${person(left, 140, 1, [195, 197])}</g>`;
-    s += `<g class="sway-r">${person(right, 260, -1, [205, 197])}</g>`;
+    s += `<g class="sway-l">${person(left, 140, 1, [195, 197], opts.impreso)}</g>`;
+    s += `<g class="sway-r">${person(right, 260, -1, [205, 197], opts.impreso)}</g>`;
     s += `<path d="M195 195q6-6 11 1l-5 2" stroke="${right.skin}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M196 200l3 1m-2-4 3 1" stroke="${shade(left.skin,-.23)}" opacity=".52" stroke-linecap="round" fill="none"/>`;
     if (heart) s += `<g class="float-heart"><path d="M200 34 C200 24 186 18 180 28 C174 38 190 48 200 56 C210 48 226 38 220 28 C214 18 200 24 200 34Z" fill="#f2557d"/><circle cx="188" cy="30" r="3" fill="#fff" opacity=".6"/></g>`;
     return s + '</svg>';

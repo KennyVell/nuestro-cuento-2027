@@ -39,7 +39,6 @@
   .qr b { position: absolute; color: #e2557f; font-size: 22px; line-height: 1; background: #fff; padding: 0 3px; }
   .qr b:first-of-type { top: -12px; left: 50%; transform: translateX(-50%); }
   .pasos { font-size: 15.5px; line-height: 1.35; }
-  .url { font: 600 8px 'Nunito', sans-serif; color: #6d5a6e; margin-top: 7px; }
   .atras .moto { width: 2.5in; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
   .atras .moto svg { display: block; width: 100%; height: auto; }
   .atras p { font-size: 14px; font-style: italic; color: #6d5a6e; }
@@ -66,7 +65,6 @@
     <div class="qr"><b>♥</b><img src="qr.svg" alt="Código QR que abre Nuestro Cuento 2027"></div>
     <p class="pasos">Abre la cámara de tu iPad,<br>apunta aquí y toca el enlace.</p>
     <p class="mano" style="margin-top:8px">Pero espérame… se abre de a dos</p>
-    <p class="url">kennyvell.github.io/nuestro-cuento-2027</p>
   </section>
 
   <section class="cara vuelta">
@@ -116,7 +114,7 @@
   poner('[data-para]', `Para ${C.ella.name}`);
   poner('[data-saludo]', `Mi ${C.ella.name}:`);
   poner('[data-firma]', `Con todo mi amor, ${C.el.name}`);
-  poner('[data-pareja]', Characters.couple(C));
+  poner('[data-pareja]', Characters.couple(C, { impreso: !digital }));
   poner('[data-lacre]', Arte.sello);
   poner('[data-moto]', Characters.motoScene(C));
 </script>
