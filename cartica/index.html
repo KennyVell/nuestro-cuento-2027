@@ -83,7 +83,7 @@
 
   <section class="cara atras">
     <div class="moto" data-moto></div>
-    <p>Edición única.<br>Solo existe una, como tú.</p>
+    <div data-lacre style="width:52px;height:52px;background:#ae304c;border-radius:50%;print-color-adjust:exact"></div><p>Edición única.<br>Solo existe una, como tú.</p>
   </section>
 
   <section class="cara marco">
@@ -105,6 +105,7 @@
 </main>
 
 <script src="../config.js"></script>
+<script src="../arte.js"></script>
 <script src="../characters.js"></script>
 <script>
   const C = window.STORY_CONFIG, poner = (s, h) => document.querySelectorAll(s).forEach(e => { e.innerHTML = h; });
@@ -116,6 +117,7 @@
   poner('[data-saludo]', `Mi ${C.ella.name}:`);
   poner('[data-firma]', `Con todo mi amor, ${C.el.name}`);
   poner('[data-pareja]', Characters.couple(C));
+  poner('[data-lacre]', Arte.sello);
   poner('[data-moto]', Characters.motoScene(C));
 </script>
 </body>

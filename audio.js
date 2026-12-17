@@ -1,7 +1,7 @@
-// 🎵 Piano de fondo y efectos, generados en vivo con Web Audio (sin archivos externos).
+// 🎵 Piano de fondo y efectos, con muestras locales y Web Audio.
 (function () {
   const KEY = 'nuestro-cuento-2027:sonido';
-  let ctx, master, musicGain, sfxGain, on = localStorage.getItem(KEY) !== 'off';
+  let ctx, master, mezcla, musicGain, sfxGain, on = localStorage.getItem(KEY) !== 'off';
   let playing = false, timer = null, nextBar = 0, bar = 0;
 
   const f = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -17,7 +17,8 @@
     master = ctx.createGain(); master.gain.value = 0.9; master.connect(comp);
     const reverb = ctx.createConvolver(); reverb.buffer = impulse(3.2, 2.6);
     const rg = ctx.createGain(); rg.gain.value = 0.5; reverb.connect(rg); rg.connect(master);
-    musicGain = ctx.createGain(); musicGain.gain.value = 0; musicGain.connect(master); musicGain.connect(reverb);
+    musicGain = ctx.createGain(); musicGain.gain.value = 0;
+    mezcla = ctx.createGain(); musicGain.connect(mezcla); mezcla.connect(master); mezcla.connect(reverb);
     sfxGain = ctx.createGain(); sfxGain.gain.value = 0.55; sfxGain.connect(master); sfxGain.connect(reverb);
     return true;
   }
@@ -224,7 +225,7 @@
     nextBar = ctx.currentTime + 0.15;
     musicGain.gain.cancelScheduledValues(ctx.currentTime);
     musicGain.gain.setValueAtTime(musicGain.gain.value, ctx.currentTime);
-    musicGain.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 3);
+    musicGain.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 3);
     tick(); timer = setInterval(tick, 250);
   }
 
@@ -245,11 +246,66 @@
 
   const ready = () => on && ctx && ctx.state === 'running';
 
+  // Grabaciones secas, sin la reverberación del piano.
+  const tomas = new Map();
+  let ultimoTrazo = -1, pausa, carga;
+  const activos = new Set();
+  async function preparar(nombre, datos) {
+    const b = await decode(datos);
+    if (b.duration < .1) throw new Error('Toma demasiado corta');
+    tomas.set(nombre, b);
+  }
+  function tocar(nombre, volumen, duracion, inicio = 0, velocidad = 1) {
+    const b = tomas.get(nombre);
+    if (!ready() || !b) return false;
+    const t = ctx.currentTime, fuente = ctx.createBufferSource(), g = ctx.createGain();
+    const dur = Math.min(duracion, (b.duration - inicio) / velocidad);
+    if (dur < .04) return false;
+    fuente.buffer = b;
+    fuente.playbackRate.value = velocidad;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volumen, t + .014);
+    g.gain.setValueAtTime(volumen, t + dur * .56);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    fuente.connect(g).connect(master);
+    activos.add(fuente);
+    fuente.onended = () => activos.delete(fuente);
+    fuente.start(t, inicio);
+    fuente.stop(t + dur);
+    return true;
+  }
+
+  function cargarEfectos() {
+    if (!carga) carga = Promise.allSettled(['page','pluma','carta','seal','candle','shutter'].map(async nombre => {
+      const r = await fetch('sonidos/' + nombre + '.mp3');
+      if (!r.ok) throw new Error(nombre);
+      await preparar(nombre, await r.arrayBuffer());
+    }));
+    return carga;
+  }
+
   window.Sound = {
+    carta() {
+      if (!tocar('carta', .09, .54, .67)) this.chime();
+    },
+    escribir(borrar) {
+      if (!ready() || ctx.currentTime - ultimoTrazo < .175) return;
+      const b = tomas.get('pluma');
+      if (!b) return;
+      const inicio = 4 + Math.random() * 10;
+      if (tocar('pluma', borrar ? .11 : .21, borrar ? .14 : .22 + Math.random() * .06,
+        inicio, borrar ? .77 : .96 + Math.random() * .08)) {
+        ultimoTrazo = ctx.currentTime;
+        mezcla.gain.setTargetAtTime(.55, ultimoTrazo, .12);
+        clearTimeout(pausa);
+        pausa = setTimeout(() => mezcla.gain.setTargetAtTime(1, ctx.currentTime, .45), 700);
+      }
+    },
     isOn: () => on,
     // Llamar dentro de un toque/clic del usuario (los navegadores lo exigen)
     start() {
       if (!on || !init()) return;
+      cargarEfectos();
       if (ctx.state !== 'running') ctx.resume().catch(() => {});           // en iPad también puede quedar «interrupted»
       // Espera las grabaciones del piano (máximo 6 s); si no llegan, arranca con el de respaldo
       const wait = new Promise(r => setTimeout(r, 6000));
@@ -258,16 +314,19 @@
     toggle() {
       on = !on;
       localStorage.setItem(KEY, on ? 'on' : 'off');
-      if (on) this.start(); else if (ctx) stopMusic();
+      if (on) this.start(); else if (ctx) {
+        stopMusic();
+        activos.forEach(s => s.stop());
+      }
       return on;
     },
     shutter() {
-      if (!ready()) return;
+      if (!ready() || tocar('shutter', .32, .43, .86)) return;
       noise(ctx.currentTime, 0.05, 2500, 1500, 0.7, 'highpass');
       noise(ctx.currentTime + 0.09, 0.07, 1800, 900, 0.6);
     },
     page() {
-      if (!ready()) return;
+      if (!ready() || tocar('page', .10, .85)) return;
       noise(ctx.currentTime, 0.38, 600, 3500, 0.35);
     },
     chime() {
@@ -280,7 +339,7 @@
       bell([84, 86, 88, 91, 93][Math.floor(Math.random() * 5)], ctx.currentTime, 1.2, 0.1, sfxGain);
     },
     seal() {
-      if (!ready()) return;
+      if (!ready() || tocar('seal', .055, .54, .46)) return;
       const t = ctx.currentTime;
       noise(t, 0.12, 300, 120, 0.5, 'lowpass');
       [72, 76, 79, 84, 88, 91, 96].forEach((m, i) => bell(m, t + 0.1 + i * 0.09, 2, 0.12, sfxGain));
@@ -291,7 +350,7 @@
       [79, 83, 86, 91].forEach((m, i) => bell(m, t + i * 0.18, 2.4, 0.11, sfxGain));
     },
     candle() {
-      if (!ready()) return;
+      if (!ready() || tocar('candle', .088, 1.38, .16)) return;
       const t = ctx.currentTime;
       noise(t, 0.25, 4000, 1200, 0.4, 'highpass');       // fósforo
       noise(t + 0.2, 0.9, 200, 600, 0.12, 'lowpass');    // llama que se enciende

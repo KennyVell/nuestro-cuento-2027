@@ -18,7 +18,9 @@
     if (ENSAYO) return;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {
       if (!avisado) { avisado = true; alert('Este dispositivo no está dejando guardar. ¿Está en navegación privada? Ábranlo en una pestaña normal.'); }
+      return;
     }
+    if (document.activeElement?.matches('textarea[data-k],input[data-k],textarea[data-dream-id]')) avisoGuardado();
     if (!persistir && navigator.storage && navigator.storage.persist) { persistir = true; navigator.storage.persist().catch(() => {}); }
   }
   const hoy = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
@@ -58,16 +60,17 @@
         <h1>${esc(C.titulo)}</h1>
         ${flourish}
         ${Characters.couple(C)}
+        <p class="dedica">Para ${esc(N2)}, con amor, ${esc(N1)}</p>
         <p class="narr">Érase una vez, en la ciudad de la eterna primavera, dos corazones que decidieron dejar de soñar por separado… y empezar a soñar en equipo.</p>
         <p class="center"><button class="btn gold" data-go="1">Abrir el libro ✨</button></p>
-        <p class="center"><button class="btn ghost" data-vestir>Cambiar nuestro estilo 👗</button></p></div>`
+        <p class="center"><button class="btn ghost" data-vestir>${trazo("ropa")}Cambiar nuestro estilo</button></p></div>`
     },
     {
       id: 'invitacion',
       html: () => `
         ${head('Prólogo', 'Una carta sellada')}
         <div class="envelope${S.f.abierta ? ' open' : ''}" id="envelope" role="button" tabindex="0" aria-label="Abrir la carta">
-          <div class="env-back"></div><div class="env-flap"></div><div class="env-front"></div><div class="seal">♥</div>
+          <div class="env-back"></div><div class="env-flap"></div><div class="env-front"></div><div class="seal">${Arte.sello}</div>
         </div>
         <p class="hint" id="envhint" ${S.f.abierta ? 'hidden' : ''}>toca el sello…</p>
         <div class="letter${S.f.abierta ? ' show' : ''}" id="letter">
@@ -100,7 +103,7 @@
           ${L.recuerdos.map((r, i) => `
             <button class="memory" style="--d:${i * 0.06}s" aria-label="${esc(r.titulo)}">
               <span class="m-in">
-                <span class="m-front"><span class="m-icon">${r.icono}</span><span class="m-title">${esc(r.titulo)}</span></span>
+                <span class="m-front"><span class="m-icon">${Arte.recuerdo(i)}</span><span class="m-title">${esc(r.titulo)}</span></span>
                 <span class="m-back">${esc(r.texto)}</span>
               </span>
             </button>`).join('')}
@@ -209,10 +212,10 @@
         <div class="realms">
           ${REALMS.map((r, i) => `
             <div class="realm">
-              <div class="icon">${r[0]}</div>
+              <div class="icon">${Arte.reino(i)}</div>
               <h3>${r[1]}</h3>
               <p>${r[2]}</p>
-              <div class="rate" data-rate="${i}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${(S.f['rate.' + i] || 0) >= v ? 'on' : ''}" aria-label="${v} estrellas">⭐</button>`).join('')}</div>
+              <div class="rate" data-rate="${i}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${(S.f['rate.' + i] || 0) >= v ? 'on' : ''}" aria-label="${v} estrellas" aria-pressed="${S.f['rate.' + i] == v}">${Arte.icono("estrella")}</button>`).join('')}</div>
               ${field('reino.' + i, 'Nuestra intención…', 2)}
             </div>`).join('')}
         </div>`
@@ -276,8 +279,8 @@
         <p class="narr dropcap">Dicen que los recuerdos se guardan en el corazón… pero una fotico de respaldo nunca sobra. Escojan un reto, pongan su mejor cara y escriban debajo lo que no quieren olvidar.</p>
         <div class="chips retos" id="retos"></div>
         <p class="center alb-b">
-          <button class="btn" id="tomar">Tomar una foto 📸</button>
-          <label class="btn ghost" for="galeria">Traer de la galería 🖼️</label>
+          <button class="btn" id="tomar">${trazo("foto")}Tomar una foto</button>
+          <label class="btn ghost" for="galeria">${trazo("galeria")}Traer de la galería</label>
           <input type="file" id="galeria" class="oculto" accept="image/*" multiple>
         </p>
         <div class="album" id="album"></div>
@@ -300,18 +303,24 @@
       html: () => `
         ${head('Epílogo', 'Y vivieron…')}
         <div id="pact"></div>
-        <div class="wax${S.f.sellado ? ' on' : ''}" id="wax">♥</div>
+        <div class="wax${S.f.sellado ? ' on' : ''}" id="wax">${Arte.sello}</div>
         <p class="center no-print" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
           <button class="btn" id="sellar">${S.f.sellado ? 'Sellado con amor 💋' : 'Sellar con un beso 💋'}</button>
         </p>
+        <section id="desenlace" ${S.f.sellado ? '' : 'hidden'} aria-label="El final de nuestro cuento">
+          <div class="noche"><span class="luna" aria-hidden="true"></span><svg class="cieloFinal" viewBox="0 0 600 260" aria-hidden="true"><path d="M75 110l36-46 34 12 35-31" stroke="#fff0c6" stroke-opacity=".34" fill="none"/>${[[75,110],[111,64],[145,76],[180,45],[447,51],[420,110],[540,133],[373,38],[245,25],[154,146],[60,154],[481,142]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i<4?2.3:1.5}" fill="#fff2c8"/>`).join("")}</svg><i></i><i></i>${Characters.couple(C)}</div>
+          <p class="fin">…felices para siempre,<br>un año a la vez.</p>
+          <p class="narr">Y sin saber del todo qué les esperaba, decidieron seguir escribiendo juntos.</p>
+          <p class="dedica">La parte más bonita de este cuento siempre ha sido contigo.</p>
+          <strong>Continuará…</strong>
+          <p class="firma">${esc(N1)} y ${esc(N2)} · <span data-fecha>${esc(fechaBonita())}</span></p>
+        </section>
         <div class="guardar no-print">
-          <p>Para que este cuento no se pierda nunca, guarden una copia con todo lo que escribieron y sus fotos. 💾</p>
-          <button class="btn gold" id="respaldar">Guardar nuestro recuerdo 💾</button>
-          <button class="btn ghost" id="imprimir">Imprimir 📜</button>
+          <p>Para que este cuento no se pierda nunca, guarden una copia con todo lo que escribieron y sus fotos.</p>
+          <button class="btn gold" id="respaldar">${trazo("libro")}Guardar nuestro recuerdo</button>
+          <button class="btn ghost" id="imprimir">Imprimir</button>
         </div>
-        <p class="fin">…felices para siempre,<br>un año a la vez.</p>
-        ${Characters.couple(C)}
-        <p class="center no-print alb-b" style="margin-top:24px"><label class="btn ghost" for="recuperar">Abrir un recuerdo guardado</label><input type="file" id="recuperar" class="oculto" accept=".html,text/html"><button class="btn ghost" id="reset">Empezar un cuento nuevo</button></p>`,
+        <p class="center no-print alb-b" style="margin-top:24px"><label class="btn ghost" for="recuperar">Abrir un recuerdo guardado</label><input type="file" id="recuperar" class="oculto" accept=".html,text/html"></p><p class="center no-print"><button class="btn ghost" id="reset">Borrar todo y empezar de nuevo</button></p>`,
       onShow: renderPact
     }
   ];
@@ -347,7 +356,10 @@
   function setPage(i) {
     started = true;
     cur = i;
+    $('#indice').innerHTML = trazo('libro') + (i + 1) + ' de ' + pages.length;
+    $('#indice').setAttribute('aria-label', 'Índice del cuento, página ' + (i+1) + ' de ' + pages.length);
     els.forEach((el, k) => {
+      el.inert = k !== i;
       el.classList.toggle('active', k === i);
       el.classList.toggle('past', k < i);
       el.classList.toggle('future', k > i);
@@ -359,7 +371,8 @@
     $('#next').disabled = i === pages.length - 1;
     if (!ENSAYO) { try { localStorage.setItem(KEY + ':p', i); } catch (_) { /* nada */ } }
     if (pages[i].onShow) pages[i].onShow();
-    $$('textarea', els[i]).forEach(crecer);
+    $('textarea', els[i]).forEach(crecer);
+    actualizarPista();
   }
 
   // Hacia adelante la hoja actual gira sobre el lomo hacia la izquierda;
@@ -411,6 +424,7 @@
   $('#prev').onclick = () => go(cur - 1);
   $('#next').onclick = () => go(cur + 1);
   document.addEventListener('keydown', e => {
+    if ($('dialog[open]')) return;
     if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) || $('.modal:not([hidden]), .cam')) return;
     if (e.key === 'ArrowRight') go(cur + 1);
     if (e.key === 'ArrowLeft') go(cur - 1);
@@ -421,7 +435,7 @@
   book.addEventListener('pointerdown', e => {
     if (turning || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const el = e.target;
-    if (/INPUT|TEXTAREA|SELECT/.test(el.tagName) && document.activeElement === el) return;
+    if (el.closest('input,textarea,select,button,label,summary')) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), active: false };
   });
   window.addEventListener('pointermove', e => {
@@ -489,6 +503,16 @@
     }
   }
   document.addEventListener('input', e => {
+    const papel = e.target;
+    if (papel.matches('.page textarea, .page input[type=text], .page input:not([type])') && !e.isComposing && e.inputType) {
+      const borrar = e.inputType.startsWith('delete');
+      if (borrar || e.inputType.startsWith('insert')) {
+        Sound.escribir(borrar);
+        clearTimeout(papel.secado);
+        papel.classList.toggle('fresca', !borrar && !!papel.value);
+        papel.secado = setTimeout(() => papel.classList.remove('fresca'), 230);
+      }
+    }
     if (e.target.matches('[data-k]') && e.target.value && !/^delete/.test(e.inputType || '')) alegrar(e.target);
     const t = e.target;
     if (t.tagName === 'TEXTAREA') crecer(t);
@@ -585,7 +609,7 @@
     if (t.parentElement && t.parentElement.dataset.rate !== undefined) {
       const i = t.parentElement.dataset.rate, v = +t.dataset.v;
       S.f['rate.' + i] = v; save();
-      $$('button', t.parentElement).forEach(b => b.classList.toggle('on', +b.dataset.v <= v));
+      $$('button', t.parentElement).forEach(b => { b.classList.toggle('on', +b.dataset.v <= v); b.setAttribute('aria-pressed', +b.dataset.v === v); });
       const r = t.getBoundingClientRect();
       sparkle(r.left, r.top, ['⭐'], 4 + v); Sound.soft();
       return;
@@ -600,8 +624,12 @@
     if (t.id === 'sellar') {
       S.f.sellado = true; save(); Sound.seal();
       $('#wax').classList.add('on');
+      $('.pact')?.classList.add('firmado');
       t.textContent = 'Sellado con amor 💋';
-      sparkle(window.innerWidth / 2, window.innerHeight / 2, ['💋', '💖', '✨', '⭐', '💕', '🎆'], 70);
+      const final = $('#desenlace');
+      final.hidden = false;
+      setTimeout(() => { if (final.closest('.active')) final.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'start' }); }, reduce ? 0 : 650);
+      sparkle(innerWidth / 2, innerHeight / 3, ['✨','💗'], 14);
       return;
     }
     if (t.id === 'imprimir') return window.print();
@@ -640,7 +668,7 @@
     if (env.classList.contains('open')) return;
     env.classList.add('open');
     $('#envhint').hidden = true;
-    S.f.abierta = true; S.fecha = hoy(); save(); Sound.chime();
+    S.f.abierta = true; S.fecha = hoy(); save(); Sound.carta();
     $$('[data-fecha]').forEach(x => { x.textContent = fechaBonita(); });
     const r = env.getBoundingClientRect();
     sparkle(r.left + r.width / 2, r.top + r.height / 2, ['💌', '✨', '💗'], 24);
@@ -736,12 +764,12 @@
   const giro = id => ((parseInt(id.slice(-3), 36) % 50) / 10 - 2.5).toFixed(1);
   function renderAlbum(nueva) {
     const hechos = new Set(fotos.map(f => f.reto));
-    $('#retos').innerHTML = C.retos.map((r, i) => `<button class="chip${hechos.has(r.texto) ? ' hecho' : ''}" data-reto="${i}">${hechos.has(r.texto) ? '✅' : r.icono} ${esc(r.texto)}</button>`).join('');
+    $('#retos').innerHTML = C.retos.map((r, i) => `<button class="chip${hechos.has(r.texto) ? ' hecho' : ''}" data-reto="${i}">${hechos.has(r.texto) ? Arte.icono('ok') : Arte.reto(i)} ${esc(r.texto)}</button>`).join('');
     $('#album').innerHTML = fotos.length ? fotos.map(f => `
       <figure class="pola${f.id === nueva ? ' nueva' : ''}" style="--r:${giro(f.id)}deg">
         <button class="p-img" data-ver="${esc(f.id)}" aria-label="Ver la foto en grande"><img src="${Fotos.url(f)}" width="${+f.w}" height="${+f.h}" alt="${esc(f.nota || f.reto || 'Foto de nuestra cita')}" draggable="false"></button>
         <textarea class="p-nota" rows="1" maxlength="140" data-nota="${esc(f.id)}" placeholder="Escribe una notica…" aria-label="Notica de la foto">${esc(f.nota)}</textarea>
-        <button class="p-x" data-del-foto="${esc(f.id)}" aria-label="Quitar la foto">✕</button>
+        <button class="p-x" data-del-foto="${esc(f.id)}" aria-label="Quitar la foto">${Arte.icono("borrar")}</button>
       </figure>`).join('') : '<p class="vacio">Aquí van a quedar sus fotos… la primera siempre sale movida, y esa es la mejor 😄</p>';
     $('#collageWrap').hidden = !fotos.length;
     $$('#album textarea').forEach(crecer);
@@ -749,7 +777,13 @@
   }
   async function guardarNota(f) {
     delete espera[f.id];
-    if (fotos.includes(f)) await Fotos.guardar(f).catch(() => {});
+    if (!fotos.includes(f)) return;
+    try {
+      await Fotos.guardar(f);
+      if (ENSAYO || await Fotos.enDisco()) avisoGuardado();
+      else avisar('La notica solo estará aquí hasta cerrar. Guarda una copia.', 6500);
+    }
+    catch { avisar('No se guardó la notica. Guarda una copia del cuento.', 6500); }
   }
   const guardarPendientes = () => Object.keys(espera).forEach(id => { clearTimeout(espera[id]); const f = fotos.find(x => x.id === id); if (f) guardarNota(f); });
   document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.nota) guardarPendientes(); });
@@ -776,17 +810,44 @@
     renderAlbum();
   }
   function verFoto(id) {
-    const f = fotos.find(x => x.id === id), m = document.createElement('div');
-    m.className = 'modal ver'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Foto en grande');
-    m.innerHTML = `<figure><img src="${Fotos.url(f)}" alt="${esc(f.nota || f.reto)}"><figcaption>${esc(f.nota)}</figcaption></figure><button class="btn small gold">Cerrar</button>`;
-    m.onclick = () => m.remove();
-    document.body.appendChild(m);
+    let pos = fotos.findIndex(x => x.id === id), inicio;
+    if (pos < 0) return;
+    const visor = ventana('Foto en grande', 'visor');
+    visor.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure><div><button aria-label="Anterior">‹</button><span aria-live="polite"></span><button aria-label="Siguiente">›</button><button>Cerrar</button></div>';
+    const [prev, next, cerrar] = $$('button', visor);
+    function mostrar(i) {
+      if (!fotos[i]) return;
+      pos = i;
+      const f = fotos[i], img = $('img', visor);
+      img.src = Fotos.url(f);
+      img.alt = f.reto || 'Foto de la cita';
+      $('figcaption', visor).textContent = f.nota;
+      $('span', visor).textContent = (i + 1) + ' de ' + fotos.length;
+      prev.disabled = !i;
+      next.disabled = i === fotos.length - 1;
+    }
+    prev.onclick = () => mostrar(pos - 1);
+    next.onclick = () => mostrar(pos + 1);
+    cerrar.onclick = () => visor.close();
+    visor.onkeydown = e => {
+      if (e.key === 'ArrowLeft') prev.click();
+      if (e.key === 'ArrowRight') next.click();
+    };
+    visor.ontouchstart = e => { inicio = e.touches.length === 1 && e.touches[0]; };
+    visor.ontouchend = e => {
+      if (!inicio) return;
+      const fin = e.changedTouches[0], dx = fin.clientX - inicio.clientX;
+      if (Math.abs(dx) > Math.max(45, Math.abs(fin.clientY - inicio.clientY))) mostrar(pos + (dx < 0 ? 1 : -1));
+      inicio = null;
+    };
+    mostrar(pos);
+    visor.showModal();
   }
   async function ocupado(btn, texto, tarea) {
-    const antes = btn.textContent;
+    const antes = [...btn.childNodes];
     btn.disabled = true; btn.textContent = texto;
     try { await tarea(); } catch (_) { alert('Algo no salió bien. Inténtenlo otra vez.'); }
-    btn.disabled = false; btn.textContent = antes;
+    btn.disabled = false; btn.replaceChildren(...antes);
   }
   const hacerCollage = btn => ocupado(btn, 'Pegando las fotos… ✨', async () => {
     const b = await Fotos.collage(fotos, { titulo: C.titulo, fecha: fechaBonita(), firma: `${N1} y ${N2} 💛`, dibujo: Characters.couple(C) });
@@ -802,7 +863,7 @@
       const c = S.cap[k];
       if (!c) return `<div class="carta">${whoTag(p, d, true)}${field('cap.' + k, `${k === 'el' ? 'Querida' : 'Querido'} ${otro} del futuro…`, 6)}
         <p class="center"><button class="btn small" data-sellar="${k}">Sellar mi carta 🔒</button></p></div>`;
-      return `<div class="carta sellada"><div class="c-sello">♥</div><b>De ${esc(p.name)} para ${esc(otro)}</b>
+      return `<div class="carta sellada"><div class="c-sello">${Arte.sello}</div><b>De ${esc(p.name)} para ${esc(otro)}</b>
         ${abierta ? `<button class="btn small gold" data-leer="${k}">Abrir la carta 💌</button><p class="c-texto de-${k}" hidden>${esc(c.t)}</p>`
           : `<small>Sellada. Se abre en ${esc(fechaCapsula())}.</small>${c.fecha === hoy() ? `<button class="btn ghost" data-reabrir="${k}">Soy ${esc(p.name)} y me faltó algo</button>` : ''}`}</div>`;
     }).join('')}</div>`;
@@ -885,7 +946,7 @@
     m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Cambiar nuestro estilo');
     m.innerHTML = `<div class="modal-in vestidor"><h3>¿Cómo vamos vestidos en la cita?</h3><div class="espejo"></div>
       <div class="percheros"><section><h4 class="de-el">${esc(N1)}</h4>${filas('el')}</section><section><h4 class="de-ella">${esc(N2)}</h4>${filas('ella')}</section></div>
-      <div class="modal-b"><button class="btn ghost" data-v="azar">Sorpréndenos 🎲</button><button class="btn ghost" data-v="antes">Como antes</button><button class="btn gold" data-v="listo">¡Listos! ✨</button></div></div>`;
+      <div class="modal-b"><button class="btn ghost" data-v="azar">${trazo("dado")}Sorpréndenos</button><button class="btn ghost" data-v="antes">Como antes</button><button class="btn gold" data-v="listo">¡Listos! ✨</button></div></div>`;
     const espejo = m.querySelector('.espejo');
     const pintar = quienes => {
       vestir(); espejo.innerHTML = Characters.couple(C); celebrar(espejo, quienes);
@@ -983,24 +1044,104 @@
   (function city() {
     const W = 1600, H = 260;
     let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">`;
-    s += `<path d="M0 120 Q200 40 380 110 T760 90 T1150 70 T1600 110 V260 H0Z" fill="#2a2160"/>`;
+    s += `<path d="M0 120 Q160 26 280 82L346 67Q439 50 512 84L602 60L680 93L758 83L826 118Q914 111 1000 71L1066 82Q1190 19 1320 77L1390 59L1600 110 V260 H0Z" fill="#2a2160"/>`;
     s += `<path d="M0 165 Q160 110 340 155 T700 145 T1080 135 T1600 155 V260 H0Z" fill="#1f1850"/>`;
+    for (let i = 0; i < 125; i++) {
+      const x = (i * 193) % W, y = Math.round(158 + 24 * Math.sin(x / 127) + i % 27);
+      s += `<path fill="#241948" d="M${x} ${y}h13v40h-13Z"/><path stroke="#ffca78" stroke-width="2" opacity=".8" d="M${x+2} ${y+5}h3m3 0h2m-7 5h2"/>`;
+    }
     const cols = ['#ffd27a', '#ffb85c', '#fff1c1', '#ff9fb8'];
     for (let i = 0; i < 320; i++) {
       const x = Math.random() * W, y = 165 + Math.random() * 90;
       s += `<circle class="light" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1 + Math.random() * 1.4).toFixed(1)}" fill="${cols[i % 4]}" style="animation-delay:${(Math.random() * 3).toFixed(2)}s"/>`;
     }
-    s += `<path id="cable" d="M930 200 L1500 80" stroke="#8c86c8" stroke-width="1.4" fill="none"/>`;
+    s += `<path id="cable" d="M890 210 Q1070 207 1280 83" stroke="#8c86c8" stroke-width="1.4" fill="none"/>`;
     for (let i = 0; i < 4; i++) {
-      s += `<g><rect x="-7" y="2" width="14" height="10" rx="2" fill="#f5c96a"/><line x1="0" y1="0" x2="0" y2="2" stroke="#8c86c8"/>
+      s += `<g><rect x="-11" y="9" width="22" height="16" rx="5" fill="#f8bb5a"/><path d="M-8 12h7v7h-7zM1 12h7v7H1z" fill="#413262"/><path d="M0 0v9m-6 0H6" stroke="#d5badd" stroke-width="2"/>
         <animateMotion dur="48s" repeatCount="indefinite" begin="-${i * 12}s"><mpath href="#cable"/></animateMotion></g>`;
     }
     s += `<path d="M0 228 Q300 196 620 222 T1250 212 T1600 228 V260 H0Z" fill="#140f33"/>`;
     $('#city').innerHTML = s + '</svg>';
   })();
 
+  function trazo(tipo) {
+    const rutas = {
+      galeria: 'M2 4h20v16H2ZM3 17l6-6 4 4 3-3 6 6M16 8h.5',
+      ropa: 'M9 6a3 3 0 1 1 3 3v2L2 17v2h20v-2l-10-6',
+      foto: 'M2 7h5l2-3h6l2 3h5v13H2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+      dado: 'M3 3h18v18H3ZM8 8h.5M16 8h.5M12 12h.5M8 16h.5M16 16h.5',
+      libro: 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4Q16 3 12 6v15',
+      musica: 'M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+      silencio: 'M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6'
+    };
+    return `<svg class="trazo" aria-hidden="true" viewBox="0 0 24 24"><path d="${rutas[tipo]}"/></svg>`;
+  }
+  function ventana(nombre, clase) {
+    const d = document.createElement('dialog');
+    d.className = clase;
+    d.setAttribute('aria-label', nombre);
+    d.onclose = () => d.remove();
+    d.onclick = e => {
+      const r = d.getBoundingClientRect();
+      if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
+    };
+    document.body.append(d);
+    return d;
+  }
+  $('#indice').onclick = () => {
+    const d = ventana('Índice del cuento', 'sumario');
+    d.innerHTML = '<h2>Nuestro cuento</h2><button aria-label="Cerrar">×</button><div></div>';
+    $('button', d).onclick = () => d.close();
+    els.forEach((el, i) => {
+      const b = document.createElement('button');
+      b.textContent = (i + 1) + '.  ' + (i ? $('h2', el)?.textContent || pages[i].id : 'Portada');
+      if (i === cur) b.setAttribute('aria-current', 'page');
+      b.onclick = () => { d.close(); go(i); };
+      $('div', d).append(b);
+    });
+    d.showModal();
+    $('[aria-current]', d).focus();
+  };
+  const pista = document.createElement('button');
+  pista.id = 'pista';
+  pista.className = 'no-print';
+  pista.textContent = '↓';
+  pista.setAttribute('aria-label', 'Seguir leyendo esta página');
+  book.append(pista);
+  const lectura = () => $('.page-content', els[cur]);
+  function actualizarPista() {
+    const c = lectura();
+    pista.hidden = !!turning || c.scrollHeight - c.clientHeight - c.scrollTop < 28;
+  }
+  pista.onclick = () => lectura().scrollBy({ top: lectura().clientHeight * .75, behavior: reduce ? 'instant' : 'smooth' });
+  book.addEventListener('scroll', actualizarPista, true);
+  const cambios = new ResizeObserver(actualizarPista);
+  $$('.page-content, .page-content > *', book).forEach(x => cambios.observe(x));
+  let pendiente, ocultar, teclado;
+  function avisar(mensaje, tiempo = 1800) {
+    clearTimeout(ocultar);
+    $('#estado').textContent = mensaje;
+    ocultar = setTimeout(() => { $('#estado').textContent = ''; }, tiempo);
+  }
+  function avisoGuardado() {
+    clearTimeout(pendiente);
+    pendiente = setTimeout(() => avisar(ENSAYO ? 'Ensayo · sin guardar' : '✓ Guardado'), 750);
+  }
+  function acomodar() {
+    clearTimeout(teclado);
+    teclado = setTimeout(() => {
+      const t = document.activeElement;
+      if (!t.matches('textarea,input:not([type=checkbox])') || !book.contains(t)) return;
+      const r = t.getBoundingClientRect(), v = window.visualViewport;
+      const y = v?.offsetTop || 0, h = v?.height || innerHeight;
+      if (r.bottom > y+h-36 || r.top < y+16) lectura().scrollBy({top:r.top-y-Math.max(20,(h-r.height)/2),behavior:reduce?'instant':'smooth'});
+    }, 180);
+  }
+  book.addEventListener('focusin', acomodar);
+  window.visualViewport?.addEventListener('resize', acomodar);
+  $('.noche').insertAdjacentHTML('afterbegin', $('#city').innerHTML.replaceAll('cable', 'cableFinal'));
   const soundBtn = $('#sound');
-  const paintSound = () => { soundBtn.textContent = Sound.isOn() ? '🎵' : '🔇'; soundBtn.setAttribute('aria-label', Sound.isOn() ? 'Silenciar música' : 'Activar música'); };
+  const paintSound = () => { soundBtn.innerHTML = trazo(Sound.isOn() ? 'musica' : 'silencio'); soundBtn.setAttribute('aria-label', Sound.isOn() ? 'Silenciar música' : 'Activar música'); };
   paintSound();
   soundBtn.addEventListener('click', e => { e.stopPropagation(); Sound.toggle(); paintSound(); });
   document.addEventListener('pointerdown', e => { if (e.target !== soundBtn) Sound.start(); }, { capture: true });

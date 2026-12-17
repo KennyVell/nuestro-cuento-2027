@@ -86,13 +86,13 @@
         <div class="cam-v"><video playsinline muted autoplay></video><canvas role="img" aria-label="La foto que acabas de tomar" hidden></canvas><div class="cam-n" aria-live="assertive"></div><div class="cam-f"></div></div>
         <div class="cam-b" data-modo="vivo">
           <button data-a="cerrar" aria-label="Cerrar la cámara">✕</button>
-          <button data-a="tiempo" aria-label="Temporizador">⏱️ 3 s</button>
+          <button data-a="tiempo" aria-label="Temporizador">${Arte.icono("tiempo")} 3 s</button>
           <button data-a="foto" class="disparo" aria-label="Tomar la foto"></button>
-          <button data-a="girar" aria-label="Cambiar de cámara">🔄 Girar</button>
+          <button data-a="girar" aria-label="Cambiar de cámara">${Arte.icono("girar")} Girar</button>
         </div>
         <div class="cam-b" data-modo="lista" hidden>
-          <button data-a="repetir">↩️ Otra vez</button>
-          <button data-a="usar" class="si">Me encanta 💛</button>
+          <button data-a="repetir">${Arte.icono("repetir")} Otra vez</button>
+          <button data-a="usar" class="si">Me encanta ${Arte.icono("amor")}</button>
         </div>
         <div class="cam-b cam-e" data-modo="error" hidden>
           <p>No pude abrir la cámara aquí adentro. Usemos la del dispositivo:</p>
@@ -164,7 +164,7 @@
         if (!b) return;
         const a = b.dataset.a;
         if (a === 'cerrar') fin(null);
-        if (a === 'tiempo' && !contando) { espera = espera === 3 ? 10 : espera === 10 ? 0 : 3; b.textContent = espera ? `⏱️ ${espera} s` : '⏱️ Ya'; }
+        if (a === 'tiempo' && !contando) { espera = espera === 3 ? 10 : espera === 10 ? 0 : 3; b.innerHTML = Arte.icono('tiempo') + (espera ? ` ${espera} s` : ' Ya'); }
         if (a === 'girar' && !contando) { lado = lado === 'user' ? 'environment' : 'user'; abrir(); }
         if (a === 'foto') disparar();
         if (a === 'usar') usar();
@@ -227,6 +227,8 @@
       g.fillStyle = '#fffdf7'; g.fillRect(-cw / 2, -b.h / 2, cw, b.h);
       g.shadowColor = 'transparent';
       g.drawImage(img, -cw / 2 + P, -b.h / 2 + P, cw - 2 * P, b.ih);
+      g.fillStyle = j % 2 ? '#f2c967aa' : '#f28fadaa';
+      g.fillRect(-56, -b.h / 2 - 9, 112, 26);
       g.fillStyle = '#2e2a6b'; g.font = '700 40px Caveat, cursive';
       b.notas.forEach((t, i) => g.fillText(t, 0, -b.h / 2 + P + b.ih + 50 + i * 42));
       g.restore();

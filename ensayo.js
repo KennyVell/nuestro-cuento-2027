@@ -17,6 +17,15 @@
     <div class="modal-b"><button class="btn ghost" data-e="ensayar">Ensayar el libro</button><button class="btn gold" data-e="listo">Todo listo: ir al libro ✨</button></div>
   </div>`;
   document.body.appendChild(m);
+  if (new URLSearchParams(location.search).has('pluma')) {
+    const boton = m.querySelector('[data-e="ensayar"]');
+    boton.textContent = 'Probar la pluma 🪶';
+    boton.addEventListener('click', () => {
+      if (!Sound.isOn()) document.getElementById('sound').click();
+      Sound.start();
+      document.querySelector('#dots [data-go="3"]').click();
+    });
+  }
   const pill = document.createElement('button');
   pill.id = 'pillEnsayo'; pill.textContent = '🎭 Ensayo'; pill.hidden = true;
   document.body.appendChild(pill);

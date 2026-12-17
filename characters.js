@@ -16,6 +16,7 @@
       const a = (i / 5) * Math.PI * 2;
       s += `<circle cx="${x + Math.cos(a) * 7}" cy="${y + Math.sin(a) * 7}" r="6" fill="${color}"/>`;
     }
+    for(let i=0;i<5;i++) s += `<path transform="translate(${x} ${y}) rotate(${i*72})" d="M4 0L9 0" fill="none" stroke="${shade(color,-.23)}" stroke-linecap="round" stroke-width="1.3"/>`;
     return s + `<circle cx="${x}" cy="${y}" r="4.5" fill="#f5c96a"/>`;
   }
 
@@ -68,6 +69,7 @@
       }
       g += `<path d="M${cx} 44 L${cx} 60" stroke="${hd}" stroke-width="2"/>`;
       g += `<path d="M${cx - 30} 58 Q${cx - 44} 80 ${cx - 46} 110 M${cx + 30} 58 Q${cx + 44} 80 ${cx + 46} 110" stroke="${shade(h, 0.2)}" stroke-width="2" fill="none" opacity=".7"/>`;
+      g += `<path transform="translate(${cx} 0)" d="M-48 124Q-50 147-46 163M49 119Q52 140 47 154" fill="none" stroke="#fff2da" opacity=".16" stroke-width="2" stroke-linecap="round"/>`;
       // Orejitas, con un mechón fino que les pasa por delante
       if (!opts.helmet) for (const d of [-1, 1]) {
         const x = n => cx + d * n;
@@ -81,7 +83,7 @@
       const curls = [[-30, 52, 13], [-14, 44, 15], [4, 40, 16], [22, 44, 15], [36, 54, 12], [-22, 62, 11], [-4, 60, 12], [14, 62, 11], [28, 66, 9], [-10, 73, 8], [4, 76, 7], [-22, 71, 6], [18, 72, 6]];
       for (const [dx, y, r] of curls) g += `<circle cx="${cx + dx}" cy="${y}" r="${r}" fill="${h}"/>`;
       for (const [dx, y] of [[-16, 42], [6, 36], [24, 46], [-26, 56], [-6, 58], [14, 60], [-8, 72]]) {
-        g += `<path d="M${cx + dx - 4} ${y} q4 -5 8 0" stroke="${shade(h, 0.3)}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+        g += `<path d="M${cx + dx - 4} ${y} q4 -5 8 0" stroke="${shade(h, 0.36)}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
       }
     } else if (style === 'curlyTop') {
       g += `<path d="M${cx - 47} 100 C${cx - 50} 56 ${cx + 50} 56 ${cx + 47} 100 C${cx + 42} 80 ${cx + 22} 72 ${cx} 73 C${cx - 22} 72 ${cx - 42} 80 ${cx - 47} 100 Z" fill="${h}"/>`;
@@ -154,12 +156,14 @@
     // Cuerpo
     if (p.outfit === 'dress') {
       g += `<path d="M${cx - 20} 146 Q${cx - 26} 185 ${cx - 46} 224 Q${cx} 236 ${cx + 46} 224 Q${cx + 26} 185 ${cx + 20} 146 Z" fill="${o}"/>`;
+      g += `<g transform="translate(${cx} 0)"><path d="M-11 176Q-15 201-31 221L-19 223ZM14 177Q16 202 31 221L20 224Z" fill="${od}" opacity=".38"/><path d="M-4 181L-9 225H1Z" fill="#fff" opacity=".14"/></g>`;
       g += `<path d="M${cx - 41} 219 Q${cx} 230 ${cx + 41} 219" stroke="${od}" stroke-width="3" fill="none"/>`;
       g += `<path d="M${cx - 21} 170 Q${cx} 177 ${cx + 21} 170" stroke="${od}" stroke-width="4" fill="none"/>`;
       g += `<circle cx="${cx - 18}" cy="200" r="2.2" fill="#fff" opacity=".5"/><circle cx="${cx + 12}" cy="190" r="2" fill="#fff" opacity=".5"/><circle cx="${cx + 2}" cy="212" r="2.2" fill="#fff" opacity=".5"/>`;
     } else {
       g += `<path d="M${cx - 26} 150 Q${cx - 32} 180 ${cx - 29} 210 L${cx + 29} 210 Q${cx + 32} 180 ${cx + 26} 150 Z" fill="${o}"/>`;
       g += `<path d="M${cx - 9} 147 L${cx} 166 L${cx + 9} 147 Z" fill="${p.shirtColor || '#fff8ec'}"/>`;
+      g += `<path transform="translate(${cx} 0)" d="M-19 150L-11 163L-15 166L-2 190L-9 150ZM19 150L11 163L15 166L2 190L9 150Z" fill="#fff" opacity=".095"/>`;
       if (p.tie !== false) g += `<path d="M${cx - 3} 156 L${cx + 3} 156 L${cx + 4.5} 180 L${cx} 186 L${cx - 4.5} 180 Z" fill="${p.accentColor || '#c9405e'}"/>`;
       g += `<path d="M${cx - 9} 147 L${cx - 2} 190 M${cx + 9} 147 L${cx + 2} 190" stroke="${od}" stroke-width="2"/>`;
     }
@@ -187,6 +191,7 @@
     s += `<ellipse cx="200" cy="254" rx="130" ry="10" fill="#000" opacity=".12"/>`;
     s += `<g class="sway-l">${person(left, 140, 1, [195, 197])}</g>`;
     s += `<g class="sway-r">${person(right, 260, -1, [205, 197])}</g>`;
+    s += `<path d="M195 195q6-6 11 1l-5 2" stroke="${right.skin}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M196 200l3 1m-2-4 3 1" stroke="${shade(left.skin,-.23)}" opacity=".52" stroke-linecap="round" fill="none"/>`;
     if (heart) s += `<g class="float-heart"><path d="M200 34 C200 24 186 18 180 28 C174 38 190 48 200 56 C210 48 226 38 220 28 C214 18 200 24 200 34Z" fill="#f2557d"/><circle cx="188" cy="30" r="3" fill="#fff" opacity=".6"/></g>`;
     return s + '</svg>';
   }
