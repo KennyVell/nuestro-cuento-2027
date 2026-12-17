@@ -371,7 +371,7 @@
     $('#next').disabled = i === pages.length - 1;
     if (!ENSAYO) { try { localStorage.setItem(KEY + ':p', i); } catch (_) { /* nada */ } }
     if (pages[i].onShow) pages[i].onShow();
-    $('textarea', els[i]).forEach(crecer);
+    $$('textarea', els[i]).forEach(crecer);
     actualizarPista();
   }
 
