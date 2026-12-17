@@ -80,6 +80,7 @@
     } else if (style === 'curlyFringe') {
       // Rizos arriba que caen hacia la frente, lados cortos
       g += `<path d="M${cx - 46} 98 C${cx - 50} 54 ${cx + 50} 54 ${cx + 46} 98 C${cx + 40} 80 ${cx + 24} 72 ${cx + 6} 72 C${cx - 14} 72 ${cx - 38} 80 ${cx - 46} 98 Z" fill="${h}"/>`;
+      g += `<rect x="${cx - 36}" y="60" width="72" height="15" fill="${h}"/>`;
       const curls = [[-30, 52, 13], [-14, 44, 15], [4, 40, 16], [22, 44, 15], [36, 54, 12], [-22, 62, 11], [-4, 60, 12], [14, 62, 11], [28, 66, 9], [-10, 73, 8], [4, 76, 7], [-22, 71, 6], [18, 72, 6]];
       for (const [dx, y, r] of curls) g += `<circle cx="${cx + dx}" cy="${y}" r="${r}" fill="${h}"/>`;
       for (const [dx, y] of [[-16, 42], [6, 36], [24, 46], [-26, 56], [-6, 58], [14, 60], [-8, 72]]) {
