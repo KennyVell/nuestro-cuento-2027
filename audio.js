@@ -6,6 +6,26 @@
 
   const f = m => 440 * Math.pow(2, (m - 69) / 12);
 
+  // En iPad/iPhone el Web Audio sale por el canal «ambiente», que se calla con el modo silencio.
+  // Pedimos el canal de «reproducción» (Safari 17+) y, para los más viejitos, mantenemos sonando
+  // un <audio> mudo, que hace que Safari trate la página como reproductor de música.
+  let mudo;
+  function canalMusica() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (!mudo) {
+      const r = 8000, n = r / 2, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+      const s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, r, true); v.setUint32(28, r * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 2, true);
+      mudo = document.createElement('audio');
+      mudo.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+      mudo.loop = true; mudo.preload = 'auto';
+      mudo.setAttribute('playsinline', ''); mudo.setAttribute('x-webkit-airplay', 'deny');
+    }
+    if (mudo.paused) { const p = mudo.play(); if (p && p.catch) p.catch(() => {}); }
+  }
+
   function init() {
     if (ctx) return true;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -241,7 +261,8 @@
   // La música se calla al salir de la página y vuelve al regresar
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
-    if (document.hidden) ctx.suspend().catch(() => {}); else if (on) ctx.resume().catch(() => {});
+    if (document.hidden) { ctx.suspend().catch(() => {}); if (mudo) mudo.pause(); }
+    else if (on) ctx.resume().catch(() => {});
   });
 
   const ready = () => on && ctx && ctx.state === 'running';
@@ -305,8 +326,14 @@
     // Llamar dentro de un toque/clic del usuario (los navegadores lo exigen)
     start() {
       if (!on || !init()) return;
+      canalMusica();
       cargarEfectos();
-      if (ctx.state !== 'running') ctx.resume().catch(() => {});           // en iPad también puede quedar «interrupted»
+      if (ctx.state !== 'running') {                                       // en iPad también puede quedar «interrupted»
+        ctx.resume().catch(() => {});
+        // Safari solo destraba el audio si algo suena dentro del mismo toque: un instante de silencio basta
+        const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050);
+        s.connect(ctx.destination); s.start(0);
+      }
       // Espera las grabaciones del piano (máximo 6 s); si no llegan, arranca con el de respaldo
       const wait = new Promise(r => setTimeout(r, 6000));
       Promise.race([loadSamples(), wait]).then(() => { if (on) startMusic(); });
@@ -317,6 +344,7 @@
       if (on) this.start(); else if (ctx) {
         stopMusic();
         activos.forEach(s => s.stop());
+        if (mudo) mudo.pause();
       }
       return on;
     },

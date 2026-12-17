@@ -1144,8 +1144,34 @@
   const paintSound = () => { soundBtn.innerHTML = trazo(Sound.isOn() ? 'musica' : 'silencio'); soundBtn.setAttribute('aria-label', Sound.isOn() ? 'Silenciar música' : 'Activar música'); };
   paintSound();
   soundBtn.addEventListener('click', e => { e.stopPropagation(); Sound.toggle(); paintSound(); });
-  document.addEventListener('pointerdown', e => { if (e.target !== soundBtn) Sound.start(); }, { capture: true });
+  // Safari (iPad) solo deja sonar audio al soltar el dedo (touchend/click), no al apoyarlo
+  ['pointerdown', 'touchend', 'click'].forEach(tipo =>
+    document.addEventListener(tipo, e => { if (!soundBtn.contains(e.target)) Sound.start(); }, { capture: true, passive: true }));
   document.addEventListener('keydown', () => Sound.start(), { capture: true });
+
+  // ⛶ Pantalla completa (en iPad Safari funciona; en iPhone no existe, así que el botón no aparece)
+  const fsBtn = $('#fullscreen'), raiz = document.documentElement;
+  const pedirFS = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+  const salirFS = document.exitFullscreen || document.webkitExitFullscreen;
+  const enFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (pedirFS && !instalada) {
+    const paintFS = () => {
+      fsBtn.innerHTML = `<svg class="trazo" aria-hidden="true" viewBox="0 0 24 24"><path d="${enFS()
+        ? 'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6' : 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6'}"/></svg>`;
+      fsBtn.setAttribute('aria-label', enFS() ? 'Salir de pantalla completa' : 'Pantalla completa');
+    };
+    fsBtn.hidden = false; paintFS();
+    fsBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      try {
+        const p = enFS() ? salirFS.call(document) : pedirFS.call(raiz);
+        if (p && p.catch) p.catch(() => {});
+      } catch (err) {}
+    });
+    document.addEventListener('fullscreenchange', paintFS);
+    document.addEventListener('webkitfullscreenchange', paintFS);
+  }
 
   renderDreams();
   renderJars();

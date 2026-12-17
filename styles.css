@@ -293,6 +293,9 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 /* ---------- Botón de música ---------- */
 #sound { position: fixed; z-index: 4; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(245,201,106,.5); background: rgba(27,20,64,.6); backdrop-filter: blur(8px); font-size: 1.3rem; cursor: pointer; transition: transform .2s; }
 @media (hover: hover) { #sound:hover { transform: scale(1.1); } }
+#fullscreen { position: fixed; z-index: 4; top: max(14px, env(safe-area-inset-top)); right: 66px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(245,201,106,.5); background: #2a2160; color: var(--gold); backdrop-filter: blur(8px); font-size: 1.3rem; cursor: pointer; transition: transform .2s; }
+#fullscreen[hidden] { display: none; }
+@media (hover: hover) { #fullscreen:hover { transform: scale(1.1); } }
 
 /* ---------- La velita y la rosa ---------- */
 .page.candle-page { transition: box-shadow 2.5s ease; }
@@ -322,7 +325,7 @@ input[type="date"].ink-input { font-size: 1.25rem; width: auto; }
 .gift-msg small { font-size: 1.3rem; color: var(--ink-soft); }
 .fade-in { animation: fadeIn 1.4s ease both; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } }
-@media print { #sound { display: none !important; } }
+@media print { #sound, #fullscreen { display: none !important; } }
 
 /* ---------- La moto ---------- */
 .moto-wrap { margin: 6px 0 10px; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 24px rgba(40,30,70,.18); }
@@ -504,7 +507,7 @@ label.btn { display: inline-block; }
 .checklist label { min-height: 40px; }
 :focus-visible { outline: 3px solid var(--rose-d); outline-offset: 3px; }
 .ink:focus-visible, .ink-input:focus-visible, .p-nota:focus-visible { outline: none; }
-#nav :focus-visible, #sound:focus-visible { outline-color: #fff; }
+#nav :focus-visible, #sound:focus-visible, #fullscreen:focus-visible { outline-color: #fff; }
 
 /* Portada: los dos, un poquito más grandes */
 @media (min-width: 700px) and (min-height: 900px) { .cover .couple { width: min(100%, 460px); } }
