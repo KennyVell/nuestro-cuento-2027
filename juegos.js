@@ -126,15 +126,15 @@ window.Juegos = (() => {
     for (const b of [2.3, 2.302, 2.72, 2.722]) xs.push(b, -b); xs.sort((a, b) => a - b);
     for (let z = 26; z > -largo - 210; z -= 4) zs.push(z);
     // la cuadrícula sigue la curva del río, para que el agua quede lisita
-    const v = m.v, base = v.length;
-    m.terreno(xs, zs, (x, z) => alturaValle(x + cx(z), z), (x, z, y) => colorCampo(x + cx(z), z, y, Math.abs(x)));
+    const v = m.v, base = v.length, alt = (x, z) => alturaValle(x + cx(z), z), piso = M.piso(xs, zs, alt, cx); m.piso = piso;
+    m.terreno(xs, zs, alt, (x, z, y) => colorCampo(x + cx(z), z, y, Math.abs(x)));
     for (let i = base; i < v.length; i += 10) v[i] += cx(v[i + 2]);
     for (let k = 0; k < 620; k++) {
-      const z = 10 - azar(k, 1) * (largo + 170), lado = azar(k, 2) < .5 ? -1 : 1, off = 15 + Math.pow(azar(k, 3), 1.6) * 58, x = cx(z) + lado * off, y = alturaValle(x, z) - .1, t = azar(k, 4), s = 1 + azar(k, 5) * .9;
+      const z = 10 - azar(k, 1) * (largo + 170), lado = azar(k, 2) < .5 ? -1 : 1, off = 15 + Math.pow(azar(k, 3), 1.6) * 58, x = cx(z) + lado * off, t = azar(k, 4), s = 1 + azar(k, 5) * .9, y = piso.base(x, z, s * .24) - .06;
       if (azar(k, 6) < .34 && off < 38) { const c = t < .5 ? ['#f7cf5e', '#d99a3c'] : t < .8 ? ['#ee9db0', '#b9628a'] : ['#93c587', '#5c957c']; m.arbol(x, y, z, s * 1.05, c[0], c[1]); }
       else m.pino(x, y, z, s * 1.25, t);
     }
-    for (let k = 0; k < 13; k++) { const z = -45 - k * largo / 12.5, lado = k % 2 ? 1 : -1, x = cx(z) + lado * (19 + azar(k, 9) * 9); m.finca(x, alturaValle(x, z) - .25, z, -lado * 1.05, 1.5, k % 3 ? '#5f9a86' : '#d98a5a'); }
+    for (let k = 0; k < 13; k++) { const z = -45 - k * largo / 12.5, lado = k % 2 ? 1 : -1, x = cx(z) + lado * (19 + azar(k, 9) * 9); m.finca(x, piso(x, z) - .15, z, -lado * 1.05, 1.5, k % 3 ? '#5f9a86' : '#d98a5a'); }
     return m;
   }
   async function vuelo({ recuerdos, final, flor, nombre, alTerminar }) {
@@ -143,9 +143,9 @@ window.Juegos = (() => {
     await new Promise(r => setTimeout(r, 60));
     let R; try { R = M.crear(J.canvas, { maxDpr: 1.75 }); } catch (e) { console.error(e); } if (!R) return J.falla();
     const cuales = RECUERDOS_VUELO.filter(i => recuerdos[i]), n = cuales.length, NUDOS = n * 3, FIN = INICIO + NUDOS * PASO;
-    let suelo, aroM, piezas;
+    let suelo, piso, aroM, piezas;
     try {
-      suelo = R.malla(mallaValle(FIN));
+      const valle = mallaValle(FIN); piso = valle.piso; suelo = R.malla(valle);
       const a = M.modelo().aro(3.1, .1, 40, '#6fa870'); { const b = M.modelo().aro(3.1, .07, 40, '#94c786').v; for (let k = 0; k < b.length; k += 10) { const g = Math.atan2(b[k + 1], b[k]) * 7; b[k] *= 1 + Math.sin(g) * .035; b[k + 1] *= 1 + Math.sin(g) * .035; b[k + 2] += Math.cos(g) * .14; } a.v.push(...b); }
       aroM = R.malla(a);
       piezas = BASE();
@@ -160,9 +160,9 @@ window.Juegos = (() => {
     camino.forEach(c => { if (c.flor && Math.abs(c.ox) < 3.6) c.ox = c.ox < 0 ? -4.2 : 4.2; });
     const guia = z => { const k = (-z - INICIO) / PASO, a = camino[limitar(Math.floor(k), 0, NUDOS - 1)], b = camino[limitar(Math.floor(k) + 1, 0, NUDOS - 1)], t = suave(0, 1, limitar(k - Math.floor(k), 0, 1)); return k < 0 ? [mezcla(0, camino[0].ox, suave(-1.6, 0, k)), mezcla(5, camino[0].oy, suave(-1.6, 0, k))] : [mezcla(a.ox, b.ox, t), mezcla(a.oy, b.oy, t)]; };
     const aros = [], flores = [], luces = [], matas = [];
-    camino.forEach((c, k) => { const x = cx(c.z) + c.ox; if (c.flor) flores.push({ x, z: c.z, y: alturaValle(x, c.z), i: flores.length, t: -1, r: azar(k, 5) * 6 }); else aros.push({ x, y: c.oy, z: c.z, t: -1 }); });
+    camino.forEach((c, k) => { const x = cx(c.z) + c.ox; if (c.flor) flores.push({ x, z: c.z, y: piso(x, c.z), i: flores.length, t: -1, r: azar(k, 5) * 6 }); else aros.push({ x, y: c.oy, z: c.z, t: -1 }); });
     for (let z = -26; z > -FIN + 8; z -= 5.6) { if (camino.some(c => Math.abs(c.z - z) < 4.5)) continue; const [ox, oy] = guia(z); luces.push({ x: cx(z) + ox, y: oy, z, t: -1 }); }
-    for (let k = 0; k < 1500; k++) { const z = 12 - azar(k, 31) * (FIN + 70), l = azar(k, 32) < .5 ? -1 : 1, d = 2.9 + Math.pow(azar(k, 33), 1.4) * 17, x = cx(z) + l * d; matas.push({ x, y: alturaValle(x, z) - .08, z, s: .7 + azar(k, 34) * .8, n: ['mataRosa', 'mataBlanca', 'mataOro', 'mataLila', 'pasto', 'pasto', 'pasto'][Math.floor(azar(k, 35) * 7)] }); }
+    for (let k = 0; k < 1500; k++) { const z = 12 - azar(k, 31) * (FIN + 70), l = azar(k, 32) < .5 ? -1 : 1, d = 2.9 + Math.pow(azar(k, 33), 1.4) * 17, x = cx(z) + l * d; matas.push({ x, y: piso(x, z) - .08, z, s: .7 + azar(k, 34) * .8, n: ['mataRosa', 'mataBlanca', 'mataOro', 'mataLila', 'pasto', 'pasto', 'pasto'][Math.floor(azar(k, 35) * 7)] }); }
     matas.sort((a, b) => b.z - a.z);
 
     const base = rgb(flor), colores = [base, mezclaCol(base, [1, 1, 1], .5), mezclaCol(base, rgb('#e7748c'), .4), rgb('#fff3dc'), rgb('#f8d678')];
@@ -267,13 +267,14 @@ window.Juegos = (() => {
     const m = M.modelo(), xs = [], zs = [24, 18, 13, 10, 7.5, 6];
     for (let x = -46; x < RUTA + 130; x += 4) xs.push(x); const zs2 = [-6, -7.5, -10, -14, -19, -25, -32, -40, -49, -59, -71, -86, -104];
     const col = (x, z, y) => colorCampo(x, z, y - loma(x));
-    m.terreno(xs, zs.concat([5.2]), alturaRuta, col); m.terreno(xs, [-5.2].concat(zs2), alturaRuta, col);
+    const cerca = zs.concat([5.2]), lejos = [-5.2].concat(zs2), pisoC = M.piso(xs, cerca, alturaRuta), pisoL = M.piso(xs, lejos, alturaRuta); m.piso = (x, z) => (z > 0 ? pisoC : pisoL)(x, z);
+    m.terreno(xs, cerca, alturaRuta, col); m.terreno(xs, lejos, alturaRuta, col);
     const pista = (x, z) => loma(x) + .02, gris = rgb('#6f6680'), borde = rgb('#e9d5ab');
     m.terreno(xs, [5.2, 4.7, 4.69], pista, (x, z) => z < 4.695 ? rgb('#fff4dc') : borde); m.terreno(xs, [4.69, 4.5, 4.49, 1.4, -1.4, -4.49], pista, (x, z) => z > 4.495 ? rgb('#fff4dc') : mezclaCol(gris, rgb('#7d728e'), ruido(x * .4, z))); m.terreno(xs, [-4.49, -4.5, -4.69, -4.7, -5.2], pista, (x, z) => z > -4.495 ? gris : z > -4.695 ? rgb('#fff4dc') : borde);
     for (const l of [-1.35, 1.35]) for (let x = -40; x < RUTA + 120; x += 6) { const c = rgb('#ffe9b8'); m.cuad([x, loma(x) + .07, l + .09], [x + 2.6, loma(x + 2.6) + .07, l + .09], [x + 2.6, loma(x + 2.6) + .07, l - .09], [x, loma(x) + .07, l - .09], c); }
     for (let x = -40; x < RUTA + 110; x += 5) { const y = alturaRuta(x, -6.9); m.caja(x, y - .2, -6.9, .16, 1.25, .16, '#a8704e'); for (const h of [.45, .85]) { const y2 = alturaRuta(x + 5, -6.9); m.cuad([x, y + h - .04, -6.9], [x + 5, y2 + h - .04, -6.9], [x + 5, y2 + h + .05, -6.9], [x, y + h + .05, -6.9], rgb('#c4906a')); } }
-    for (let k = 0; k < 430; k++) { const x = -40 + azar(k, 1) * (RUTA + 150), z = -9 - Math.pow(azar(k, 2), 1.5) * 62, y = alturaRuta(x, z) - .1, t = azar(k, 4), s = 1.1 + azar(k, 5) * 1; if (azar(k, 6) < .3) m.arbol(x, y, z, s, ...(t < .55 ? ['#f7cf5e', '#d99a3c'] : t < .75 ? ['#ee9db0', '#b9628a'] : ['#93c587', '#5c957c'])); else m.pino(x, y, z, s * 1.3, t); }
-    for (let k = 0; k < 9; k++) { const x = 40 + k * 96, z = -17 - azar(k, 8) * 8; m.finca(x, alturaRuta(x, z) - .2, z, .1, 1.5, k % 2 ? '#d98a5a' : '#5f9a86'); }
+    for (let k = 0; k < 430; k++) { const x = -40 + azar(k, 1) * (RUTA + 150), z = -9 - Math.pow(azar(k, 2), 1.5) * 62, t = azar(k, 4), s = 1.1 + azar(k, 5) * 1, y = pisoL.base(x, z, s * .24) - .06; if (azar(k, 6) < .3) m.arbol(x, y, z, s, ...(t < .55 ? ['#f7cf5e', '#d99a3c'] : t < .75 ? ['#ee9db0', '#b9628a'] : ['#93c587', '#5c957c'])); else m.pino(x, y, z, s * 1.3, t); }
+    for (let k = 0; k < 9; k++) { const x = 40 + k * 96, z = -17 - azar(k, 8) * 8; m.finca(x, pisoL(x, z) - .12, z, .1, 1.5, k % 2 ? '#d98a5a' : '#5f9a86'); }
     // la llegada: la finca, el portal con guirnalda y el pasto con vacas
     const fx = RUTA + 26, fy = alturaRuta(fx, -15); m.finca(fx, fy - .2, -15, 0, 2.5); m.arbol(fx - 11, fy - .2, -14, 2.2, '#f7cf5e', '#d99a3c'); m.arbol(fx + 12, fy - .2, -16, 2.4, '#ee9db0', '#b9628a');
     for (const z of [-5.6, 5.6]) m.caja(RUTA + 8, loma(RUTA + 8) - .3, z, .4, 6.4, .4, '#8a5a40');
@@ -286,9 +287,9 @@ window.Juegos = (() => {
       manos: [[I.arriba, 'Desliza arriba o abajo para cambiar de carril'], [I.toque, 'Toca para pitarles a las vacas']], empezar: 'Prender la burrita' });
     await new Promise(r => setTimeout(r, 60));
     let R; try { R = M.crear(J.canvas, { maxDpr: 1.75 }); } catch (e) { console.error(e); } if (!R) return J.falla();
-    let via;
+    let via, piso;
     try {
-      via = R.malla(mallaRuta()); const P = BASE();
+      const ruta = mallaRuta(); piso = ruta.piso; via = R.malla(ruta); const P = BASE();
       [0, 20, 40].forEach((a, i) => { P['moto' + i] = { w: 580, h: 464, svg: Characters.motoScene(cfg, true, a) }; });
       P.vaca = { w: 276, h: 204, svg: Characters.vaca() };
       P.quesito = { w: 128, h: 128, pinta: (g, w) => { g.scale(w / 24, w / 24); g.fillStyle = '#fff4dc'; g.beginPath(); g.roundRect(3, 8, 18, 11, 3); g.fill(); g.fillStyle = '#ecd9ae'; g.beginPath(); g.roundRect(3, 14, 18, 5, 2.5); g.fill(); g.fillStyle = '#8fbf9a'; g.beginPath(); g.moveTo(2, 20); g.quadraticCurveTo(12, 16, 22, 20); g.quadraticCurveTo(12, 24, 2, 20); g.fill(); g.fillStyle = '#ffffffaa'; g.beginPath(); g.ellipse(8, 10.4, 3, 1, 0, 0, T2); g.fill(); g.strokeStyle = '#ecd9ae'; g.lineWidth = .8; for (const x of [9, 15]) { g.beginPath(); g.moveTo(x, 9); g.lineTo(x, 13.6); g.stroke(); } } };
@@ -308,9 +309,9 @@ window.Juegos = (() => {
       for (let j = 0; j < 4; j++) premios.push({ q: 'corazon', x: x + j * 2.9 - 1, c: libre }); if (k % 4 === 2) premios.push({ q: 'quesito', x: x + 14, c: otros[k % 2] });
     }
     lios.forEach(l => { l.z = l.c * CARRIL; }); premios.forEach(p => { p.t = -1; });
-    for (let k = 0; k < 900; k++) { const x = -36 + azar(k, 11) * (RUTA + 120), at = azar(k, 12) < .72, z = at ? -5.8 - Math.pow(azar(k, 13), 1.6) * 22 : 5.7 + azar(k, 13) * 7; matas.push({ x, z, y: alturaRuta(x, z) - .08, s: .8 + azar(k, 14) * .7, n: ['mataRosa', 'mataBlanca', 'mataOro', 'mataLila', 'pasto', 'pasto', 'pasto', 'pasto'][Math.floor(azar(k, 15) * 8)] }); }
+    for (let k = 0; k < 900; k++) { const x = -36 + azar(k, 11) * (RUTA + 120), at = azar(k, 12) < .72, z = at ? -5.8 - Math.pow(azar(k, 13), 1.6) * 22 : 5.7 + azar(k, 13) * 7; matas.push({ x, z, y: piso(x, z) - .08, s: .8 + azar(k, 14) * .7, n: ['mataRosa', 'mataBlanca', 'mataOro', 'mataLila', 'pasto', 'pasto', 'pasto', 'pasto'][Math.floor(azar(k, 15) * 8)] }); }
     matas.sort((a, b) => a.x - b.x);
-    const lejanas = Array.from({ length: 34 }, (_, k) => { const x = 20 + k * 27 + azar(k, 1) * 10, z = -9.5 - azar(k, 2) * 14; return { x, z, y: alturaRuta(x, z), e: azar(k, 3) < .5 }; });
+    const lejanas = Array.from({ length: 34 }, (_, k) => { const x = 20 + k * 27 + azar(k, 1) * 10, z = -9.5 - azar(k, 2) * 14; return { x, z, y: piso(x, z), e: azar(k, 3) < .5 }; });
     const total = premios.reduce((s, p) => s + (p.q === 'quesito' ? 3 : 1), 0), llegada = RUTA + 17;
     let estado = 'espera', t = 0, x = -6, c = 0, z = 0, vel = 0, freno = 0, salto = 0, vs = 0, golpe = 0, puntos = 0, seguido = 0, ult = 0, pito = 0, quien = 0, tFin = 0, volar = [], avisos = {}, arr = 0, vacas = 0;
     J.meta.innerHTML = `<span class="ju-puntos">${Arte.dibujito('corazon')}<b>0</b></span><span class="ju-ruta" aria-hidden="true"><i></i></span>`;

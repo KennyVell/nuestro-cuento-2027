@@ -33,10 +33,10 @@ window.Paseo = (() => {
     const m = M.modelo(), xs = [], zs = [];
     for (let i = -34; i <= 34; i++) xs.push(Math.sign(i) * (Math.abs(i) <= 22 ? Math.abs(i) * 1.3 : 28.6 + Math.pow(Math.abs(i) - 22, 1.75) * 3.1));
     for (let i = -30; i <= 30; i++) zs.push(Math.sign(i) * (Math.abs(i) <= 16 ? Math.abs(i) * 1.3 : 20.8 + Math.pow(Math.abs(i) - 16, 1.7) * 1.35));
-    m.terreno(xs, zs, altura, (x, z, y) => { const s = Math.min(...SENDA.map(([a, b]) => seg(x, z, a, b))) + (ruido(x * .7, z * .7) - .5) * .8, l = suave(.95, 1.5, lejos(x, z)); return mezclaCol(mezclaCol(rgb('#f3dfb4'), rgb('#e9d0a0'), ruido(x * .8, z * .8)), mezclaCol(mezclaCol(rgb('#a2cf88'), rgb('#8dc283'), ruido(x * .3, z * .3)), colorCampo(x, z, Math.max(0, y)), .25 + .75 * l), suave(.5, 2.3, s)); });
+    const piso = M.piso(xs, zs, altura); m.piso = piso; m.terreno(xs, zs, altura, (x, z, y) => { const s = Math.min(...SENDA.map(([a, b]) => seg(x, z, a, b))) + (ruido(x * .7, z * .7) - .5) * .8, l = suave(.95, 1.5, lejos(x, z)); return mezclaCol(mezclaCol(rgb('#f3dfb4'), rgb('#e9d0a0'), ruido(x * .8, z * .8)), mezclaCol(mezclaCol(rgb('#a2cf88'), rgb('#8dc283'), ruido(x * .3, z * .3)), colorCampo(x, z, Math.max(0, y)), .25 + .75 * l), suave(.5, 2.3, s)); });
     m.finca(CASA.x, altura(CASA.x, CASA.z) - .15, CASA.z, 0, 2.5);
     for (const x of [-6.6, 2.6]) { m.tubo(x, altura(x, -10.6), -10.6, .42, .52, .7, 8, '#cf6a50'); m.bola(x, altura(x, -10.6) + .95, -10.6, .62, '#76b07e', .5, '#5c957c'); }
-    m.arbol(ARBOL.x, altura(ARBOL.x, ARBOL.z) - .2, ARBOL.z, 3, '#f7cf5e', '#d99a3c');
+    m.arbol(ARBOL.x, piso.base(ARBOL.x, ARBOL.z, .7) - .06, ARBOL.z, 3, '#f7cf5e', '#d99a3c');
     // el banquito del guayacán y el tronco donde se apoya la cámara
     m.caja(ARBOL.x + 3.4, altura(-10, -11) + .5, ARBOL.z + .4, 3, .16, .8, '#c4906a'); for (const x of [2.2, 4.6]) m.caja(ARBOL.x + x, altura(-10, -11) - .1, ARBOL.z + .4, .18, .7, .7, '#8a5a40');
     m.tubo(CITA.x + 2.6, altura(CITA.x + 2.6, 2.2) - .1, 2.2, .6, .52, .85, 9, '#a8704e'); m.tubo(CITA.x + 2.6, altura(CITA.x + 2.6, 2.2) + .74, 2.2, .5, .5, .04, 9, '#e9c58f');
@@ -54,7 +54,7 @@ window.Paseo = (() => {
     cerca(arco(2.7, 4.15, 16)); cerca(arco(5.05, 6.75, 19));
     for (let k = 0; k < 520; k++) {
       const a = azar(k, 1) * T2, q = 1.12 + Math.pow(azar(k, 2), 1.4) * 2.4, x = Math.cos(a) * 27 * q, z = Math.sin(a) * 19 * q - 1; if (z > 9 && z < 46 && Math.abs(x) < 50 || z > 52) continue;
-      const t = azar(k, 4), s = 1.2 + azar(k, 5) * 1.1, y = altura(x, z) - .15; if (azar(k, 6) < .36 && q < 1.9) m.arbol(x, y, z, s, ...(t < .4 ? ['#93c587', '#5c957c'] : t < .7 ? ['#ee9db0', '#b9628a'] : ['#f7cf5e', '#d99a3c'])); else m.pino(x, y, z, s * 1.25, t);
+      const t = azar(k, 4), s = 1.2 + azar(k, 5) * 1.1, y = piso.base(x, z, s * .24) - .06; if (azar(k, 6) < .36 && q < 1.9) m.arbol(x, y, z, s, ...(t < .4 ? ['#93c587', '#5c957c'] : t < .7 ? ['#ee9db0', '#b9628a'] : ['#f7cf5e', '#d99a3c'])); else m.pino(x, y, z, s * 1.25, t);
     }
     return m;
   }
@@ -70,7 +70,7 @@ window.Paseo = (() => {
   const TODOS = 31;
 
   async function abrir({ cfg, hechos = 0, alSello, alFoto, alTerminar, alCamara, alAlbum }) {
-    const E = cfg.ella.name, K = cfg.el.name; let mascara = hechos === TODOS ? 0 : hechos;
+    const E = cfg.ella.name, K = cfg.el.name, A1 = cfg.mama.name; let mascara = hechos === TODOS ? 0 : hechos;
     ENCARGOS[2].nota = `${K}, con los ojos abiertos. ¡Por fin!`;
     const J = pantalla({ clase: 'ju-paseo', nombre: `${E} y su cámara`, titulo: 'Una finca sin pintar', texto: `Alguien dibujó esta finca con pluma y se le olvidó el color. Lo que ${E} retrate con su cámara vuelve a pintarse.`,
       manos: [[I.toque, `Toca un lugar y ${E} camina hasta allá`], [`<svg viewBox="0 0 48 32" aria-hidden="true"><g transform="translate(12 4)">${Arte.dibujito('foto')}</g></svg>`, 'Toca la cámara para mirar, acercar y disparar']], empezar: 'Colgarse la cámara' });
@@ -83,9 +83,9 @@ window.Paseo = (() => {
     const q = s => J.el.querySelector(s), visorEl = q('.pa-visor'), marcoEl = q('.pa-marco'), pistaEl = q('.pa-pista'), quietaEl = q('.pa-quieta'), cuentaEl = q('.pa-cuenta'), zoomEl = q('.pa-zoom input'), disparoEl = q('.pa-disparo'), camEl = q('.pa-camara'), fotoEl = q('.pa-foto');
     await new Promise(r => setTimeout(r, 60));
     let R; try { R = M.crear(J.canvas, { maxDpr: 1.75 }); } catch (e) { console.error(e); } if (!R) return J.falla();
-    let suelo;
+    let suelo, piso;
     try {
-      suelo = R.malla(mallaFinca()); const P = BASE(), DONA = { name: 'Doña Gloria', skin: '#e2b08c', hair: '#d8d0dc', hairStyle: 'bun', outfit: 'dress', outfitColor: '#a99ad6', glasses: true, beard: false, accessory: 'none' };
+      const finca = mallaFinca(); piso = finca.piso; suelo = R.malla(finca); const P = BASE(), DONA = cfg.mama;
       const k = muneco(cfg.el, 1), par = Characters.couple(cfg, { heart: false }).replace(/<ellipse cx="200" cy="254"[^>]*>/, '').replace(/viewBox="[^"]*"/, 'viewBox="66 22 268 234"');
       Object.assign(P, {
         cata: { w: 380, h: 600, svg: muneco(cfg.ella, -1, CAMARA) }, cataCorre: { w: 380, h: 600, svg: feliz(muneco(cfg.ella, -1)) }, kenny: { w: 380, h: 600, svg: k }, kennyNo: { w: 380, h: 600, svg: cerrar(k) }, kennyFeliz: { w: 380, h: 600, svg: feliz(k) },
@@ -99,7 +99,7 @@ window.Paseo = (() => {
     if (!J.vivo) return;
 
     // ---------- Quién vive en la finca ----------
-    const g = altura, en = (x, z, o) => ({ x, z, y: g(x, z), ...o });
+    const g = piso, en = (x, z, o) => ({ x, z, y: g(x, z), ...o });
     const S = {
       vaca: en(-17, -1.5, { h: 2.9, ancho: 1.9, puesto: [-13.4, 5.2], min: .3, rad: 6.5 }), dona: en(15, -1, { h: 3.1, ancho: 1, puesto: [12, 4.8], min: .3, rad: 6 }),
       gallina: { x: -4.8, z: -14.75, y: g(CASA.x, CASA.z) - .15 + 6.95, h: 1.25, ancho: .6, min: .115, rad: 0 }, kenny: en(4.2, -7, { h: 3.35, ancho: 1, puesto: [4.6, .6], min: .32, rad: 6 }),
@@ -123,18 +123,18 @@ window.Paseo = (() => {
     ENCARGOS.forEach((_, i) => listo(i) && premiar(i));
     if (listos() === 4) { kx = CITA.x; kz = CITA.z; }
     const medir = () => { const r = marcoEl.getBoundingClientRect(), b = J.el.getBoundingClientRect(); marco = { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height, cy: r.top - b.top + r.height / 2, H: b.height }; };
-    const meta = () => { J.meta.innerHTML = ENCARGOS.map((e, i) => `<button class="pa-sello${listo(i) ? ' on' : ''}" data-e="${i}" aria-label="${listo(i) ? 'Sello conseguido' : 'Encargo pendiente'}: ${['la vaca', 'la gallina', K, 'el colibrí', 'los dos'][i]}">${Arte.timbre(e.icono)}</button>`).join(''); };
+    const meta = () => { J.meta.innerHTML = ENCARGOS.map((e, i) => `<button class="pa-sello${listo(i) ? ' on' : ''}" data-e="${i}" aria-label="${listo(i) ? 'Sello conseguido' : 'Encargo pendiente'}: ${['la vaca', `la gallina de ${A1}`, K, 'el colibrí', 'los dos'][i]}">${Arte.timbre(e.icono)}</button>`).join(''); };
     meta(); J.meta.onclick = e => { const b = e.target.closest('[data-e]'); if (!b || estado !== 'camina') return; const i = +b.dataset.e; if (i === 4 && listos() < 4) return J.globo('Ese sello es el último', 1900); const n = Object.keys(DE).find(k => DE[k] === i); if (!listo(i)) irA(n); };
 
     // ---------- Lo que se dicen ----------
     const LINEAS = {
       vaca: ['La vaca', '«Mija, una foto de perfil. Por el lado de la flor, que ese es mi lado bueno.»'],
-      dona: ['Doña Gloria', '«¡Se me perdió la gallina! Búsquela con esa cámara, mija. Cuando se asusta le da por treparse.»'],
+      dona: [A1, '«Mi niña, ¡se me perdió la gallina! Búsquela con esa cámara. Cuando se asusta le da por treparse.»'],
       kenny: [K, '«A mí sácame bien guapo. Espera… ya. Bueno, ahora sí.»'],
       jardin: ['', 'En estas flores almuerza un colibrí. Solo sale si uno se queda muy quieto.'],
       cita: [K, '«La última es de los dos. Pon el temporizador y corre.»']
     };
-    const LISTAS = { vaca: ['La vaca', '«Divina. Esa la mando a enmarcar.»'], dona: ['Doña Gloria', '«Dios le pague, mija. Esta gallina me va a sacar más canas.»'], kenny: [K, '«¿Sí salí con los ojos abiertos? Muéstrame.»'], jardin: ['', 'El colibrí volvió a su almuerzo.'] };
+    const LISTAS = { vaca: ['La vaca', '«Divina. Esa la mando a enmarcar.»'], dona: [A1, '«Gracias, mi niña linda. Esta gallina me va a sacar más canas.»'], kenny: [K, '«¿Sí salí con los ojos abiertos? Muéstrame.»'], jardin: ['', 'El colibrí volvió a su almuerzo.'] };
     const decir = ([quien, que], ms) => { dicen = quien; J.voz(quien, que, ms || 2200 + que.length * 48); };
     function hablar(n) { const i = DE[n]; if (listo(i)) return LISTAS[n] && decir(LISTAS[n]); if (n === 'cita') return montarFinal(); decir(LINEAS[n]); dicho[n] = true; camEl.classList.add('llama'); }
 
@@ -194,7 +194,7 @@ window.Paseo = (() => {
         const mal = !tomas || cierra(); gesto = mal ? 'no' : 'si'; tomas++; if (mal) { nota = tomas === 1 ? 'Pestañeó. Justo ahí.' : tomas === 2 ? 'Otra vez. Es un talento.' : 'Casi, casi.'; quien = [K, tomas === 1 ? '«¿Salí con los ojos cerrados? Otra, otra. Espera a que los abra.»' : '«Avísame a la cuenta de tres… ¿ya la tomaste?»']; } else sello = 2;
       } else if (hay('vaca') && !listo(0)) { if (buena()) sello = 0; else { nota = 'Este no era el lado bueno'; quien = ['La vaca', '«¡Ay, no! Por ese lado me veo cachetona. Espere que me volteo.»']; } }
       else if (hay('gallina') && !listo(1)) sello = 1; else if (coli > .8 && hay('colibri') && !listo(3)) sello = 3;
-      else { extraN = ['burrita', 'patos', 'guayacan', 'casa'].find(n => hay(n)) || ''; if (extraN) nota = S[extraN].nota; else if (hay('dona')) nota = 'Doña Gloria, preocupada pero elegante'; else if (hay('kenny')) nota = `${K}, repitiendo pose`; else if (hay('vaca')) nota = 'La vaca pidió copia'; else if (hay('jardin')) nota = 'Las flores del colibrí'; else nota = PASTO[Math.floor(Math.random() * PASTO.length)]; }
+      else { extraN = ['burrita', 'patos', 'guayacan', 'casa'].find(n => hay(n)) || ''; if (extraN) nota = S[extraN].nota; else if (hay('dona')) nota = `${A1}, con sus flores`; else if (hay('kenny')) nota = `${K}, repitiendo pose`; else if (hay('vaca')) nota = 'La vaca pidió copia'; else if (hay('jardin')) nota = 'Las flores del colibrí'; else nota = PASTO[Math.floor(Math.random() * PASTO.length)]; }
       if (sello >= 0) nota = ENCARGOS[sello].nota;
       const cv = retratar(); gesto = ''; sonar('shutter'); destello(); estado = 'foto';
       if (sello < 0 && !extraN) for (const n of ['dona', 'jardin', 'kenny', 'vaca']) if (hay(n) && listo(DE[n])) pintar(S[n]);
@@ -202,7 +202,7 @@ window.Paseo = (() => {
       if (sello >= 0) { guardar(ENCARGOS[sello].id, nota, cv); ganar(sello); }
       mostrar(cv, nota, sello, () => {
         estado = 'visor'; if (quien) decir(quien, 3400);
-        if (sello >= 0) { bajarCamara(); const n = Object.keys(DE).find(k => DE[k] === sello); if (sello === 1) { decir(['Doña Gloria', '«¡En el techo! ¡Bájese de ahí, señorita!»'], 3800); } else if (LISTAS[n]) decir(LISTAS[n], 3200); if (listos() === 4) setTimeout(() => { if (J.vivo && estado === 'camina') decir([K, '«Falta la más importante. Te espero debajo del guayacán.»'], 5200); }, 3700); }
+        if (sello >= 0) { bajarCamara(); const n = Object.keys(DE).find(k => DE[k] === sello); if (sello === 1) { decir([A1, '«¡En el techo! ¡Bájese de ahí, señorita!»'], 3800); } else if (LISTAS[n]) decir(LISTAS[n], 3200); if (listos() === 4) setTimeout(() => { if (J.vivo && estado === 'camina') decir([K, '«Falta la más importante. Te espero debajo del guayacán.»'], 5200); }, 3700); }
       });
     }
     const guardar = (id, nota, cv) => cv.toBlob(b => { if (b) alFoto && alFoto({ id, nota, blob: Object.assign(b, { medida: [960, 720] }) }); }, 'image/jpeg', .88);

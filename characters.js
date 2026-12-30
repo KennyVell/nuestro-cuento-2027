@@ -92,6 +92,13 @@
       g += `<path d="M${cx - 49} 114 C${cx - 58} 42 ${cx + 58} 42 ${cx + 49} 114 C${cx + 43} 88 ${cx + 27} 74 ${cx + 8} 70 C${cx - 14} 84 ${cx - 38} 90 ${cx - 49} 114 Z" fill="${h}"/>`;
       g += `<path d="M${cx - 48} 100 Q${cx - 58} 152 ${cx - 40} 176 Q${cx - 40} 140 ${cx - 40} 104 Z" fill="${h}"/>`;
       g += `<path d="M${cx + 48} 100 Q${cx + 58} 152 ${cx + 40} 176 Q${cx + 40} 140 ${cx + 40} 104 Z" fill="${h}"/>`;
+    } else if (style === 'cortico') {
+      // Corto y suelto: raya al lado, copete peinado y las patillas tapando media oreja
+      g += `<g transform="translate(${cx} 0)">`;
+      for (const d of [-1, 1]) g += `<g transform="scale(${d} 1)"><circle cx="48.5" cy="118" r="2.2" fill="#f5c96a"/><path d="M36 66C54 74 59 94 55 112C53 115 50 114 49 110C48 114 45 115 43 111C44 96 42 84 34 76Z" fill="${h}"/><path d="M48 82Q53 95 51 107" stroke="${hd}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/></g>`;
+      g += `<path d="M-46 100C-62 22 58 18 47 98C45 87 40 79 32 74C26 71 20 66 16 59C6 71 -14 74 -27 77C-37 81 -44 90 -46 100Z" fill="${h}"/>`;
+      g += `<path d="M17 39Q12 48 16 59M8 41Q-18 47 -36 73M12 48Q-4 62 -24 69M23 42Q38 52 42 76" stroke="${hd}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>`;
+      g += `<path d="M-4 40Q-30 45 -42 70M27 46Q36 52 40 63" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".5"/></g>`;
     } else if (style === 'bun') {
       g += `<path d="M${cx - 48} 102 C${cx - 50} 50 ${cx + 50} 50 ${cx + 48} 102 C${cx + 40} 78 ${cx + 20} 70 ${cx} 72 C${cx - 20} 70 ${cx - 40} 78 ${cx - 48} 102 Z" fill="${h}"/>`;
     } else {
@@ -123,6 +130,20 @@
 
     if (p.accessory === 'flower' && !opts.helmet) g += flower(cx + dir * -34, 60, p.flowerColor);
     return g;
+  }
+
+  // Los dos brazos al frente, sosteniendo un ramo de rosas rojas y astromelias
+  function conRamo(p, cx) {
+    const o = p.outfitColor, s = p.skin, papel = '#3a2a38';
+    let g = `<g transform="translate(${cx} 0)">`;
+    for (const d of [-1, 1]) g += `<path d="M${d * 25} 157Q${d * 40} 180 ${d * 27} 196L${d * 15} 204" stroke="${shade(o, -.12)}" stroke-width="12.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${d * 25} 157Q${d * 40} 180 ${d * 27} 196L${d * 15} 204" stroke="${o}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += '<g transform="translate(1 10) rotate(9 2 205) translate(.4 41) scale(.8)"><path d="M-3 206L-6 223M2 206V225M6 206L10 222" stroke="#5f8f62" stroke-width="2.6" stroke-linecap="round"/>';
+    g += `<path d="M-27 168L-12 160L2 164L17 158L31 168L10 209H-6Z" fill="${papel}"/><path d="M-27 168L-12 160L2 164L17 158L31 168" stroke="#d8ab57" stroke-width="1.8" fill="none" stroke-linejoin="round"/>`;
+    for (const [x, y, a] of [[-19, 169, -50], [22, 168, 50], [2, 160, 0], [-9, 181, -30], [13, 182, 30]]) g += `<ellipse cx="${x}" cy="${y}" rx="4" ry="8" transform="rotate(${a} ${x} ${y})" fill="#6fa36c"/>`;
+    for (const [x, y] of [[-15, 163], [18, 162], [3, 179]]) { for (let k = 0; k < 5; k++) g += `<circle cx="${(x + Math.cos(k * 1.257 - 1.57) * 3.7).toFixed(1)}" cy="${(y + Math.sin(k * 1.257 - 1.57) * 3.7).toFixed(1)}" r="3.1" fill="#f2b93b"/>`; g += `<circle cx="${x}" cy="${y}" r="2.1" fill="#c9782f"/>`; }
+    for (const [x, y] of [[-7, 171], [12, 171], [2, 164]]) g += `<circle cx="${x}" cy="${y}" r="6.6" fill="#cf3f4d"/><path d="M${x - 3.4} ${y + .6}a3.4 3.4 0 1 1 3.6 3.2M${x - 1} ${y + .4}a1.4 1.4 0 1 1 1.6 1.2" stroke="#8f2438" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+    g += `<path d="M-27 168Q-9 184 -5 209H9Q12 184 31 168L11 211H-7Z" fill="${shade(papel, .16)}"/></g>`;
+    return g + `<circle cx="-7" cy="206" r="6.6" fill="${s}"/><circle cx="7" cy="209" r="6.6" fill="${s}"/><path d="M-9 203l5 1.6M-10 207l5 1M9 206l-5 1.6M10 210l-5 1" stroke="${shade(s, -.2)}" stroke-width="1.3" stroke-linecap="round"/></g>`;
   }
 
   // dir = +1 si la pareja está a la derecha, -1 si está a la izquierda
@@ -167,6 +188,15 @@
       g += `<path d="M${cx - 41} 219 Q${cx} 230 ${cx + 41} 219" stroke="${od}" stroke-width="3" fill="none"/>`;
       g += `<path d="M${cx - 21} 170 Q${cx} 177 ${cx + 21} 170" stroke="${od}" stroke-width="4" fill="none"/>`;
       g += `<circle cx="${cx - 18}" cy="200" r="2.2" fill="#fff" opacity=".5"/><circle cx="${cx + 12}" cy="190" r="2" fill="#fff" opacity=".5"/><circle cx="${cx + 2}" cy="212" r="2.2" fill="#fff" opacity=".5"/>`;
+    } else if (p.outfit === 'chaqueta') {
+      // Blusa de cebra y chaqueta abierta
+      g += `<g transform="translate(${cx} 0)"><path d="M-15 200H15V216Q8 219 4 217L0 212L-4 217Q-8 219 -15 216Z" fill="${pants}"/><path d="M-22 149L-20 209H20L22 149Q0 143 -22 149Z" fill="#fbf6ee"/>`;
+      g += `<path d="M-14 152Q-8 156 -2 153M13 154Q7 160 1 158M-14 161Q-7 166 0 163M13 166Q6 171 0 169M-14 172Q-6 177 1 174M13 178Q6 183 -2 180M-14 185Q-6 189 1 186M13 191Q5 196 -2 193M-14 199Q-6 203 2 199" stroke="#332a33" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+      for (const d of [-1, 1]) {
+        g += `<g transform="scale(${d} 1)"><path d="M10 147Q24 146 28 153Q34 182 32 216Q22 220 11 217Q14 186 10 147Z" fill="${o}"/><path d="M10 147L20 150L18 163L23 167L13 182Q13 164 10 147Z" fill="${shade(o, .3)}" stroke="${od}" stroke-width="1.3" stroke-linejoin="round"/>`;
+        g += `<path d="M19 201H28" stroke="${od}" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="208" r="1.7" fill="${od}"/></g>`;
+      }
+      g += '</g>';
     } else {
       if (impreso) g += `<path d="M${cx - 28} 158 Q${cx - 27} 149 ${cx - 19} 147 L${cx} 141 L${cx + 19} 147 Q${cx + 27} 149 ${cx + 28} 158 Q${cx + 30} 180 ${cx + 27} 210 L${cx - 27} 210 Q${cx - 30} 180 ${cx - 28} 158 Z" fill="${o}"/>`;
       else g += `<path d="M${cx - 26} 150 Q${cx - 32} 180 ${cx - 29} 210 L${cx + 29} 210 Q${cx + 32} 180 ${cx + 26} 150 Z" fill="${o}"/>`;
@@ -180,6 +210,7 @@
     if (!impreso || p.outfit !== "dress") g += `<rect x="${cx - 7}" y="134" width="14" height="18" rx="4" fill="${shade(s, -0.08)}"/>`;
 
     // Brazos
+    if (p.ramo) return `<g class="person">${g}${conRamo(p, cx)}${drawHead(p, cx, dir, { hl, hd, impreso })}</g>`;
     const sleeve = p.outfit === 'dress' ? s : o;
     const outerX = cx - dir * 23, innerX = cx + dir * 21;
     g += `<path d="M${outerX} 156 Q${outerX - dir * 13} 180 ${outerX - dir * 9} 203" stroke="${sleeve}" stroke-width="11" fill="none" stroke-linecap="round"/>`;

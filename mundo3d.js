@@ -109,19 +109,20 @@ window.Mundo = (() => {
       // --- cositas de Antioquia ---
       pino(x, y, z, k, tono = 0) {
         return m.en(x, y, z, tono * 6, k, () => {
-          m.tubo(0, 0, 0, .16, .12, .8, 5, '#7a4f38');
+          m.tubo(0, -.3, 0, .74, .15, .46, 6, '#74a56c'); m.tubo(0, -.2, 0, .19, .12, 1, 5, '#7a4f38');      // el pastico al pie: se ve sembrado
           const c = mezclaCol(rgb('#4f9072'), rgb('#76b07e'), tono);
           m.tubo(0, .6, 0, 1.05, .35, 1.2, 7, mezclaCol(c, [.16, .2, .4], .18)); m.tubo(0, 1.4, 0, .82, .2, 1.1, 7, c); m.tubo(0, 2.2, 0, .55, 0, 1.2, 7, mezclaCol(c, [1, .95, .7], .14));
         });
       },
       arbol(x, y, z, k, color, sombra) {                   // copa redonda: guayacán, cámbulo o verde
         return m.en(x, y, z, x * 3, k, () => {
-          m.tubo(0, 0, 0, .2, .12, 1.5, 6, '#7a4f38');
+          m.tubo(0, -.3, 0, .8, .19, .46, 6, '#7aab70'); m.tubo(0, -.2, 0, .24, .12, 1.7, 6, '#7a4f38');
           m.bola(0, 2.2, 0, 1.05, color, .85, sombra); m.bola(.72, 1.85, .25, .7, color, .55, sombra); m.bola(-.65, 1.9, -.2, .74, color, .58, sombra); m.bola(.1, 2.75, -.25, .62, color, .5, sombra);
         });
       },
       finca(x, y, z, ry, k, puerta = '#5f9a86') {
         return m.en(x, y, z, ry, k, () => {
+          m.caja(0, -1.5, .35, 4.6, 1.5, 2.9, '#cbb58f');                       // el cimiento, para las lomas
           m.caja(0, 0, 0, 4, 1.7, 2.2, '#fff4dc'); m.caja(0, 0, 0, 4.06, .42, 2.26, puerta);
           m.techo(0, 1.65, .1, 4.9, 1.15, 3.3, '#cf6a50');
           m.caja(-.1, 0, 1.12, .62, 1.2, .06, puerta);
@@ -133,6 +134,20 @@ window.Mundo = (() => {
       }
     };
     return m;
+  }
+
+  // La altura del terreno tal como queda dibujado (con sus triángulos, no con la fórmula): así nada queda flotando.
+  // corre(z): cuánto se desplaza cada fila. piso.base(x, z, r): el punto más bajo alrededor de un tronco de radio r
+  function piso(xs, zs, alt, corre = () => 0) {
+    const nx = xs.length, nz = zs.length, H = new Float32Array(nx * nz).fill(NaN), baja = zs[0] > zs[nz - 1];
+    const h = (i, j) => { const k = j * nx + i; return H[k] === H[k] ? H[k] : (H[k] = alt(xs[i], zs[j])); };
+    const celda = (L, v, inv) => { let a = 0, b = L.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (inv ? L[m] >= v : L[m] <= v) a = m; else b = m; } return a; };
+    const f = (x, z) => {
+      const j = celda(zs, z, baja), v = limitar((z - zs[j]) / (zs[j + 1] - zs[j]), 0, 1), X = x - mezcla(corre(zs[j]), corre(zs[j + 1]), v), i = celda(xs, X), u = limitar((X - xs[i]) / (xs[i + 1] - xs[i]), 0, 1);
+      const a = h(i, j), g = h(i + 1, j + 1); return v >= u ? a + v * (h(i, j + 1) - a) + u * (g - h(i, j + 1)) : a + u * (h(i + 1, j) - a) + v * (g - h(i + 1, j));
+    };
+    f.base = (x, z, r) => { let m = f(x, z); for (let k = 0; k < 8; k++) m = Math.min(m, f(x + Math.cos(k * .7854) * r, z + Math.sin(k * .7854) * r)); return m; };
+    return f;
   }
 
   // ---------- Dibujos 2D → textura ----------
@@ -377,5 +392,5 @@ window.Mundo = (() => {
   }
   const disponible = (() => { let r; return () => r ?? (r = (() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); return true; } catch (_) { return false; } })()); })();
 
-  return { crear, modelo, laminas, imagen, pose, AIRES, entre, disponible, mezcla, limitar, suave, rgb, mezclaCol, azar, ruido, nudos };
+  return { crear, modelo, piso, laminas, imagen, pose, AIRES, entre, disponible, mezcla, limitar, suave, rgb, mezclaCol, azar, ruido, nudos };
 })();

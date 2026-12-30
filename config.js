@@ -33,6 +33,21 @@ window.STORY_CONFIG = {
     accessory: "flower"      // flower | none
   },
 
+  // La mamá de Cata: sale en el paseo de fotos, buscando su gallina
+  mama: {
+    name: "Alba Mery",
+    skin: "#dfae88",
+    hair: "#bdb9c1",         // sus canas
+    hairStyle: "cortico",    // corto y suelto
+    outfit: "chaqueta",      // chaqueta clara abierta, blusa de cebra y jeans
+    outfitColor: "#d9cbb4",
+    pantsColor: "#4a6384",
+    ramo: true,              // con sus flores en la mano
+    beard: false,
+    glasses: false,
+    accessory: "none"
+  },
+
   // La moto: Suzuki V-Strom 160 blanca
   moto: {
     color: "#f7f8fa",
