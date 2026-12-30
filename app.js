@@ -151,7 +151,7 @@
         </div>
         <div class="center" id="giftWrap" ${S.f.regalo ? 'hidden' : ''}><button class="btn" id="gift">Antes de prenderla… 🎁</button></div>
         <div id="giftMsg" class="gift-msg" ${S.f.regalo && !S.f.velita ? '' : 'hidden'}>
-          ¿Ya abriste la bolsa? 🎁<br><small>Ese regalo fue el primer capítulo. Dale a ${esc(N1)} el abrazo que le debes 😉</small>
+          Mira a ${esc(N1)} 👀<br><small>…tiene algo para ti, y esta vez no es de papel.</small>
           <p class="hint" style="margin:10px 0 0">luego toca la velita para prenderla 🕯️</p>
         </div>
         <div id="wishBox" ${S.f.velita ? '' : 'hidden'}>
