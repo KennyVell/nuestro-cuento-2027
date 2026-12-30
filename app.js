@@ -15,9 +15,10 @@
   S.f = S.f || {}; S.dreams = S.dreams || []; S.brillo = S.brillo || []; S.nubes = S.nubes || []; S.cap = S.cap || {};
   let avisado = false, persistir = false;
   function save() {
+    pronto();
     if (ENSAYO) return;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {
-      if (!avisado) { avisado = true; alert('Este dispositivo no está dejando guardar. ¿Está en navegación privada? Ábranlo en una pestaña normal.'); }
+      if (!avisado) { avisado = true; decir('Este dispositivo no está dejando guardar. ¿Está en navegación privada? Ábranlo en una pestaña normal.'); }
       return;
     }
     if (document.activeElement?.matches('textarea[data-k],input[data-k],textarea[data-dream-id]')) avisoGuardado();
@@ -50,6 +51,10 @@
   function vestir() { for (const r of ROPA) { const [p, que] = deRopa(r.k); p[que] = color(r); } }
   vestir();
 
+  // Los juegos necesitan WebGL2; si el dispositivo no lo tiene, el cuento sale completo sin ellos
+  const CON3D = !!window.Juegos && Juegos.disponible();
+  const VER = (document.querySelector('script[src*="app.js"]')?.src.match(/v=(\d+)/) || [])[1] || '0';
+
   // ---------- Páginas ----------
   const pages = [
     {
@@ -62,8 +67,8 @@
         ${Characters.couple(C)}
         <p class="dedica">Para ${esc(N2)}, con amor, ${esc(N1)}</p>
         <p class="narr">Érase una vez, en la ciudad de la eterna primavera, dos corazones que decidieron dejar de soñar por separado… y empezar a soñar en equipo.</p>
-        <p class="center"><button class="btn gold" data-go="1">Abrir el libro ✨</button></p>
-        <p class="center"><button class="btn ghost" data-vestir>${trazo("ropa")}Cambiar nuestro estilo</button></p></div>`
+        <p class="center"><button class="btn gold" data-go="1">Abrir el libro 📖</button></p>
+        <p class="center"><button class="btn ghost" data-vestir>${Arte.dibujito('vestido')}Cambiar nuestro estilo</button></p></div>`
     },
     {
       id: 'invitacion',
@@ -99,6 +104,11 @@
         return `
         ${head('Capítulo 0', 'El primer libro')}
         <p class="narr dropcap">${esc(L.inicio)}</p>
+        ${CON3D ? `<section class="escenario juega no-print" data-juego="vuelo">
+          <img src="vuelo.jpg?v=${VER}" alt="" draggable="false">
+          <div class="es-pie"><h3>El vuelo de los pétalos</h3><p>Los recuerdos se quedaron dormidos en el valle. Llévales el viento.</p><button class="btn gold" data-jugar="vuelo">${trazo('jugar')}<span>${S.f['juego.vuelo'] ? 'Volar otra vez' : 'Volar'}</span></button></div>
+        </section>
+        <h3 class="center">El álbum de los recuerdos</h3>` : ''}
         <div class="escritorio no-print" id="escritorio"></div>
         <ul class="solo-impreso">${L.recuerdos.map(r => `<li><b>${esc(r.titulo)}</b> ${esc(r.texto)}</li>`).join('')}</ul>
         <p class="narr solo-impreso">${esc(L.final)}</p>
@@ -193,7 +203,7 @@
           <div class="jar-wrap">
             <h3>☁️ Lo que se nubló</h3>
             <div class="jar clouds" id="jarNubes"></div>
-            <div class="add"><input class="ink-input" id="inNubes" placeholder="Algo que no salió como queríamos…" maxlength="80"><button class="btn small mas" data-jar="nubes" aria-label="Guardar como nube">+</button></div>
+            <div class="add"><input class="ink-input" id="inNubes" placeholder="Algo que no salió como queríamos…" maxlength="80"><button class="btn small" data-jar="nubes" aria-label="Guardar como nube">Guardar</button></div>
             <ul class="notes" id="notesNubes"></ul>
           </div>
         </div>
@@ -205,16 +215,19 @@
       html: () => `
         ${head('Capítulo V', 'Los cinco reinos')}
         <p class="narr dropcap">Nuestro mundo tiene cinco reinos. Para cada uno: ¿cómo lo sentimos hoy (de 1 a 5 estrellas) y qué intención le ponemos para 2027?</p>
-        <div class="realms">
+        ${CON3D ? '<section class="escenario isla no-print" id="isla" aria-label="La isla de los cinco reinos"></section>' : ''}
+        <div class="realms${CON3D ? ' uno' : ''}" id="reinos">
           ${REALMS.map((r, i) => `
-            <div class="realm">
+            <div class="realm" data-reino="${i}">
               <div class="icon">${Arte.reino(i)}</div>
               <h3>${r[1]}</h3>
               <p>${r[2]}</p>
               <div class="rate" data-rate="${i}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${(S.f['rate.' + i] || 0) >= v ? 'on' : ''}" aria-label="${v} estrellas" aria-pressed="${S.f['rate.' + i] == v}">${Arte.dibujito("estrella")}</button>`).join('')}</div>
               ${field('reino.' + i, 'Nuestra intención…', 2)}
             </div>`).join('')}
-        </div>`
+        </div>
+        ${CON3D ? '<p class="center no-print"><button class="btn ghost small" id="verReinos">Ver los cinco juntos</button></p>' : ''}`,
+      onShow: () => setTimeout(() => { if (isla && $('#isla').closest('.active')) { isla.niveles(); isla.mostrar(); } }, 60)
     },
     {
       id: 'pactos',
@@ -234,7 +247,7 @@
       id: 'aventuras',
       html: () => `
         ${head('Capítulo VII', 'Muchas aventuras más')}
-        ${C.moto ? `<div class="moto-wrap">${Characters.motoScene(C)}</div>
+        ${C.moto ? `<section class="escenario moto-wrap${CON3D ? ' juega' : ''}">${Characters.motoScene(C)}${CON3D ? `<div class="es-pie no-print"><h3>La burrita rumbo a ${esc(C.moto.destino || 'la finca')}</h3><p>Entre huecos, neblina y vacas, recojan todos los corazones que puedan.</p><button class="btn gold" data-jugar="burrita">${trazo('jugar')}<span>${S.f['juego.burrita'] !== undefined ? 'Otra vuelta' : 'Arrancar'}</span></button></div>` : ''}</section>
         <p class="narr dropcap">${esc(C.moto.texto)}</p>` : ''}
         <p class="narr${C.moto ? '' : ' dropcap'}">Los sueños sin fecha se quedan en el libro. Por eso, una aventura por cada estación del año, con día ya marcado en el calendario.</p>
         <div class="seasons">
@@ -271,8 +284,8 @@
         <p class="narr dropcap">Dicen que los recuerdos se guardan en el corazón… pero una fotico de respaldo nunca sobra. Escojan un reto, pongan su mejor cara y escriban debajo lo que no quieren olvidar.</p>
         <div class="chips retos" id="retos"></div>
         <p class="center alb-b">
-          <button class="btn" id="tomar">${trazo("foto")}Tomar una foto</button>
-          <label class="btn ghost" for="galeria">${trazo("galeria")}Traer de la galería</label>
+          <button class="btn" id="tomar">${Arte.dibujito('foto')}Tomar una foto</button>
+          <label class="btn ghost" for="galeria">${Arte.dibujito('galeria')}Traer de la galería</label>
           <input type="file" id="galeria" class="oculto" accept="image/*" multiple>
         </p>
         <div class="album" id="album"></div>
@@ -298,7 +311,7 @@
         <div class="wax${S.f.sellado ? ' on' : ''}" id="wax">${Arte.sello}</div>
         <div class="lacre-zona no-print" ${S.f.sellado ? 'hidden' : ''}><div class="lacre-mano" tabindex="0" role="button" aria-label="Lacre: arrástralo hasta el pacto para sellarlo">${Arte.sello}</div><p class="hint">arrastra el lacre hasta el pacto 💋</p></div>
         <p class="center no-print" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <button class="btn" id="sellar">${S.f.sellado ? 'Sellado con amor 💋' : 'Sellar con un beso 💋'}</button>
+          <button class="btn" id="sellar">${S.f.sellado ? 'Sellado con amor 💛' : 'Sellar con un beso 💋'}</button>
         </p>
         <section id="desenlace" ${S.f.sellado ? '' : 'hidden'} aria-label="El final de nuestro cuento">
           <div class="noche"><span class="luna" aria-hidden="true"></span><svg class="cieloFinal" viewBox="0 0 600 260" aria-hidden="true"><path d="M75 110l36-46 34 12 35-31" stroke="#fff0c6" stroke-opacity=".34" fill="none"/>${[[75,110],[111,64],[145,76],[180,45],[447,51],[420,110],[540,133],[373,38],[245,25],[154,146],[60,154],[481,142]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i<4?2.3:1.5}" fill="#fff2c8"/>`).join("")}</svg><i></i><i></i>${Characters.couple(C)}</div>
@@ -310,7 +323,7 @@
         </section>
         <div class="guardar no-print">
           <p>Para que este cuento no se pierda nunca, guarden una copia con todo lo que escribieron y sus fotos.</p>
-          <button class="btn gold" id="respaldar">${trazo("libro")}Guardar nuestro recuerdo</button>
+          <button class="btn gold" id="respaldar">${Arte.dibujito('libro')}Guardar nuestro recuerdo</button>
           <button class="btn ghost" id="imprimir">Imprimir</button>
         </div>
         <p class="center no-print alb-b" style="margin-top:24px"><label class="btn ghost" for="recuperar">Abrir un recuerdo guardado</label><input type="file" id="recuperar" class="oculto" accept=".html,text/html"></p><p class="center no-print"><button class="btn ghost" id="reset">Borrar todo y empezar de nuevo</button></p>`,
@@ -333,6 +346,90 @@
     { icon: '✨', months: 'Octubre – Diciembre', name: 'La aventura de las luces', ideas: ['Nuestra 2ª reunión de diciembre', 'Atardecer en Santa Fe de Antioquia', 'Ver alumbrados en un pueblo'] }
   ];
 
+  // ---------- Misiones: doce estrellas repartidas por el cuento ----------
+  const llenos = ks => ks.filter(k => String(S.f[k] || '').trim()).length;
+  const PRE = ['momento', 'aprendi', 'necesito', 'gracias'].flatMap(k => ['pre.' + k + '.el', 'pre.' + k + '.ella']);
+  const PACTOS = [1, 2, 3].flatMap(n => ['pacto.el.' + n, 'pacto.ella.' + n]);
+  const MISIONES = [
+    { id: 'carta', p: 'invitacion', i: 'carta', t: 'Abrir la carta sellada', v: () => +!!S.f.abierta },
+    { id: 'vuelo', p: 'primer-libro', i: 'flor', t: CON3D ? 'Llevar los pétalos por el valle' : 'Volver a mirar el primer libro', v: () => +!!(S.f['juego.vuelo'] || !CON3D && S.f.album) },
+    { id: 'pre', p: 'prelectura', i: 'pluma', t: 'Responder las cuatro preguntas', v: () => llenos(PRE), n: 8 },
+    { id: 'velita', p: 'velita', i: 'vela', t: 'Prender la velita', v: () => +!!S.f.velita },
+    { id: 'sueno', p: 'suenos', i: 'destello', t: 'Poner un sueño en el mapa', v: () => S.dreams.length },
+    { id: 'farol', p: 'frascos', i: 'farol', t: 'Soltar un farolillo al agua', v: () => S.brillo.length },
+    { id: 'reinos', p: 'reinos', i: 'corona', t: 'Visitar los cinco reinos y darles sus estrellas', v: () => [0, 1, 2, 3, 4].filter(i => S.f['rate.' + i]).length, n: 5 },
+    { id: 'pactos', p: 'pactos', i: 'pergamino', t: 'Escribir los pactos de los dos', v: () => llenos(PACTOS), n: 6 },
+    { id: 'burrita', p: 'aventuras', i: 'corazon', t: CON3D ? `Llevar la burrita hasta ${C.moto?.destino || 'la finca'}` : 'Planear una aventura', v: () => +!!(CON3D ? S.f['juego.burrita'] !== undefined : llenos([0, 1, 2, 3].map(i => 'plan.' + i + '.que'))) },
+    { id: 'foto', p: 'album', i: 'foto', t: 'Tomarse una foto juntos', v: () => fotos.length },
+    { id: 'capsula', p: 'capsula', i: 'reloj', t: 'Sellar las dos cartas de la cápsula', v: () => +!!S.cap.el + +!!S.cap.ella, n: 2 },
+    { id: 'sello', p: 'epilogo', i: 'beso', t: 'Sellar el pacto con un beso', v: () => +!!S.f.sellado }
+  ];
+  S.m = S.m || {}; S.vistas = S.vistas || {};
+  const cumple = m => S.m[m.id] || m.v() >= (m.n || 1);
+  const ganadas = () => MISIONES.filter(m => S.m[m.id]).length;
+  let relojM, cola = [], mostrando = false, listas = false;
+  function pronto() { if (listas) { clearTimeout(relojM); relojM = setTimeout(revisar, 500); } }
+  function revisar(callado) {
+    if (callado !== true && ($('.juego, .cam, dialog[open], .modal:not([hidden])') || document.activeElement?.matches('textarea, input:not([type=checkbox])') && !turning)) return pendienteM();
+    const nuevas = MISIONES.filter(m => !S.m[m.id] && cumple(m));
+    if (!nuevas.length) return pintarEstrellas();
+    nuevas.forEach(m => { S.m[m.id] = 1; }); if (!ENSAYO) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { /* nada */ } }
+    pintarEstrellas(); if (callado === true) return;
+    cola.push(...nuevas); anunciar();
+  }
+  const pendienteM = () => { clearTimeout(relojM); relojM = setTimeout(revisar, 1400); };
+  function pintarEstrellas() {
+    const b = $('#estrellas'), n = ganadas(); b.innerHTML = Arte.dibujito('estrella') + `<b>${n}</b>`;
+    b.setAttribute('aria-label', `Diario de misiones: ${n} de ${MISIONES.length} estrellas`);
+  }
+  function anunciar() {
+    if (mostrando || !cola.length) return; mostrando = true;
+    const m = cola.shift(), n = ganadas(), todas = n === MISIONES.length && !cola.length, d = document.createElement('button');
+    d.className = 'logro'; d.innerHTML = `<span class="lo-i">${Arte.dibujito(m.i)}</span><span><b>${todas ? '¡Las doce estrellas!' : 'Misión cumplida'}</b><small>${esc(m.t)}</small></span><span class="lo-e">${Arte.dibujito('estrella')}</span>`;
+    d.onclick = () => { fin(); diario(); }; $('#avisos').append(d); Sound.acorde();
+    if (!reduce) setTimeout(() => {                                   // la estrella vuela hasta el contador
+      const a = d.querySelector('.lo-e')?.getBoundingClientRect(), z = $('#estrellas').getBoundingClientRect(); if (!a || !a.width) return;
+      const e = document.createElement('span'); e.className = 'particle'; e.innerHTML = Arte.dibujito('estrella'); e.style.cssText = `left:${a.left + a.width / 2}px;top:${a.top + a.height / 2}px;font-size:30px`; fx.append(e); d.querySelector('.lo-e').style.opacity = 0;
+      const X = z.left + z.width / 2 - a.left - a.width / 2, Y = z.top + z.height / 2 - a.top - a.height / 2;
+      e.animate([{ transform: 'translate(-50%,-50%)' }, { transform: `translate(calc(-50% + ${X * .3}px), calc(-50% + ${Y * .35 - 40}px)) scale(1.5) rotate(140deg)`, offset: .45 }, { transform: `translate(calc(-50% + ${X}px), calc(-50% + ${Y}px)) scale(.6) rotate(360deg)` }], { duration: 950, easing: 'cubic-bezier(.4,0,.5,1)' }).onfinish = () => { e.remove(); const b = $('#estrellas'); b.classList.remove('late'); void b.offsetWidth; b.classList.add('late'); };
+    }, 1100);
+    if (todas) setTimeout(() => sparkle(innerWidth / 2, innerHeight / 3, ['⭐', '✨', '💗'], 46), 500);
+    let ido = false; const fin = () => { if (ido) return; ido = true; d.classList.add('sale'); setTimeout(() => { d.remove(); mostrando = false; anunciar(); }, 350); };
+    setTimeout(fin, todas ? 5200 : 3400);
+  }
+  // El diario: las doce estrellas forman un corazón que se va encendiendo
+  function diario() {
+    const d = ventana('Diario de misiones', 'diario'), n = ganadas(), T = MISIONES.length;
+    const pt = [0, .75, 1.25, 1.75, 2.15, 2.5, Math.PI, -2.5, -2.15, -1.75, -1.25, -.75].map(a => { return [150 + 5.6 * 16 * Math.sin(a) ** 3, 74 - 4.7 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))]; });
+    d.innerHTML = `<h2>Nuestras misiones</h2><button class="redondo cierra" aria-label="Cerrar">${trazo('cerrar')}</button>
+      <figure class="escenario di-cielo"><svg viewBox="0 0 300 168" role="img" aria-label="${n} de ${T} estrellas encendidas"><g stroke="#f5c96a" stroke-width="1.3" stroke-dasharray="2 5" stroke-linecap="round">${pt.map((p, i) => { const q = pt[(i + 1) % T], on = S.m[MISIONES[i].id] && S.m[MISIONES[(i + 1) % T].id]; return `<path d="M${p.join(' ')}L${q.join(' ')}" stroke-opacity="${on ? .95 : .22}"/>`; }).join('')}</g>
+        ${pt.map(([x, y], i) => `<path class="${S.m[MISIONES[i].id] ? 'on' : ''}" style="--d:${i * .07}s" transform="translate(${x} ${y}) scale(${S.m[MISIONES[i].id] ? .95 : .55})" d="M0-13 3.8-4.3 13-3.6 6 2.6 8.1 11.6 0 6.7-8.1 11.6-6 2.6-13-3.6-3.8-4.3Z"/>`).join('')}
+        <text x="150" y="84" text-anchor="middle">${n} de ${T}</text></svg></figure>
+      <p class="di-frase">${n === T ? 'Todas encendidas. Este corazón ya es de los dos.' : n ? 'Cada misión enciende una estrella. Juntas forman algo.' : 'Cada misión del cuento enciende una estrella.'}</p>
+      <ul>${MISIONES.map((m, i) => { const ok = S.m[m.id], v = Math.min(m.v(), m.n || 1); return `<li class="${ok ? 'ok' : ''}"><button data-m="${m.p}"><span class="di-i">${Arte.dibujito(m.i)}</span><span>${esc(m.t)}${!ok && m.n && v ? ` <small>${v} de ${m.n}</small>` : ''}</span><span class="di-e">${Arte.dibujito('estrella')}</span></button></li>`; }).join('')}</ul>`;
+    $('.cierra', d).onclick = () => d.close();
+    $$('[data-m]', d).forEach(b => { b.onclick = () => { d.close(); go(pages.findIndex(p => p.id === b.dataset.m)); }; });
+    d.showModal(); $('.cierra', d).focus();
+  }
+
+  // La primera vez que llegan a un capítulo, su nombre aparece grande (no estorba: el dedo pasa derecho)
+  function presentar(i) {
+    const p = pages[i]; if (!i || S.vistas[p.id]) return;
+    S.vistas[p.id] = 1; if (!ENSAYO) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { /* nada */ } }
+    if (reduce) return;
+    $('.titular')?.remove(); const t = document.createElement('div'), m = MISIONES.find(x => x.p === p.id && !S.m[x.id]);
+    t.className = 'titular no-print'; t.setAttribute('aria-hidden', 'true');
+    t.innerHTML = `<div><span>${$('.chapter', els[i])?.innerHTML || ''}</span><b>${$('h2', els[i])?.innerHTML || ''}</b><i></i>${m ? `<small>${Arte.dibujito('estrella')}${esc(m.t)}</small>` : ''}</div>`;
+    book.append(t); t.addEventListener('animationend', e => { if (e.target === t) t.remove(); }); setTimeout(() => t.remove(), 3600);
+  }
+
+  // ---------- Los juegos ----------
+  function jugar(cual) {
+    const listo = (k, v, texto) => { S.f['juego.' + k] = v; save(); const b = $(`[data-jugar="${k}"] span`); if (b) b.textContent = texto; };
+    if (cual === 'vuelo') Juegos.vuelo({ recuerdos: C.primerLibro.recuerdos, final: C.primerLibro.final, flor: C.ella.flowerColor, nombre: N2, alTerminar: n => listo('vuelo', Math.max(n || 1, S.f['juego.vuelo'] || 0), 'Volar otra vez') });
+    if (cual === 'burrita') Juegos.burrita({ cfg: C, alTerminar: n => listo('burrita', Math.max(n, S.f['juego.burrita'] || 0), 'Otra vuelta') });
+  }
+
   // ---------- Construcción ----------
   const book = $('#book');
   book.innerHTML = pages.map((p, i) => `<section class="page ${p.cls || ''}" data-i="${i}" aria-label="Página ${i + 1}"><div class="page-content">${p.html()}</div><div class="shade"></div></section>`).join('');
@@ -342,6 +439,15 @@
   const escritorio = C.primerLibro ? Escenas.escritorio($('#escritorio'), {
     recuerdos: C.primerLibro.recuerdos, vineta: i => Arte.recuerdo(i), final: C.primerLibro.final,
     cierre: `Y ahora, ${N2}… viene la parte que todavía no está escrita.`, nombre: N1
+  }) : null;
+  const isla = CON3D ? Juegos.isla($('#isla'), {
+    sitios: REALMS.map(r => r[1]), nivel: i => +S.f['rate.' + i] || 0,
+    ropa: () => JSON.stringify(S.estilo || {}), pareja: () => Characters.couple(C, { heart: false }),
+    alLlegar(i) {
+      $$('.realm').forEach((x, k) => x.classList.toggle('elegido', k === i));
+      const x = $$('.realm')[i]; setTimeout(() => x.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'nearest' }), 120);
+      $$('textarea', x).forEach(crecer);
+    }
   }) : null;
   const estanque = Escenas.estanque($('#estanque'), { textos: () => S.brillo, titulo: 'Lo que brilló' });
   const dots = $('#dots');
@@ -372,7 +478,7 @@
     if (!ENSAYO) { try { localStorage.setItem(KEY + ':p', i); } catch (_) { /* nada */ } }
     if (pages[i].onShow) pages[i].onShow();
     $$('textarea', els[i]).forEach(crecer);
-    actualizarPista();
+    actualizarPista(); presentar(i);
   }
 
   // Hacia adelante la hoja actual gira sobre el lomo hacia la izquierda;
@@ -425,7 +531,7 @@
   $('#next').onclick = () => go(cur + 1);
   document.addEventListener('keydown', e => {
     if ($('dialog[open]')) return;
-    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) || $('.modal:not([hidden]), .cam')) return;
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) || $('.modal:not([hidden]), .cam, .juego')) return;
     if (e.key === 'ArrowRight') go(cur + 1);
     if (e.key === 'ArrowLeft') go(cur - 1);
   });
@@ -435,7 +541,7 @@
   book.addEventListener('pointerdown', e => {
     if (turning || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const el = e.target;
-    if (el.closest('input,textarea,select,button,label,summary,.libreta,.est-lienzo,.lacre-mano,.farol-papel')) return;
+    if (el.closest('input,textarea,select,button,label,summary,.libreta,.est-lienzo,.mu-lienzo,.lacre-mano,.farol-papel')) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), active: false };
   });
   window.addEventListener('pointermove', e => {
@@ -536,7 +642,13 @@
 
   document.addEventListener('click', e => {
     const t = e.target.closest('button, [data-go], #envelope, .token');
-    if (!t || t.closest('.modal, .cam')) return;
+    if (!t || t.closest('.modal, .cam, .juego, dialog')) return;
+
+    if (t.dataset.jugar) return jugar(t.dataset.jugar);
+    if (t.id === 'verReinos') {
+      const uno = $('#reinos').classList.toggle('uno'); t.textContent = uno ? 'Ver los cinco juntos' : 'Volver a uno por uno';
+      $$('.realm textarea').forEach(crecer); return;
+    }
 
     if ('vestir' in t.dataset) return abrirVestidor();
     if (t.id === 'tomar') return tomarFoto('');
@@ -552,16 +664,6 @@
       const d = S.dreams.find(x => x.id === t.dataset.okDream);
       d.ok = !d.ok; save(); renderDreams(d.id);
       if (d.ok) { Sound.seal(); sparkle(innerWidth / 2, innerHeight / 3, ['🌟', '✨', '⭐', '🎉'], 50); }
-      return;
-    }
-
-    if (t.classList.contains('memory')) {
-      t.classList.toggle('flipped');
-      Sound.soft();
-      if (t.classList.contains('flipped')) {
-        const r = t.getBoundingClientRect();
-        sparkle(r.left + r.width / 2, r.top + r.height / 2, ['💕', '✨'], 6);
-      }
       return;
     }
 
@@ -608,7 +710,7 @@
 
     if (t.parentElement && t.parentElement.dataset.rate !== undefined) {
       const i = t.parentElement.dataset.rate, v = +t.dataset.v;
-      S.f['rate.' + i] = v; save();
+      S.f['rate.' + i] = v; save(); if (isla) isla.niveles();
       $$('button', t.parentElement).forEach(b => { b.classList.toggle('on', +b.dataset.v <= v); b.setAttribute('aria-pressed', +b.dataset.v === v); });
       const r = t.getBoundingClientRect();
       sparkle(r.left, r.top, ['⭐'], 4 + v); Sound.soft();
@@ -630,7 +732,7 @@
       if (cielo) cielo.llenar();
       $('#wax').classList.add('on');
       $('.pact')?.classList.add('firmado');
-      t.textContent = 'Sellado con amor 💋';
+      t.textContent = 'Sellado con amor 💛';
       const final = $('#desenlace');
       final.hidden = false;
       setTimeout(() => { if (final.closest('.active')) final.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'start' }); }, reduce ? 0 : 650);
@@ -639,11 +741,13 @@
     }
     if (t.id === 'imprimir') return window.print();
     if (t.id === 'reset') {
-      if (confirm('¿Borrar todo lo escrito, las fotos y las cartas de la cápsula, y empezar de nuevo? No se puede deshacer.')) {
+      preguntar('¿Borrar todo lo escrito, las fotos y las cartas de la cápsula, y empezar de nuevo? No se puede deshacer.', 'Borrar todo', 'Mejor no').then(si => {
+        if (!si) return;
         if (ENSAYO) { location.reload(); return; }
         localStorage.removeItem(KEY); localStorage.removeItem(KEY + ':p');
         Fotos.vaciar().catch(() => {}).then(() => location.reload());
-      }
+      });
+      return;
     }
   });
 
@@ -699,13 +803,13 @@
     if (!S.dreams.length) { box.innerHTML = `<p class="tip">Aún no hay sueños en el mapa. Escriban el primero o toquen una idea ☝️</p>`; return; }
     box.innerHTML = constelacion() + S.dreams.map((d, i) => `
       <details class="dream${d.ok ? ' ok' : ''}" ${openLast === d.id || (openLast === true && i === S.dreams.length - 1) ? 'open' : ''}>
-        <summary><span>${d.ok ? '🌟' : '✨'} ${esc(d.t)}</span><button class="x" data-del-dream="${d.id}" aria-label="Quitar sueño">✕</button></summary>
+        <summary><span>${d.ok ? '🌟' : '✨'} ${esc(d.t)}</span><button class="x" data-del-dream="${d.id}" aria-label="Quitar sueño">${trazo('cerrar')}</button></summary>
         <div class="steps">
-          <div class="step" data-i="🏁"><label>En diciembre de 2027 lo logramos cuando…</label>
+          <div class="step"><i class="paso-i">${Arte.dibujito('bandera')}</i><label>En diciembre de 2027 lo logramos cuando…</label>
             <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="fin">${esc(d.fin)}</textarea></div>
-          <div class="step" data-i="🌗"><label>En junio, a mitad de camino, vamos por…</label>
+          <div class="step"><i class="paso-i">${Arte.dibujito('luna')}</i><label>En junio, a mitad de camino, vamos por…</label>
             <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="mitad">${esc(d.mitad)}</textarea></div>
-          <div class="step" data-i="🌱"><label>En enero, el primer pasito es…</label>
+          <div class="step"><i class="paso-i">${Arte.dibujito('brote')}</i><label>En enero, el primer pasito es…</label>
             <textarea class="ink" rows="1" data-dream-id="${d.id}" data-field="paso">${esc(d.paso)}</textarea></div>
         </div>
         <p class="center" style="margin:10px 0 0"><button class="chip" data-ok-dream="${d.id}">${d.ok ? 'Todavía no, apagar la estrella' : '¡Lo cumplimos! Encender su estrella 🌟'}</button></p>
@@ -721,15 +825,15 @@
   }
   function renderJars(fresh) {
     if (estanque) estanque.actualizar(S.brillo, fresh === 'brillo');
-    $('#notesBrillo').innerHTML = S.brillo.map((t, i) => `<li><span>🏮 ${esc(t)}</span><button data-del-note="brillo:${i}" aria-label="Quitar">✕</button></li>`).join('');
+    $('#notesBrillo').innerHTML = S.brillo.map((t, i) => `<li><span>🏮 ${esc(t)}</span><button data-del-note="brillo:${i}" aria-label="Quitar">${trazo('cerrar')}</button></li>`).join('');
     [['nubes', '#jarNubes', '#notesNubes', ['☁️', '🌥️', '☁️']]].forEach(([k, jarSel, listSel, icons]) => {
       const jar = $(jarSel);
       jar.innerHTML = S[k].map((t, i) => {
-        const x = 12 + ((i * 47) % 130), y = 190 - Math.floor(i / 4) * 28 - ((i * 13) % 14);
-        const anim = fresh === k && i === S[k].length - 1 ? '' : 'animation:none;';
-        return `<span class="token" title="${esc(t)}" style="left:${x}px;top:${Math.max(24, y)}px;${anim}">${icons[i % 3]}</span>`;
+        const f = Math.floor(i / 3) % 4, x = 14 + (i % 3) * 52 + (f % 2) * 10, y = 142 - f * 33 - (i * 13) % 11;
+        const anim = fresh === k && i === S[k].length - 1 ? '' : `animation:mecer ${5 + i % 3}s ${-i * 1.3}s ease-in-out infinite alternate;`;
+        return `<span class="token" title="${esc(t)}" style="left:${x}px;top:${y}px;${anim}">${icons[i % 3]}</span>`;
       }).join('');
-      $(listSel).innerHTML = S[k].map((t, i) => `<li><span>${esc(t)}</span><button data-del-note="${k}:${i}" aria-label="Quitar">✕</button></li>`).join('');
+      $(listSel).innerHTML = S[k].map((t, i) => `<li><span>${esc(t)}</span><button data-del-note="${k}:${i}" aria-label="Quitar">${trazo('cerrar')}</button></li>`).join('');
     });
   }
 
@@ -745,7 +849,7 @@
         <p class="narr" style="margin-bottom:6px">Nosotros, <b>${esc(N1)}</b> y <b>${esc(N2)}</b>, en ${esc(fechaBonita())}, prometimos escribir juntos este capítulo:</p>
         <h3>🕯️ El deseo de nuestra velita</h3>${list([S.f.deseo])}
         <h3>✨ Nuestros sueños</h3>${list(S.dreams.map(d => d.t + (d.paso ? ` — primer paso: ${d.paso}` : '')))}
-        <h3>👑 Los cinco reinos</h3>${list(REALMS.map((r, i) => S.f['reino.' + i] ? `${r[0]} ${r[1]}: ${S.f['reino.' + i]}` : ''))}
+        <h3>👑 Los cinco reinos</h3>${list(REALMS.map((r, i) => { const e = +S.f['rate.' + i] || 0, x = S.f['reino.' + i]; return e || x ? `${r[0]} ${r[1]}${e ? ' ' + '★'.repeat(e) + '☆'.repeat(5 - e) : ''}${x ? ': ' + x : ''}` : ''; }))}
         <h3>📜 Pactos de ${esc(N1)}</h3>${list([1, 2, 3].map(n => S.f[`pacto.el.${n}`]), 'de-el')}
         <h3>📜 Pactos de ${esc(N2)}</h3>${list([1, 2, 3].map(n => S.f[`pacto.ella.${n}`]), 'de-ella')}
         <h3>🗓️ Nuestras cuatro aventuras</h3>${list(SEASONS.map((s, i) => S.f[`plan.${i}.que`] ? `${s.icon} ${fmt(S.f[`plan.${i}.fecha`]) || s.months}: ${S.f[`plan.${i}.que`]}` : ''))}
@@ -808,15 +912,15 @@
     for (const b of blobs) {
       try { const f = await Fotos.agregar(b, reto); fotos.push(f); ultima = f.id; } catch (_) { fallas++; }
     }
-    if (ultima) { renderAlbum(ultima); Sound.chime(); sparkle(innerWidth / 2, innerHeight / 2, ['📸', '💛', '✨'], 18); }
-    if (fallas) alert(fallas === 1 ? 'Una foto no se pudo guardar. Puede que el dispositivo no tenga espacio o que el formato no sirva.' : `${fallas} fotos no se pudieron guardar. Puede que el dispositivo no tenga espacio o que el formato no sirva.`);
+    if (ultima) { pronto(); renderAlbum(ultima); Sound.chime(); sparkle(innerWidth / 2, innerHeight / 2, ['📸', '💛', '✨'], 18); }
+    if (fallas) decir(fallas === 1 ? 'Una foto no se pudo guardar. Puede que el dispositivo no tenga espacio o que el formato no sirva.' : `${fallas} fotos no se pudieron guardar. Puede que el dispositivo no tenga espacio o que el formato no sirva.`);
   }
   async function tomarFoto(reto) {
     const b = await Fotos.camara(reto || 'Una foto para el cuento');
     if (b) sumarFotos([b], reto);
   }
   async function quitarFoto(id) {
-    if (!confirm('¿Quitar esta foto del álbum?')) return;
+    if (!await preguntar('¿Quitar esta foto del álbum?', 'Quitarla', 'Dejarla')) return;
     clearTimeout(espera[id]); delete espera[id];
     fotos = fotos.filter(f => f.id !== id);
     await Fotos.borrar(id).catch(() => {});
@@ -826,7 +930,7 @@
     let pos = fotos.findIndex(x => x.id === id), inicio;
     if (pos < 0) return;
     const visor = ventana('Foto en grande', 'visor');
-    visor.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure><div><button aria-label="Anterior">‹</button><span aria-live="polite"></span><button aria-label="Siguiente">›</button><button>Cerrar</button></div>';
+    visor.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure><div><button class="redondo" aria-label="Anterior">' + trazo('atras') + '</button><span aria-live="polite"></span><button class="redondo" aria-label="Siguiente">' + trazo('adelante') + '</button></div><button class="redondo cierra" aria-label="Cerrar">' + trazo('cerrar') + '</button>';
     const [prev, next, cerrar] = $$('button', visor);
     function mostrar(i) {
       if (!fotos[i]) return;
@@ -859,7 +963,7 @@
   async function ocupado(btn, texto, tarea) {
     const antes = [...btn.childNodes];
     btn.disabled = true; btn.textContent = texto;
-    try { await tarea(); } catch (_) { alert('Algo no salió bien. Inténtenlo otra vez.'); }
+    try { await tarea(); } catch (_) { decir('Algo no salió bien. Inténtenlo otra vez.'); }
     btn.disabled = false; btn.replaceChildren(...antes);
   }
   const hacerCollage = btn => ocupado(btn, 'Pegando las fotos… ✨', async () => {
@@ -889,8 +993,8 @@
     S.cap[k] = { t, fecha: hoy() }; delete S.f['cap.' + k]; save(); renderCap(); Sound.seal();
     sparkle(r.left + r.width / 2, r.top, ['💌', '🔒', '✨', '💛'], 26);
   }
-  function reabrirCarta(k) {
-    if (!confirm(`¿De verdad eres ${k === 'el' ? N1 : N2}? Sin trampas 👀`)) return;
+  async function reabrirCarta(k) {
+    if (!await preguntar(`¿De verdad eres ${k === 'el' ? N1 : N2}? Sin trampas…`, 'Sí, soy yo', 'Me pillaste')) return;
     S.f['cap.' + k] = S.cap[k].t; delete S.cap[k]; save(); renderCap();
   }
 
@@ -910,16 +1014,16 @@
   $('#recuperar').addEventListener('change', async e => {
     const a = e.target.files[0]; e.target.value = '';
     if (!a) return;
-    if (ENSAYO) return alert('En el ensayo no se puede recuperar un recuerdo. Ábrelo en el libro de verdad.');
+    if (ENSAYO) return decir('En el ensayo no se puede recuperar un recuerdo. Ábrelo en el libro de verdad.');
     let r;
-    try { r = Recuerdo.leer(await a.text()); } catch (_) { return alert('Ese archivo no parece un recuerdo de este cuento.'); }
-    if (!confirm('¿Reemplazar lo que hay en este libro por el recuerdo guardado?')) return;
+    try { r = Recuerdo.leer(await a.text()); } catch (_) { return decir('Ese archivo no parece un recuerdo de este cuento.'); }
+    if (!await preguntar('¿Reemplazar lo que hay en este libro por el recuerdo guardado?', 'Reemplazarlo', 'Dejarlo como está')) return;
     try {
       await Fotos.vaciar();
       for (const f of r.fotos) await Fotos.guardar(f);
       localStorage.setItem(KEY, JSON.stringify(r.S)); localStorage.setItem(KEY + ':p', 0);
       location.reload();
-    } catch (_) { alert('No se pudo recuperar completo. Puede que falte espacio en el dispositivo.'); }
+    } catch (_) { decir('No se pudo recuperar completo. Puede que falte espacio en el dispositivo.'); }
   });
 
   if (ENSAYO) {
@@ -959,7 +1063,7 @@
     m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Cambiar nuestro estilo');
     m.innerHTML = `<div class="modal-in vestidor"><h3>¿Cómo vamos vestidos en la cita?</h3><div class="espejo"></div>
       <div class="percheros"><section><h4 class="de-el">${esc(N1)}</h4>${filas('el')}</section><section><h4 class="de-ella">${esc(N2)}</h4>${filas('ella')}</section></div>
-      <div class="modal-b"><button class="btn ghost" data-v="azar">${trazo("dado")}Sorpréndenos</button><button class="btn ghost" data-v="antes">Como antes</button><button class="btn gold" data-v="listo">¡Listos! ✨</button></div></div>`;
+      <div class="modal-b"><button class="btn ghost" data-v="azar">${Arte.dibujito('dado')}Sorpréndenos</button><button class="btn ghost" data-v="antes">Como antes</button><button class="btn gold" data-v="listo">¡Listos! ✨</button></div></div>`;
     const espejo = m.querySelector('.espejo');
     const pintar = quienes => {
       vestir(); espejo.innerHTML = Characters.couple(C); celebrar(espejo, quienes);
@@ -1018,45 +1122,19 @@
     }
   }
 
-  // Cielo estrellado con estrellas fugaces
-  (function sky() {
-    const cv = $('#sky'), ctx = cv.getContext('2d');
-    let W, H, stars = [], shoot = null;
-    function resize() {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
-      stars = Array.from({ length: Math.round(innerWidth * innerHeight / 5000) }, () => ({
-        x: Math.random() * W, y: Math.random() * H * .8, r: (Math.random() * 1.3 + .3) * dpr, p: Math.random() * 6, s: .5 + Math.random() * 1.5
-      }));
-    }
-    resize(); addEventListener('resize', resize);
-    function frame(t) {
-      if (document.body.classList.contains("mesa-cuento")) return;   // sobre el escritorio no hay cielo de fondo
-      ctx.clearRect(0, 0, W, H);
-      for (const s of stars) {
-        ctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(t / 1000 * s.s + s.p));
-        ctx.fillStyle = '#fff6dd';
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
-      }
-      if (!shoot && Math.random() < .004) shoot = { x: Math.random() * W * .7, y: Math.random() * H * .3, l: 0 };
-      if (shoot) {
-        shoot.l += 1;
-        const len = 120, x = shoot.x + shoot.l * 14, y = shoot.y + shoot.l * 6;
-        const g = ctx.createLinearGradient(x, y, x - len, y - len * .43);
-        g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(1, 'rgba(255,240,200,0)');
-        ctx.globalAlpha = Math.max(0, 1 - shoot.l / 50);
-        ctx.strokeStyle = g; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len, y - len * .43); ctx.stroke();
-        if (shoot.l > 50) shoot = null;
-      }
-      ctx.globalAlpha = 1;
-      if (!reduce) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  })();
+  // Todo lo que se toca responde igual: un anillo dorado, unas chispitas y una notica muy suave
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('button, .btn, .chip, summary, .checklist label, #envelope'); if (!b || b.disabled) return;
+    if (!b.matches('#prev, #next, [data-go], .disparo, #sound') && Sound.toque) Sound.toque();
+    if (reduce) return;
+    const r = b.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2, t = document.createElement('span');
+    t.className = 'toque'; t.style.left = x + 'px'; t.style.top = y + 'px';
+    t.innerHTML = '<i></i>' + [0, 1, 2, 3, 4].map(k => `<u style="--a:${k * 72 + Math.random() * 40}deg"></u>`).join('');
+    ($('dialog[open]') || fx).append(t); setTimeout(() => t.remove(), 620);
+  }, true);
 
   // Silueta de Medellín: montañas, lucecitas de las laderas y el metrocable
-  (function city() {
+  const ciudad = (() => {
     const W = 1600, H = 260;
     let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">`;
     s += `<path d="M0 120 Q160 26 280 82L346 67Q439 50 512 84L602 60L680 93L758 83L826 118Q914 111 1000 71L1066 82Q1190 19 1320 77L1390 59L1600 110 V260 H0Z" fill="#2a2160"/>`;
@@ -1076,7 +1154,7 @@
         <animateMotion dur="48s" repeatCount="indefinite" begin="-${i * 12}s"><mpath href="#cable"/></animateMotion></g>`;
     }
     s += `<path d="M0 228 Q300 196 620 222 T1250 212 T1600 228 V260 H0Z" fill="#140f33"/>`;
-    $('#city').innerHTML = s + '</svg>';
+    return s + '</svg>';
   })();
 
   function trazo(tipo) {
@@ -1085,12 +1163,26 @@
       ropa: 'M9 6a3 3 0 1 1 3 3v2L2 17v2h20v-2l-10-6',
       foto: 'M2 7h5l2-3h6l2 3h5v13H2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
       dado: 'M3 3h18v18H3ZM8 8h.5M16 8h.5M12 12h.5M8 16h.5M16 16h.5',
+      atras: 'M15 4l-8 8 8 8', adelante: 'M9 4l8 8-8 8', abajo: 'M4 9l8 8 8-8', cerrar: 'M6 6l12 12M18 6 6 18', jugar: 'M8 5l11 7-11 7Z',
       libro: 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4Q16 3 12 6v15',
       musica: 'M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
       silencio: 'M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6'
     };
     return `<svg class="trazo" aria-hidden="true" viewBox="0 0 24 24"><path d="${rutas[tipo]}"/></svg>`;
   }
+  // Avisos y preguntas con la misma cara del cuento (en vez de las ventanitas grises del navegador)
+  function preguntar(texto, si = 'Entendido', no = '') {
+    return new Promise(ok => {
+      const d = ventana(texto, 'pregunta'); let r = false;
+      d.innerHTML = `<div class="pr-sello">${Arte.sello}</div><p>${esc(texto)}</p><div class="modal-b">${no ? `<button class="btn ghost" data-r="">${esc(no)}</button>` : ''}<button class="btn" data-r="si">${esc(si)}</button></div>`;
+      $$('button', d).forEach(b => { b.onclick = () => { r = !!b.dataset.r; d.close(); }; });
+      d.addEventListener('close', () => ok(r));
+      d.showModal(); $('button', d).focus({ preventScroll: true });
+    });
+  }
+  const decir = texto => preguntar(texto);
+  window.Cuento = { preguntar, decir };
+
   function ventana(nombre, clase) {
     const d = document.createElement('dialog');
     d.className = clase;
@@ -1105,7 +1197,7 @@
   }
   $('#indice').onclick = () => {
     const d = ventana('Índice del cuento', 'sumario');
-    d.innerHTML = '<h2>Nuestro cuento</h2><button aria-label="Cerrar">×</button><div></div>';
+    d.innerHTML = '<h2>Nuestro cuento</h2><button class="redondo cierra" aria-label="Cerrar">' + trazo('cerrar') + '</button><div></div>';
     $('button', d).onclick = () => d.close();
     els.forEach((el, i) => {
       const b = document.createElement('button');
@@ -1119,8 +1211,8 @@
   };
   const pista = document.createElement('button');
   pista.id = 'pista';
-  pista.className = 'no-print';
-  pista.textContent = '↓';
+  pista.className = 'redondo no-print';
+  pista.innerHTML = trazo('abajo');
   pista.setAttribute('aria-label', 'Seguir leyendo esta página');
   book.append(pista);
   const lectura = () => $('.page-content', els[cur]);
@@ -1154,7 +1246,7 @@
   }
   book.addEventListener('focusin', acomodar);
   window.visualViewport?.addEventListener('resize', acomodar);
-  $('.noche').insertAdjacentHTML('afterbegin', $('#city').innerHTML.replaceAll('cable', 'cableFinal'));
+  $('.noche').insertAdjacentHTML('afterbegin', ciudad.replaceAll('cable', 'cableFinal'));
   cielo = Escenas.cieloFinal($('.noche'), () => S.brillo.length);
   Escenas.lacre($('.lacre-mano'), { destino: () => $('.pact'), alSellar: () => $('#sellar').click() });
   // El farolillo de papel también se suelta deslizándolo hacia arriba
@@ -1202,6 +1294,9 @@
     document.addEventListener('webkitfullscreenchange', paintFS);
   }
 
+  $('#prev').innerHTML = trazo('atras'); $('#next').innerHTML = trazo('adelante');
+  $('#estrellas').onclick = diario;
+  pintarEstrellas();
   renderDreams();
   renderJars();
   Arte.sinEmojis(document.body);
@@ -1212,5 +1307,5 @@
     }
   }).observe(document.body, { childList: true, subtree: true });
   go(cur);
-  fotosListas.then(() => { if (pages[cur].onShow) pages[cur].onShow(); });
+  fotosListas.then(() => { if (pages[cur].onShow) pages[cur].onShow(); revisar(true); listas = true; });
 })();

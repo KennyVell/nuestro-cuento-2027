@@ -282,7 +282,8 @@
     return `<g transform="translate(${x} ${(y - 104 * scale).toFixed(1)}) scale(${scale})">${drawHead(p, 0, 1, { helmet, hl })}</g>`;
   }
 
-  function motoScene(cfg) {
+  // La escena completa; con solo=true devuelve únicamente la moto con los dos (para el juego)
+  function motoScene(cfg, solo = false, vuelta = 0) {
     const m = cfg.moto || {};
     const white = m.color || '#f7f8fa', line = '#d3d7de', accent = m.accent || '#1f3a8a', accent2 = m.accent2 || '#c8102e';
     let s = `<svg class="moto-scene" viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${cfg.el.name} y ${cfg.ella.name} en la moto camino a ${m.destino || 'la finca'}">`;
@@ -340,11 +341,15 @@
     b += headAt(K, 151, 36, 0.5, m.cascoEl || '#26272c');
     b += `<circle cx="148" cy="86" r="5.5" fill="${E.skin}"/>`;
 
+    if (solo) {
+      const defs = s.slice(s.indexOf('<defs>'), s.indexOf('</defs>') + 7);
+      return `<svg viewBox="0 -28 290 232">${defs}${b.replace(/<g class="m-spin">(<circle cx="([\d.]+)" cy="([\d.]+)")/g, `<g transform="rotate(${vuelta} $2 $3)">$1`).replace(/<path class="m-beam"[^>]*>/, '').replace(/<ellipse cx="148" cy="190"[^>]*>/, '')}</svg>`;
+    }
     s += `<g transform="translate(250 140)"><g class="m-bob">${b}</g></g>`;
-    s += `<g class="m-hearts"><text x="420" y="150" font-size="20">💕</text><text x="390" y="120" font-size="14">💗</text></g>`;
+    s += `<g class="m-hearts">${[[430, 143, .8], [398, 115, .55]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 11C-22-2-10-15 0-6C10-15 22-2 0 11Z" fill="#e7748c"/><circle cx="${x - 5 * k}" cy="${y - 4 * k}" r="${2 * k}" fill="#fff" opacity=".6"/>`).join('')}</g>`;
     s += `</g></svg>`;
     return s;
   }
 
-  window.Characters = { couple, single, shade, motoScene };
+  window.Characters = { couple, single, shade, motoScene, vaca: () => `<svg viewBox="-18 -20 46 34">${cow(0, 0)}</svg>` };
 })();

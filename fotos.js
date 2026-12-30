@@ -85,7 +85,7 @@
         <p class="cam-t"></p>
         <div class="cam-v"><video playsinline muted autoplay></video><canvas role="img" aria-label="La foto que acabas de tomar" hidden></canvas><div class="cam-n" aria-live="assertive"></div><div class="cam-f"></div></div>
         <div class="cam-b" data-modo="vivo">
-          <button data-a="cerrar" aria-label="Cerrar la cámara">✕</button>
+          <button data-a="cerrar" aria-label="Cerrar la cámara">${Arte.icono("cerrar")}</button>
           <button data-a="tiempo" aria-label="Temporizador">${Arte.icono("tiempo")} 3 s</button>
           <button data-a="foto" class="disparo" aria-label="Tomar la foto"></button>
           <button data-a="girar" aria-label="Cambiar de cámara">${Arte.icono("girar")} Girar</button>
@@ -96,7 +96,7 @@
         </div>
         <div class="cam-b cam-e" data-modo="error" hidden>
           <p>No pude abrir la cámara aquí adentro. Usemos la del dispositivo:</p>
-          <label class="btn gold">Abrir la cámara 📷<input type="file" accept="image/*" capture="user"></label>
+          <label class="btn gold">Abrir la cámara<input type="file" accept="image/*" capture="user"></label>
           <button data-a="cerrar">Cerrar</button>
         </div>`;
       el.querySelector('.cam-t').textContent = titulo;
@@ -155,7 +155,7 @@
       async function usar() {
         if (eligiendo || !lista) return;
         eligiendo = true;
-        try { fin(await lista); } catch (_) { alert('Esa foto no se pudo guardar. Tómenla otra vez.'); otraVez(); }
+        try { fin(await lista); } catch (_) { Cuento.decir('Esa foto no se pudo guardar. Tómenla otra vez.'); otraVez(); }
         eligiendo = false;
       }
 

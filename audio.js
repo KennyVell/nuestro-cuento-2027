@@ -407,6 +407,37 @@
       noise(t, 0.35, 900, 180, 0.28, 'lowpass');
       [80, 87].forEach((m, i) => bell(m, t + 0.12 + i * 0.16, 2.2, 0.09, sfxGain));
     },
+    // --- los juegos ---
+    // sube por la escala pentatónica de la música: entre más seguido, más alto suena
+    nota(i, fuerte) {
+      if (!ready()) return;
+      const e = [68, 70, 72, 75, 77], k = Math.max(0, i) % 15;
+      bell(e[k % 5] + 12 * Math.floor(k / 5), ctx.currentTime, fuerte ? 1.8 : .7, fuerte ? .12 : .055, sfxGain);
+    },
+    acorde() {
+      if (!ready()) return;
+      const t = ctx.currentTime;
+      [68, 72, 75, 80, 84].forEach((m, i) => bell(m, t + i * .055, 2.4, .085, sfxGain));
+    },
+    viento() { if (ready()) noise(ctx.currentTime, .9, 380, 1500, .16); },
+    toque() { if (ready()) bell(92, ctx.currentTime, .16, .022, sfxGain); },
+    bocina() {
+      if (!ready()) return;
+      for (const [d, l] of [[0, .11], [.16, .2]]) for (const f of [440, 554]) {
+        const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + d;
+        o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .012); g.gain.setValueAtTime(.09, t + l); g.gain.linearRampToValueAtTime(0, t + l + .05);
+        o.connect(g).connect(sfxGain); o.start(t); o.stop(t + l + .06);
+      }
+    },
+    mu() {
+      if (!ready()) return;
+      const t = ctx.currentTime, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(118, t); o.frequency.linearRampToValueAtTime(162, t + .25); o.frequency.linearRampToValueAtTime(112, t + .95);
+      f.type = 'lowpass'; f.frequency.setValueAtTime(260, t); f.frequency.linearRampToValueAtTime(720, t + .3); f.frequency.linearRampToValueAtTime(240, t + .95);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .12); g.gain.linearRampToValueAtTime(0, t + 1);
+      o.connect(f).connect(g).connect(sfxGain); o.start(t); o.stop(t + 1.02);
+    },
+    hueco() { if (ready()) noise(ctx.currentTime, .22, 240, 70, .5, 'lowpass'); },
     gift() {
       if (!ready()) return;
       const t = ctx.currentTime;

@@ -14,7 +14,7 @@
       <li><span id="eCam">📷</span><div><b>Cámara</b><small id="eCamT">Te va a pedir permiso: dile que sí.</small></div><button class="btn small" data-e="cam">Probar</button></li>
       <li><span id="eLib">📖</span><div><b>El libro de verdad</b><small id="eLibT"></small></div><button class="btn small" data-e="blanco" hidden>Dejar en blanco</button></li>
     </ul>
-    <div class="modal-b"><button class="btn ghost" data-e="ensayar">Ensayar el libro</button><button class="btn gold" data-e="listo">Todo listo: ir al libro ✨</button></div>
+    <div class="modal-b"><button class="btn ghost" data-e="ensayar">Ensayar el libro</button><button class="btn gold" data-e="listo">Todo listo: ir al libro 📖</button></div>
   </div>`;
   document.body.appendChild(m);
   if (new URLSearchParams(location.search).has('pluma')) {
@@ -64,7 +64,7 @@
       $('#eCam').textContent = f ? '✅' : '📷';
       $('#eCamT').textContent = f ? 'Funciona perfecto.' : 'Toma una foto de prueba para confirmar (no se guarda).';
     }
-    if (a === 'blanco' && confirm('¿Borrar TODO lo que hay en el libro de verdad de este dispositivo (textos y fotos)?')) { await E.limpiar(); libro(); }
+    if (a === 'blanco' && await Cuento.preguntar('¿Borrar TODO lo que hay en el libro de verdad de este dispositivo (textos y fotos)?', 'Borrar todo', 'Mejor no')) { await E.limpiar(); libro(); }
     if (a === 'ensayar') { m.hidden = true; pill.hidden = false; }
     if (a === 'listo') { E.portada(); location.replace('./'); }
   });

@@ -1,9 +1,10 @@
 // Viñetas de la edición de Kenny y Cata. SVG sin dependencias ni identificadores compartidos.
 window.Arte = (() => {
-  const tinta='#49354b', oro='#f5bf62', rosa='#e7748c', claro='#fff7df', verde='#91bf9f', azul='#85b4d6', noche='#393461';
-  const p=(d,f='none')=>`<path d="${d}" fill="${f}"/>`;
-  const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
-  const caja=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+  const tinta='#49354b', oro='#f5bf62', rosa='#e7748c', claro='#fdeac6', verde='#91bf9f', azul='#85b4d6', noche='#393461';
+  // Lo relleno va sin contorno (igual que Kenny, Cata y la moto); solo los hilitos llevan línea
+  const p=(d,f='none')=>`<path d="${d}" fill="${f}"${f==='none'?'':' stroke="none"'}/>`;
+  const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="none"/>`;
+  const caja=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="none"/>`;
   const g=(t,s)=>`<g transform="${t}">${s}</g>`;
   const cor=(x,y,k,f=rosa)=>g(`translate(${x} ${y}) scale(${k})`,p('M0 13C-23-1-9-15 0-6C9-15 23-1 0 13Z',f));
   const brilla=p('M0-6Q1-1 5 0Q1 1 0 6Q-1 1-5 0Q-1-1 0-6',oro);
@@ -34,7 +35,7 @@ window.Arte = (() => {
     p('M46 34L31 58m15-24 16 24M46 36v20')+g('rotate(-25 48 28)',caja(21,24,32,10,2,oro)+caja(38,20,32,17,2,azul)+caja(65,16,8,24,2,oro))+g('translate(78 11)',brilla),
     p('M25 29L48 11l23 18v27H25Z',claro)+p('M17 30L48 6l31 24-5 6-26-20-26 20Z',rosa)+caja(34,35,13,21,2,verde)+caja(53,34,12,12,1,oro)+p('M59 34v12m-6-6h12')+cor(48,26,.4)
   ];
-  const escena = dibujo => `<svg class="vineta" viewBox="0 0 96 66" aria-hidden="true" stroke="#8a5f4a" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="48" cy="59" rx="31" ry="3" fill="#573748" opacity=".09" stroke="none"/>${destellos}${dibujo}</svg>`;
+  const escena = dibujo => `<svg class="vineta" viewBox="0 0 96 66" aria-hidden="true" stroke="#7a4f38" stroke-opacity=".75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="48" cy="59" rx="31" ry="3" fill="#573748" opacity=".09" stroke="none"/>${destellos}${dibujo}</svg>`;
   const sello = `<svg viewBox="0 0 100 100" aria-hidden="true" class="monograma">
     <circle cx="50" cy="50" r="41" fill="none" stroke="#7e1935" stroke-width="3"/>
     <circle cx="50" cy="51" r="39" fill="none" stroke="#ffb398" stroke-width="1.3"/>
@@ -52,6 +53,7 @@ window.Arte = (() => {
     amor:'M12 21C-6 10 5-2 12 6c7-8 18 4 0 15Z',
     borrar:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
     ok:'M4 12l5 5L20 6',
+    cerrar:'M6 6l12 12M18 6 6 18',
     estrella:'M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1Z',
     selfie:'M5 2h14v20H5zM10 19h4M9 9a3 3 0 1 1 6 0 3 3 0 1 1-6 0M8 16q4-7 8 0',
     vela:'M8 11h8v10H8zM5 21h14M12 2q-6 7 0 7t0-7Z',
@@ -75,7 +77,7 @@ window.Arte = (() => {
     beso: `<path d="M2.5 12.5Q7 6.5 12 9.2 17 6.5 21.5 12.5 17 18.5 12 18.5T2.5 12.5Z" fill="${R}"/><path d="M2.5 12.5Q12 15 21.5 12.5 17 18.5 12 18.5T2.5 12.5Z" fill="${Rd}"/>${brillo(8, 10.6, 1.2)}`,
     rosa: `<path d="M12 12v9.5" stroke="${Vd}" stroke-width="1.8" stroke-linecap="round"/><path d="M12 17.5q-5-.5-6-4 4.5-.3 6 4Z" fill="${V}"/><circle cx="12" cy="7.8" r="5.6" fill="#d9445f"/><path d="M8.6 7.6q3.4-3.6 6.8 0-3.4 2.6-6.8 0Z" fill="#b5304b"/>${brillo(10, 5.6, 1.2)}`,
     flor: `${[0, 72, 144, 216, 288].map(r => `<ellipse cx="12" cy="6.8" rx="3.6" ry="4.4" transform="rotate(${r} 12 12)" fill="#f6b5c6"/>`).join('')}<circle cx="12" cy="12" r="3.2" fill="${O}"/>`,
-    vela: `<rect x="8" y="10" width="8" height="12" rx="2" fill="${C}"/><rect x="8" y="10" width="2.6" height="12" rx="1.3" fill="#f0dfc0"/><path d="M12 2.5Q16 7 12 9.6 8 7 12 2.5Z" fill="${O}"/><path d="M12 5.4Q13.6 7.6 12 8.7 10.4 7.6 12 5.4Z" fill="#fff1c2"/>`,
+    vela: `<path d="M4.5 19.5h15q-.6 3-3.6 3H8.1q-3 0-3.6-3Z" fill="${K}"/><rect x="8" y="10" width="8" height="10.5" rx="1.8" fill="#f3d9a6"/><path d="M8 13.4V11.8A1.8 1.8 0 0 1 9.8 10h4.4A1.8 1.8 0 0 1 16 11.8v3.4q-1.5 1.4-2.4-.6-1.2-1.4-2.4 0-1.6 1.6-3.2-1.2Z" fill="${C}"/><path d="M12 2.5Q16 7 12 9.6 8 7 12 2.5Z" fill="${O}"/><path d="M12 5.4Q13.6 7.6 12 8.7 10.4 7.6 12 5.4Z" fill="#fff1c2"/>`,
     foto: `<rect x="2.5" y="6.5" width="19" height="13.5" rx="3" fill="${N}"/><path d="M8 6.5l1.6-2.6h4.8L16 6.5Z" fill="${N}"/><circle cx="12" cy="13.2" r="4.4" fill="${A}"/><circle cx="12" cy="13.2" r="2.2" fill="${Ad}"/>${brillo(10.6, 11.8, 1)}<circle cx="18.3" cy="9.3" r="1.1" fill="${O}"/>`,
     candado: `<path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="${K}" stroke-width="2.4"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.6" fill="${O}"/><circle cx="12" cy="15.4" r="1.7" fill="${Od}"/>`,
     libro: `<path d="M12 6Q7.5 3.2 2.5 4.4V19q5-1.2 9.5 1.6Z" fill="${C}"/><path d="M12 6q4.5-2.8 9.5-1.6V19q-5-1.2-9.5 1.6Z" fill="#f3e2c1"/><path d="M12 6v14.6" stroke="${R}" stroke-width="1.4"/>`,
@@ -98,11 +100,14 @@ window.Arte = (() => {
     casa: `<path d="M4.5 11v10h15V11" fill="${C}"/><path d="M2 12.2 12 3.5l10 8.7-1.6 1.6L12 6.5l-8.4 7.3Z" fill="${R}"/><rect x="9.8" y="14.5" width="4.4" height="6.5" rx="1" fill="${A}"/>`,
     dinero: `<circle cx="9.5" cy="14" r="6.5" fill="${Od}"/><circle cx="14.5" cy="10" r="6.5" fill="${O}"/><path d="M14.5 6.8v6.4M12.6 8.4h3a1.4 1.4 0 0 1 0 2.8" stroke="${Od}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
     bandera: `<path d="M5.5 21.5V3" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/><path d="M6 3.5h12.5l-2.6 4 2.6 4H6Z" fill="${R}"/>`,
-    reloj: `<path d="M6 2.5h12M6 21.5h12" stroke="${K}" stroke-width="2" stroke-linecap="round"/><path d="M7 3h10q0 6-5 9 5 3 5 9H7q0-6 5-9-5-3-5-9Z" fill="${C}"/><path d="M9 20q0-3.6 3-5.2 3 1.6 3 5.2Z" fill="${O}"/>`,
+    reloj: `<path d="M6 2.5h12M6 21.5h12" stroke="${K}" stroke-width="2" stroke-linecap="round"/><path d="M7 3h10q0 6-5 9 5 3 5 9H7q0-6 5-9-5-3-5-9Z" fill="#d3e4ee"/><path d="M9 20q0-3.6 3-5.2 3 1.6 3 5.2Z" fill="${O}"/>`,
     musica: `<path d="M9 17V5.5l11-2.5v11.5" fill="none" stroke="${N}" stroke-width="2"/><circle cx="6.5" cy="17.5" r="3" fill="${N}"/><circle cx="17.5" cy="15" r="3" fill="${N}"/>`,
     sonrisa: `<circle cx="12" cy="12" r="10" fill="${O}"/><path d="M7.4 10.4q1.4-1.8 2.8 0M13.8 10.4q1.4-1.8 2.8 0" stroke="${K}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M7.5 13.6Q12 19.5 16.5 13.6Z" fill="${K}"/><circle cx="6.8" cy="14" r="1.5" fill="${R}" opacity=".55"/><circle cx="17.2" cy="14" r="1.5" fill="${R}" opacity=".55"/>`,
-    pluma: `<path d="M20.5 3.5Q8 5 5.5 17.5L7 19Q19 16 20.5 3.5Z" fill="${C}"/><path d="M20.5 3.5 6.2 18.3M4 21l2.6-3" stroke="${K}" stroke-width="1.5" stroke-linecap="round" fill="none"/>`,
+    pluma: `<path d="M20.5 3.5Q8 5 5.5 17.5L7 19Q19 16 20.5 3.5Z" fill="${A}"/><path d="M20.5 3.5 6.2 18.3M4 21l2.6-3" stroke="${K}" stroke-width="1.5" stroke-linecap="round" fill="none"/>`,
     alerta: `<path d="M12 3 22 20.5H2Z" fill="${O}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="${K}" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.2" fill="${K}"/>`,
+    vestido: `<path d="M9 3h6l-.6 4.4L19.5 20q-7.5 2.6-15 0L9.6 7.4Z" fill="${R}"/><path d="M4.5 20q7.5 2.6 15 0l-.9-2.3q-6.6 2-13.2 0Z" fill="${Rd}"/><rect x="9.4" y="6.6" width="5.2" height="1.8" rx=".9" fill="${O}"/>${brillo(9.4, 13, 1.2)}`,
+    galeria: `<rect x="2.5" y="4" width="19" height="16" rx="2.6" fill="${A}"/><circle cx="16.6" cy="8.6" r="2.1" fill="${O}"/><path d="M2.5 17.4 8.6 10l4.6 5.4 2.8-3 5.5 5.6a2.6 2.6 0 0 1-2.6 2H5.1a2.6 2.6 0 0 1-2.6-2.6Z" fill="${Vd}"/>`,
+    dado: `<rect x="3" y="3" width="18" height="18" rx="4.4" fill="${R}"/><path d="M3 16.6A4.4 4.4 0 0 0 7.4 21h9.2a4.4 4.4 0 0 0 4.4-4.4V14q-1 4-5.4 4H8.4Q4 18 3 14Z" fill="${Rd}"/>${[[8, 8], [16, 8], [12, 12], [8, 16], [16, 16]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${C}"/>`).join('')}`,
     raya: `<rect x="5" y="10.8" width="14" height="2.4" rx="1.2" fill="${K}"/>`
   };
   const EMOJI = {
@@ -114,7 +119,7 @@ window.Arte = (() => {
     '🏮': 'farol', '🥂': 'copa', '👑': 'corona', '📜': 'pergamino', '🚀': 'cohete', '🏡': 'casa', '💰': 'dinero', '🏁': 'bandera', '⏳': 'reloj', '🎵': 'musica',
     '😄': 'sonrisa', '😉': 'sonrisa', '😝': 'sonrisa', '🎭': 'sonrisa', '🪶': 'pluma', '✍️': 'pluma', '✍': 'pluma', '⚠️': 'alerta', '⚠': 'alerta', '➖': 'raya'
   };
-  const dibujito = nombre => MINI[nombre] ? `<svg class="mini" viewBox="0 0 24 24" aria-hidden="true">${MINI[nombre]}</svg>` : '';
+  const dibujito = nombre => MINI[nombre] ? `<svg class="dib" viewBox="0 0 24 24" aria-hidden="true">${MINI[nombre]}</svg>` : '';
   const deEmoji = e => dibujito(EMOJI[e] || EMOJI[e.replace(/\uFE0F/g, '')]);
   // Recorre un pedazo de la página y cambia cada emoji por su dibujito (sin tocar lo que ellos escriben).
   const RE = /\p{Extended_Pictographic}\uFE0F?/gu;
@@ -125,7 +130,7 @@ window.Arte = (() => {
     const nodos = []; while (w.nextNode()) nodos.push(w.currentNode);
     for (const n of nodos) {
       const html = n.data.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(RE, e => deEmoji(e) || e);
-      if (!html.includes('class="mini"')) continue;
+      if (!html.includes('class="dib"')) continue;
       const t = document.createElement('template'); t.innerHTML = html;
       n.replaceWith(t.content);
     }
