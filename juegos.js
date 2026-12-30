@@ -51,7 +51,7 @@ window.Juegos = (() => {
       d.classList.add('sale'); setTimeout(() => { J.alCerrar.forEach(f => f()); d.remove(); antes && antes.focus && antes.focus({ preventScroll: true }); }, 380);
     };
     const tecla = e => {
-      if (e.key === 'Escape') { e.preventDefault(); J.cerrar(); }
+      if (e.key === 'Escape') { e.preventDefault(); if (!(J.alEscape && J.alEscape())) J.cerrar(); }
       if (e.key === 'Tab') {                                        // el foco se queda dentro del juego
         const f = [...d.querySelectorAll('button:not(:disabled)')].filter(b => b.offsetParent); if (!f.length) return;
         const i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
@@ -510,5 +510,5 @@ window.Juegos = (() => {
     return { mostrar, niveles, ir, paso: dt => listo && paso(dt), estado: () => ({ listo, px, pz, giro, actual, destino }) };
   }
 
-  return { vuelo, burrita, isla, disponible: M.disponible };
+  return { vuelo, burrita, isla, disponible: M.disponible, taller: { pantalla, BASE, I, sonar, esc, quieto, colorCampo, florPinta } };
 })();

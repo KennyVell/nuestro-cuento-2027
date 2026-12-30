@@ -53,6 +53,7 @@
 
   // Los juegos necesitan WebGL2; si el dispositivo no lo tiene, el cuento sale completo sin ellos
   const CON3D = !!window.Juegos && Juegos.disponible();
+  const PASEO = CON3D && !!window.Paseo;
   const VER = (document.querySelector('script[src*="app.js"]')?.src.match(/v=(\d+)/) || [])[1] || '0';
 
   // ---------- Páginas ----------
@@ -281,8 +282,13 @@
       id: 'album',
       html: () => `
         ${head('Capítulo IX', 'El álbum de esta cita')}
-        <p class="narr dropcap">Dicen que los recuerdos se guardan en el corazón… pero una fotico de respaldo nunca sobra. Escojan un reto, pongan su mejor cara y escriban debajo lo que no quieren olvidar.</p>
-        <div class="chips retos" id="retos"></div>
+        <p class="narr dropcap">Dicen que los recuerdos se guardan en el corazón… pero una fotico de respaldo nunca sobra. ${PASEO ? `Primero sale ${esc(N2)} de papel con su cámara, y después les toca a ustedes.` : 'Escojan un encargo, pongan su mejor cara y escriban debajo lo que no quieren olvidar.'}</p>
+        ${PASEO ? `<section class="escenario juega no-print" data-juego="paseo">
+          <img src="paseo.jpg?v=${VER}" alt="" draggable="false">
+          <div class="es-pie"><h3>${esc(N2)} y su cámara</h3><p>La finca está sin pintar y todos quieren foto. Cada una le devuelve un pedacito de color.</p><button class="btn gold" data-jugar="paseo">${trazo('jugar')}<span>${textoPaseo()}</span></button></div>
+        </section>
+        <h3 class="center">Ahora les toca a ustedes</h3>` : ''}
+        <div class="tarjeta no-print" id="retos"></div>
         <p class="center alb-b">
           <button class="btn" id="tomar">${Arte.dibujito('foto')}Tomar una foto</button>
           <label class="btn ghost" for="galeria">${Arte.dibujito('galeria')}Traer de la galería</label>
@@ -360,7 +366,7 @@
     { id: 'reinos', p: 'reinos', i: 'corona', t: 'Visitar los cinco reinos y darles sus estrellas', v: () => [0, 1, 2, 3, 4].filter(i => S.f['rate.' + i]).length, n: 5 },
     { id: 'pactos', p: 'pactos', i: 'pergamino', t: 'Escribir los pactos de los dos', v: () => llenos(PACTOS), n: 6 },
     { id: 'burrita', p: 'aventuras', i: 'corazon', t: CON3D ? `Llevar la burrita hasta ${C.moto?.destino || 'la finca'}` : 'Planear una aventura', v: () => +!!(CON3D ? S.f['juego.burrita'] !== undefined : llenos([0, 1, 2, 3].map(i => 'plan.' + i + '.que'))) },
-    { id: 'foto', p: 'album', i: 'foto', t: 'Tomarse una foto juntos', v: () => fotos.length },
+    { id: 'foto', p: 'album', i: 'foto', t: 'Tomarse una foto juntos', v: () => fotos.filter(f => !delPaseo(f)).length },
     { id: 'capsula', p: 'capsula', i: 'reloj', t: 'Sellar las dos cartas de la cápsula', v: () => +!!S.cap.el + +!!S.cap.ella, n: 2 },
     { id: 'sello', p: 'epilogo', i: 'beso', t: 'Sellar el pacto con un beso', v: () => +!!S.f.sellado }
   ];
@@ -424,7 +430,23 @@
   }
 
   // ---------- Los juegos ----------
+  const textoPaseo = () => { const n = +S.f['juego.paseo'] || 0; return !n ? 'Salir a tomar fotos' : n < 31 ? 'Seguir el paseo' : 'Volver a pasear'; };
+  const delPaseo = f => f.reto.startsWith('paseo:');
+  let colaPaseo = Promise.resolve();
+  // Las fotos del paseo se pegan en el álbum apenas salen; si se repite el paseo, la nueva reemplaza a la vieja
+  function pegarDelPaseo({ id, nota, blob }) {
+    colaPaseo = colaPaseo.then(async () => {
+      await fotosListas; const reto = 'paseo:' + id, vieja = fotos.find(f => f.reto === reto), f = await Fotos.agregar(blob, reto);
+      f.nota = vieja && vieja.nota.trim() ? vieja.nota : nota; await Fotos.guardar(f); fotos.push(f);
+      if (vieja) { fotos = fotos.filter(x => x !== vieja); await Fotos.borrar(vieja.id).catch(() => {}); }
+      renderAlbum();
+    }).catch(() => {});
+  }
   function jugar(cual) {
+    if (cual === 'paseo') Paseo.abrir({
+      cfg: C, hechos: +S.f['juego.paseo'] || 0, alFoto: pegarDelPaseo, alCamara: () => tomarFoto(C.retos[0].texto), alAlbum: () => $('#album h4')?.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'start' }),
+      alSello: m => { S.f['juego.paseo'] = m; S.f['juego.paseo.sellos'] = m | S.f['juego.paseo.sellos']; save(); const b = $('[data-jugar="paseo"] span'); if (b) b.textContent = textoPaseo(); renderAlbum(); }
+    });
     const listo = (k, v, texto) => { S.f['juego.' + k] = v; save(); const b = $(`[data-jugar="${k}"] span`); if (b) b.textContent = texto; };
     if (cual === 'vuelo') Juegos.vuelo({ recuerdos: C.primerLibro.recuerdos, final: C.primerLibro.final, flor: C.ella.flowerColor, nombre: N2, alTerminar: n => listo('vuelo', Math.max(n || 1, S.f['juego.vuelo'] || 0), 'Volar otra vez') });
     if (cual === 'burrita') Juegos.burrita({ cfg: C, alTerminar: n => listo('burrita', Math.max(n, S.f['juego.burrita'] || 0), 'Otra vuelta') });
@@ -880,14 +902,20 @@
 
   const giro = id => ((parseInt(id.slice(-3), 36) % 50) / 10 - 2.5).toFixed(1);
   function renderAlbum(nueva) {
-    const hechos = new Set(fotos.map(f => f.reto));
-    $('#retos').innerHTML = C.retos.map((r, i) => `<button class="chip${hechos.has(r.texto) ? ' hecho' : ''}" data-reto="${i}">${hechos.has(r.texto) ? Arte.dibujito('check') : Arte.reto(i)} ${esc(r.texto)}</button>`).join('');
-    $('#album').innerHTML = fotos.length ? fotos.map(f => `
-      <figure class="pola${f.id === nueva ? ' nueva' : ''}" style="--r:${giro(f.id)}deg">
-        <button class="p-img" data-ver="${esc(f.id)}" aria-label="Ver la foto en grande"><img src="${Fotos.url(f)}" width="${+f.w}" height="${+f.h}" alt="${esc(f.nota || f.reto || 'Foto de nuestra cita')}" draggable="false"></button>
+    const hechos = new Set(fotos.map(f => f.reto)), n = C.retos.filter(r => hechos.has(r.texto)).length, T = C.retos.length, paseo = +S.f['juego.paseo.sellos'] || 0, ultimo = nueva && fotos.find(f => f.id === nueva)?.reto;
+    $('#retos').innerHTML = `<div class="tarjeta-t"><h4>Tarjeta de sellos</h4><span>${n} de ${T}</span></div>
+      <div class="sellos">${C.retos.map((r, i) => { const si = hechos.has(r.texto); return `<button class="sello-r${si ? ' hecho' : ''}${si && r.texto === ultimo ? ' nuevo' : ''}" data-reto="${i}" style="--g:${[-9, 6, -4, 8, -7, 5][i % 6]}deg" aria-label="${esc(r.texto)}${si ? ', sello conseguido' : ''}"><i>${si ? Arte.retoSello(i) : Arte.reto(i)}</i>${esc(r.texto)}</button>`; }).join('')}</div>
+      <p class="tarjeta-p">${n >= T ? '¡Tarjeta llena! El recuerdo para compartir ya sale con su marco dorado.' : 'Cada encargo es una foto de verdad. Con todos los sellos, el recuerdo para compartir estrena marco dorado.'}</p>
+      ${PASEO && paseo ? `<div class="tarjeta-c"><span>Del paseo:</span>${Paseo.ENCARGOS.map((e, i) => `<i class="${paseo & 1 << i ? '' : 'no'}">${Arte.timbre(e.icono)}</i>`).join('')}</div>` : ''}`;
+    const suyas = fotos.filter(f => !delPaseo(f)), dibujadas = fotos.filter(delPaseo); fotos = [...suyas, ...dibujadas];
+    const pola = f => `
+      <figure class="pola${delPaseo(f) ? ' paseo' : ''}${f.id === nueva ? ' nueva' : ''}" style="--r:${giro(f.id)}deg">
+        <button class="p-img" data-ver="${esc(f.id)}" aria-label="Ver la foto en grande"><img src="${Fotos.url(f)}" width="${+f.w}" height="${+f.h}" alt="${esc(f.nota || !delPaseo(f) && f.reto || 'Foto de nuestra cita')}" draggable="false"></button>
         <textarea class="p-nota" rows="1" maxlength="140" data-nota="${esc(f.id)}" placeholder="Escribe una notica…" aria-label="Notica de la foto">${esc(f.nota)}</textarea>
         <button class="p-x" data-del-foto="${esc(f.id)}" aria-label="Quitar la foto">${Arte.icono("borrar")}</button>
-      </figure>`).join('') : '<p class="vacio">Aquí van a quedar sus fotos… la primera siempre sale movida, y esa es la mejor 😄</p>';
+      </figure>`;
+    $('#album').innerHTML = (suyas.length ? suyas.map(pola).join('') : '<p class="vacio">Aquí van a quedar sus fotos… la primera siempre sale movida, y esa es la mejor 😄</p>')
+      + (dibujadas.length ? `<h4>Del paseo de ${esc(N2)}</h4>` + dibujadas.map(pola).join('') : '');
     $('#collageWrap').hidden = !fotos.length;
     $$('#album textarea').forEach(crecer);
     if (nueva) { const el = $('#album .nueva'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -937,7 +965,7 @@
       pos = i;
       const f = fotos[i], img = $('img', visor);
       img.src = Fotos.url(f);
-      img.alt = f.reto || 'Foto de la cita';
+      img.alt = !delPaseo(f) && f.reto || f.nota || 'Foto de la cita';
       $('figcaption', visor).textContent = f.nota;
       $('span', visor).textContent = (i + 1) + ' de ' + fotos.length;
       prev.disabled = !i;
@@ -967,7 +995,8 @@
     btn.disabled = false; btn.replaceChildren(...antes);
   }
   const hacerCollage = btn => ocupado(btn, 'Pegando las fotos… ✨', async () => {
-    const b = await Fotos.collage(fotos, { titulo: C.titulo, fecha: fechaBonita(), firma: `${N1} y ${N2} 💛`, dibujo: Characters.couple(C) });
+    const suyas = fotos.filter(f => !delPaseo(f)), hechos = new Set(suyas.map(f => f.reto)), lleno = C.retos.every(r => hechos.has(r.texto));   // con fotos de verdad, del paseo solo va la de los dos
+    const b = await Fotos.collage(suyas.length ? [...suyas, ...fotos.filter(f => f.reto === 'paseo:juntos')] : fotos, { titulo: C.titulo, fecha: fechaBonita(), firma: `${N1} y ${N2} 💛`, dibujo: Characters.couple(C), sellos: lleno ? C.retos.map((_, i) => Arte.retoSello(i)) : null });
     Recuerdo.entregar(new File([b], 'nuestro-album.jpg', { type: 'image/jpeg' }), { titulo: 'Nuestro álbum', texto: 'Listo para mandarlo por WhatsApp o guardarlo en las fotos.' });
   });
   $('#galeria').addEventListener('change', e => { const a = [...e.target.files]; e.target.value = ''; if (a.length) sumarFotos(a, ''); });

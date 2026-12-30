@@ -319,6 +319,7 @@
     b += `<path class="m-beam" d="M238 92 L330 70 L330 118 Z" fill="#fff6c2" opacity=".25"/>`;
     b += `<path d="M204 72 L216 32 L230 38 L222 82 Z" fill="#a9c6dc" opacity=".8" stroke="#6c8aa3" stroke-width="1.5"/>`;
     b += `<path d="M202 62 L188 56" stroke="#26272c" stroke-width="5" stroke-linecap="round"/>`;
+    if (solo === 'sola') return `<svg viewBox="0 8 290 196">${b.replace(/<path class="m-beam"[^>]*>/, '').replace(/<ellipse cx="148" cy="190"[^>]*>/, '')}</svg>`;   // estacionada, sin nadie
     // Cata atrás, abrazando a Kenny, con el pelo al viento
     const E = cfg.ella, K = cfg.el;
     b += `<path class="m-hair" d="M94 26 C74 28 60 46 30 42 C44 58 66 66 96 60 Z" fill="url(#mHairW)"/>`;
@@ -351,5 +352,23 @@
     return s;
   }
 
-  window.Characters = { couple, single, shade, motoScene, vaca: () => `<svg viewBox="-18 -20 46 34">${cow(0, 0)}</svg>` };
+  // La vaca del cuento. buena: con su flor y bien puesta; false: despeinada y con el pasto en la boca
+  function vaca(buena) {
+    const c = '#fffaf0', s = '#e9d9c6', n = '#3b3040', mala = buena === false;
+    let g = `<path d="M46 92C24 96 18 122 22 150" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M22 146c-8 6-9 18-3 26 8-4 12-16 9-25Z" fill="${n}"/>`;
+    for (const x of [62, 162]) g += `<path d="M${x} 140h20v44h-20Z" fill="${s}"/><path d="M${x} 180h20v12h-20Z" fill="${n}"/>`;
+    g += `<path d="M112 150c0 16 26 16 28 0Z" fill="#f2b8c6"/>`;
+    for (const x of [46, 144]) g += `<path d="M${x} 136h22v52h-22Z" fill="${c}"/><path d="M${x} 183h22v13h-22Z" fill="${n}"/>`;
+    g += `<rect x="36" y="74" width="150" height="82" rx="36" fill="${c}"/><path d="M42 132q70 24 140-2-6 26-36 26H72q-24 0-30-24Z" fill="${s}"/><path d="M62 76c-14 10-16 40 4 46 18 4 34-8 32-26-2-14-12-22-24-22-4 0-9 0-12 2Z" fill="${n}"/><path d="M124 118c-12 8-6 28 10 30 14 0 22-10 18-22-4-12-18-14-28-8Z" fill="${n}"/>`;
+    g += `<path d="M184 34c-8-6-10-16-6-22 6 2 14 10 16 18ZM232 34c8-6 10-16 6-22-6 2-14 10-16 18Z" fill="#d9c2a0"/><path d="M168 58c-18-8-30-2-34 6 8 12 24 14 36 6ZM248 58c14-10 26-6 30 0-6 12-20 16-32 10Z" transform="translate(-2 0)" fill="${n}"/>`;
+    g += `<path d="M208 24c30 0 44 20 44 46 0 34-16 54-44 54s-44-20-44-54c0-26 14-46 44-46Z" fill="${c}"/><path d="M212 24c26 1 40 20 40 44-8 14-26 14-34 2-8-14-10-30-6-46Z" fill="${n}"/><ellipse cx="208" cy="106" rx="36" ry="23" fill="#f6c3cf"/><ellipse cx="196" cy="102" rx="4" ry="5" fill="#c97f92"/><ellipse cx="220" cy="102" rx="4" ry="5" fill="#c97f92"/>`;
+    const ojo = (x, y) => mala ? `<path d="M${x - 7} ${y}q7 6 14 0" stroke="${x > 208 ? c : '#2a1a1f'}" stroke-width="3.200" fill="none" stroke-linecap="round"/>` : `<ellipse cx="${x}" cy="${y}" rx="${x > 208 ? 8.5 : 6}" ry="${x > 208 ? 10 : 7.8}" fill="${x > 208 ? c : '#2a1a1f'}"/><ellipse cx="${x}" cy="${y}" rx="6" ry="7.800" fill="#2a1a1f"/><circle cx="${x + 2}" cy="${y - 3}" r="2.300" fill="#fff"/>`;
+    g += ojo(190, 72) + ojo(228, 72);
+    if (buena) g += `<path d="M182 66l-5-4M184 63l-3-6M236 64l5-4M233 62l3-6" stroke="#2a1a1f" stroke-width="2.200" stroke-linecap="round"/><path d="M196 115q12 9 24 0" stroke="#8a4a5c" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="translate(182 34) scale(1.5)">${flower(0, 0, '#f6a0b6')}</g>`;
+    else if (mala) g += `<path d="M194 116q14 6 26-2" stroke="#8a4a5c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M218 114c12 2 20 10 34 6M218 115c10 8 18 16 26 16M217 116c4 8 6 14 14 22" stroke="#76b07e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M200 26q-6-12-14-12M206 24q0-12-6-18M213 25q4-12 12-14" stroke="${n}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    else g += `<path d="M196 115q12 9 24 0" stroke="#8a4a5c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    return `<svg viewBox="0 0 280 207">${g}</svg>`;
+  }
+
+  window.Characters = { couple, single, shade, motoScene, vaca };
 })();

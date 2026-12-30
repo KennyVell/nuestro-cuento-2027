@@ -163,7 +163,18 @@ window.Mundo = (() => {
   const COMUN = `
     uniform vec3 uOjo, uSol, uFoco, uLuz, uSombra, uNiebla, uSolCol; uniform float uDens;
     vec3 bruma(vec3 c, vec3 w){ vec3 d = w - uOjo; float l = length(d); float f = 1. - exp(-pow(l * uDens, 1.6));
-      vec3 n = mix(uNiebla, uSolCol, pow(max(dot(d / max(l, .001), uSol), 0.), 7.) * .45); return mix(c, n, clamp(f, 0., 1.)); }`;
+      vec3 n = mix(uNiebla, uSolCol, pow(max(dot(d / max(l, .001), uSol), 0.), 7.) * .45); return mix(c, n, clamp(f, 0., 1.)); }
+    // El mundo a pluma: todo en tinta y papel, menos alrededor de lo que ya se retrató (uPinta: x, z, radio)
+    uniform float uTinta; uniform vec3 uPinta[12];
+    vec3 aPluma(vec3 c, float filo){ float l = dot(c, vec3(.3, .56, .14)); float q = mix(l, (floor(l * 6.) + .5) / 6., .32);
+      vec3 g = mix(vec3(.27, .2, .24), vec3(.992, .962, .89), smoothstep(.2, .84, q));
+      float r = sin((gl_FragCoord.x + gl_FragCoord.y) * .78); g = mix(g, vec3(.36, .28, .32), smoothstep(.35, .95, r) * smoothstep(.6, .34, l) * .4);
+      return mix(g, vec3(.25, .18, .22), filo); }
+    float color(vec3 w){ float k = 0.;
+      for (int i = 0; i < 12; i++) { float r = uPinta[i].z; if (r < .01) continue; vec2 d = w.xz - uPinta[i].xy; float l = length(d); if (l > r * 1.09) continue; if (l < r * .76) return 1.; float a = atan(d.y, d.x), b = r * (1. + sin(a * 5. + float(i)) * .05 + sin(a * 11. + r) * .03); k = max(k, smoothstep(b, b * .84, l)); }
+      return k; }
+    vec3 tinta(vec3 c, vec3 w, float filo){ return uTinta < .004 ? c : mix(c, aPluma(c, filo), uTinta * (1. - color(w))); }
+    vec3 tintaSuave(vec3 c, vec3 w){ if (uTinta < .004) return c; float l = dot(c, vec3(.3, .56, .14)); return mix(c, mix(vec3(.25, .18, .22), vec3(.995, .968, .9), smoothstep(.06, .93, l)), uTinta * (1. - color(w))); }`;
   const CURVA = `uniform mat4 uVP; uniform float uCurva; uniform vec3 uCentro;
     vec4 mundo(vec3 w){ vec2 d = w.xz - uCentro.xz; w.y -= uCurva * dot(d, d); return uVP * vec4(w, 1.); }`;
   const FUENTES = {
@@ -177,7 +188,7 @@ window.Mundo = (() => {
         vec3 col = vC.rgb * mix(uSombra, uLuz, t);
         vec3 V = normalize(uOjo - vW); float borde = pow(1. - max(dot(N, V), 0.), 3.); col += uSolCol * borde * .16;
         col = mix(col, vC.rgb * 1.08, vC.a * uNoche);
-        o = vec4(bruma(col, vW), 1.); }`],
+        float filo = smoothstep(.66, .84, 1. - abs(dot(N, V))) * (1. - smoothstep(.55, .85, N.y)) * .75; o = vec4(tinta(bruma(col, vW), vW, filo), 1.); }`],
     lamina: [`#version 300 es
       layout(location=0) in vec2 q; layout(location=1) in vec3 ip; layout(location=2) in vec2 it; layout(location=3) in vec4 iuv; layout(location=4) in vec4 ie;
       uniform vec3 uDer, uArr; ${CURVA} out vec2 vT; out vec3 vW; out vec2 vA;
@@ -188,7 +199,7 @@ window.Mundo = (() => {
     `#version 300 es
       precision highp float; in vec2 vT; in vec3 vW; in vec2 vA; out vec4 o; uniform sampler2D uT; uniform vec3 uTinte; ${COMUN}
       void main(){ vec4 t = texture(uT, vT); if (t.a * vA.x < .012) discard; vec3 c = t.rgb / max(t.a, .001);
-        if (vA.y < .5) c = bruma(c * uTinte, vW); float a = t.a * vA.x; o = vec4(c * a, a * (1. - vA.y)); }`],
+        if (vA.y < .5 && vA.x < 1.5) c = tintaSuave(bruma(c * uTinte, vW), vW); float a = t.a * min(vA.x, 1.); o = vec4(c * a, a * (1. - vA.y)); }`],
     petalo: [`#version 300 es
       layout(location=0) in vec3 q; layout(location=1) in vec3 ip; layout(location=2) in vec4 ir; layout(location=3) in vec4 ic; ${CURVA}
       out vec3 vN, vW; out vec4 vC; out float vH;
@@ -198,11 +209,11 @@ window.Mundo = (() => {
       precision highp float; in vec3 vN, vW; in vec4 vC; in float vH; out vec4 o; ${COMUN}
       void main(){ vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; float d = dot(N, uFoco);
         float t = smoothstep(-.35, .1, d) * .7 + smoothstep(.35, .7, d) * .3; vec3 base = mix(vC.rgb * vec3(.86, .74, .82), vC.rgb, smoothstep(0., .7, vH));
-        vec3 col = base * mix(mix(uSombra, vec3(1.), .35), uLuz, t); col = mix(col, base * 1.12, vC.a); o = vec4(bruma(col, vW), 1.); }`],
+        vec3 col = base * mix(mix(uSombra, vec3(1.), .35), uLuz, t); col = mix(col, base * 1.12, vC.a); o = vec4(tinta(bruma(col, vW), vW, 0.), 1.); }`],
     cielo: [`#version 300 es
       const vec2 P[3] = vec2[3](vec2(-1., -1.), vec2(3., -1.), vec2(-1., 3.)); out vec2 vP; void main(){ vP = P[gl_VertexID]; gl_Position = vec4(vP, .9999, 1.); }`,
     `#version 300 es
-      precision highp float; in vec2 vP; out vec4 o; uniform vec3 uDer, uArr, uFre, uAlto, uMedio, uBajo, uNube, uFondo; uniform vec2 uTan; uniform float uEstrellas, uNubes, uT, uLuna; ${COMUN}
+      precision highp float; in vec2 vP; out vec4 o; uniform vec3 uDer, uArr, uFre, uAlto, uMedio, uBajo, uNube, uFondo; uniform vec2 uTan; uniform float uEstrellas, uNubes, uT, uLuna, uTintaC; ${COMUN}
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float r(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
       float n(vec2 p){ return r(p)*.52 + r(p*2.1+3.)*.27 + r(p*4.4+9.)*.14 + r(p*9.)*.07; }
@@ -215,6 +226,7 @@ window.Mundo = (() => {
           float b = smoothstep(.13 * e, 0., length(f)) * step(.72, e) * (.55 + .45 * sin(uT * (1. + e * 2.) + e * 40.)); c += vec3(1., .94, .8) * b * uEstrellas * smoothstep(0., .18, y); }
         if (uNubes > .01 && y > .015) { vec2 q = d.xz / (y + .16) * 1.25 + vec2(uT * .008, 0.); float m = n(q); float cu = smoothstep(.5, .56, m), br = smoothstep(.53, .68, n(q + uSol.xz * .12));
           c = mix(c, mix(uNube, mix(uNube, uMedio, .55), br), cu * uNubes * smoothstep(.015, .16, y) * .88); }
+        if (uTintaC > .004) { float l = dot(c, vec3(.3, .56, .14)); c = mix(c, mix(vec3(.8, .75, .7), vec3(.99, .955, .87), smoothstep(.5, .92, l)), uTintaC); }
         o = vec4(c, 1.); }`]
   };
   const PETALO = (() => {                                 // pétalo curvo de 3×4 puntos
@@ -267,12 +279,12 @@ window.Mundo = (() => {
     const pon = (P, n, v) => { const l = P.u[n]; if (l === undefined) return; if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 2) gl.uniform2fv(l, v); else gl.uniform3fv(l, v); };
     function usar(n) {
       const P = progs[n], A = R.aire; gl.useProgram(P.p);
-      pon(P, 'uOjo', cam.ojo); pon(P, 'uSol', A.sol); pon(P, 'uFoco', A.foco || A.sol); pon(P, 'uLuz', A.luz); pon(P, 'uSombra', A.sombra); pon(P, 'uNiebla', A.niebla); pon(P, 'uSolCol', A.solCol); pon(P, 'uDens', A.dens);
+      pon(P, 'uOjo', cam.ojo); pon(P, 'uSol', A.sol); pon(P, 'uFoco', A.foco || A.sol); pon(P, 'uLuz', A.luz); pon(P, 'uSombra', A.sombra); pon(P, 'uNiebla', A.niebla); pon(P, 'uSolCol', A.solCol); pon(P, 'uDens', A.dens); pon(P, 'uTinta', R.tinta); if (R.tinta && P.u['uPinta[0]']) gl.uniform3fv(P.u['uPinta[0]'], R.pinta);
       pon(P, 'uCurva', R.curva); pon(P, 'uCentro', R.centro || cam.ojo); if (P.u.uVP) gl.uniformMatrix4fv(P.u.uVP, false, cam.VP);
       return P;
     }
     const R = {
-      gl, cam, curva: 0, centro: null, aire: null,
+      gl, cam, tinta: 0, tintaCielo: 0, pinta: new Float32Array(36), curva: 0, centro: null, aire: null,
       get W() { return W; }, get H() { return H; },
       malla(m) {
         const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = buf(new Float32Array(m.v));
@@ -306,7 +318,7 @@ window.Mundo = (() => {
         const A = R.aire, P = progs.cielo; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
         gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.depthMask(false);
         usar('cielo'); pon(P, 'uDer', cam.der); pon(P, 'uArr', cam.arr); pon(P, 'uFre', cam.fre); pon(P, 'uTan', cam.tan); pon(P, 'uAlto', A.alto); pon(P, 'uMedio', A.medio); pon(P, 'uBajo', A.niebla); pon(P, 'uFondo', A.fondo || A.niebla); pon(P, 'uNube', A.nube);
-        pon(P, 'uEstrellas', A.estrellas); pon(P, 'uNubes', A.nubes); pon(P, 'uT', t); pon(P, 'uLuna', A.noche);
+        pon(P, 'uEstrellas', A.estrellas); pon(P, 'uNubes', A.nubes); pon(P, 'uT', t); pon(P, 'uLuna', A.noche); pon(P, 'uTintaC', R.tintaCielo);
         gl.bindVertexArray(vaoC); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true); laminasHoy = []; nP = 0;
       },
       dibujar(lista) {                                      // [[malla, pose?], …]

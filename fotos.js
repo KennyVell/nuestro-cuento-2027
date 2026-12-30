@@ -188,7 +188,19 @@
     return out;
   }
 
-  async function collage(fotos, { titulo, fecha, firma, dibujo }) {
+  // Premio de la tarjeta llena: hoja crema, marco dorado con rosas en las esquinas y los seis sellos al pie
+  async function marcoDorado(g, W, H, sellos) {
+    const dib = async (svg, x, y, l, giro = 0) => { try { const i = await cargar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${l}" height="${l}" style="color:#a3265a" `))); g.save(); g.translate(x, y); g.rotate(giro); g.drawImage(i, -l / 2, -l / 2, l, l); g.restore(); } catch (_) { /* sin dibujo */ } };
+    g.fillStyle = '#46291f'; g.fillRect(0, 0, W, H);
+    const oro = g.createLinearGradient(0, 0, W, H); ['#c9973a', '#f8dc94', '#d9a648', '#fbe6ad', '#c9973a'].forEach((c, i) => oro.addColorStop(i / 4, c));
+    const caja = (m, r) => { g.beginPath(); g.roundRect ? g.roundRect(m, m, W - 2 * m, H - 2 * m, r) : g.rect(m, m, W - 2 * m, H - 2 * m); };
+    g.fillStyle = oro; caja(14, 30); g.fill(); g.fillStyle = '#fcf3df'; caja(32, 18); g.fill();
+    g.strokeStyle = oro; g.lineWidth = 3; caja(44, 12); g.stroke(); g.lineWidth = 1.5; caja(51, 8); g.stroke();
+    for (const [x, y, a] of [[62, 62, -.5], [W - 62, 62, .5], [62, H - 62, .4], [W - 62, H - 62, -.4]]) { g.fillStyle = '#fcf3df'; g.beginPath(); g.arc(x, y, 52, 0, 7); g.fill(); await dib(Arte.dibujito('rosa'), x, y, 92, a); }
+    const l = 128, paso = 146, x0 = W / 2 - paso * (sellos.length - 1) / 2; for (let i = 0; i < sellos.length; i++) await dib(sellos[i], x0 + i * paso, H - 212, l, [-.15, .1, -.07, .13, -.11, .08][i % 6]);
+  }
+
+  async function collage(fotos, { titulo, fecha, firma, dibujo, sellos }) {
     try { await Promise.all(['700 84px "Cormorant Garamond"', '700 44px Caveat'].map(f => document.fonts.load(f))); } catch (_) { /* usa las del sistema */ }
     const W = 1080, M = 64, GAP = 36, cols = fotos.length === 1 ? 1 : 2, P = 20;
     const cw = cols === 1 ? 760 : (W - 2 * M - GAP) / 2, x0 = cols === 1 ? (W - cw) / 2 : M;
@@ -202,22 +214,23 @@
       cajas.push({ f, x: x0 + c * (cw + GAP), y: alto[c], h, ih, notas });
       alto[c] += h + GAP;
     }
-    const H = Math.max(...alto) + 130, k = Math.min(1, 12000 / H);
+    const H = Math.max(...alto) + (sellos ? 330 : 130), k = Math.min(1, 12000 / H);
     const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
     const g = cv.getContext('2d'); g.scale(k, k);
     const fondo = g.createLinearGradient(0, 0, 0, H); fondo.addColorStop(0, '#3a2d7a'); fondo.addColorStop(.5, '#1b1440'); fondo.addColorStop(1, '#120d2e');
     g.fillStyle = fondo; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < H / 8; i++) {
+    if (sellos) await marcoDorado(g, W, H, sellos);
+    else for (let i = 0; i < H / 8; i++) {
       g.globalAlpha = .3 + Math.random() * .6; g.fillStyle = '#fff1cf';
       g.beginPath(); g.arc(Math.random() * W, Math.random() * H, Math.random() * 2 + .4, 0, 7); g.fill();
     }
     g.globalAlpha = 1; g.textAlign = 'center';
     try {
       const svg = dibujo.replace('<svg ', '<svg width="400" height="270" ');
-      g.drawImage(await cargar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)), W / 2 - 170, 24, 340, 230);
+      g.drawImage(await cargar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)), W / 2 - (sellos ? 155 : 170), sellos ? 64 : 24, sellos ? 310 : 340, sellos ? 209 : 230);
     } catch (_) { /* sin dibujo */ }
-    g.fillStyle = '#f5c96a'; g.font = '700 84px "Cormorant Garamond", Georgia, serif'; g.fillText(titulo, W / 2, 340);
-    g.fillStyle = '#f8b9cc'; g.font = '700 44px Caveat, cursive'; g.fillText(fecha, W / 2, 402);
+    g.fillStyle = sellos ? '#7a2f49' : '#f5c96a'; g.font = '700 84px "Cormorant Garamond", Georgia, serif'; g.fillText(titulo, W / 2, 340);
+    g.fillStyle = sellos ? '#8a6114' : '#f8b9cc'; g.font = '700 44px Caveat, cursive'; g.fillText(fecha, W / 2, 402);
     let j = 0;
     for (const b of cajas) {
       const img = await cargar(url(b.f));
@@ -233,7 +246,7 @@
       b.notas.forEach((t, i) => g.fillText(t, 0, -b.h / 2 + P + b.ih + 50 + i * 42));
       g.restore();
     }
-    g.fillStyle = '#f5c96a'; g.font = '700 46px Caveat, cursive'; g.fillText(firma, W / 2, H - 62);
+    g.fillStyle = sellos ? '#7a2f49' : '#f5c96a'; g.font = '700 46px Caveat, cursive'; g.fillText(firma, W / 2, H - (sellos ? 92 : 62));
     return aBlob(cv, 0.9);
   }
 

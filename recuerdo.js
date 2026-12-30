@@ -8,7 +8,7 @@
   async function crear(S, fotos, { titulo, nombres, cuerpo, pareja }) {
     const figs = [];
     for (const f of fotos) {
-      figs.push(`<figure><img data-foto="${esc(f.id)}" alt="${esc(f.nota || f.reto || 'Foto de nuestra cita')}" src="${await Fotos.aTexto(f)}"><figcaption>${esc(f.nota)}</figcaption></figure>`);
+      figs.push(`<figure><img data-foto="${esc(f.id)}" alt="${esc(f.nota || f.reto.replace(/^paseo:.*/, '') || 'Foto de nuestra cita')}" src="${await Fotos.aTexto(f)}"><figcaption>${esc(f.nota)}</figcaption></figure>`);
     }
     const datos = { v: 1, s: aB64(JSON.stringify(S)), fotos: fotos.map(({ buf, ...m }) => m) };
     return `<!DOCTYPE html>
