@@ -123,7 +123,7 @@ window.Paseo = (() => {
     ENCARGOS.forEach((_, i) => listo(i) && premiar(i));
     if (listos() === 4) { kx = CITA.x; kz = CITA.z; }
     const medir = () => { const r = marcoEl.getBoundingClientRect(), b = J.el.getBoundingClientRect(); marco = { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height, cy: r.top - b.top + r.height / 2, H: b.height }; };
-    const meta = () => { J.meta.innerHTML = ENCARGOS.map((e, i) => `<button class="pa-sello${listo(i) ? ' on' : ''}" data-e="${i}" aria-label="${listo(i) ? 'Sello conseguido' : 'Encargo pendiente'}: ${['la vaca', `la gallina de ${A1}`, K, 'el colibrí', 'los dos'][i]}">${Arte.timbre(e.icono)}</button>`).join(''); };
+    const meta = () => { J.meta.innerHTML = ENCARGOS.map((e, i) => `<button class="pa-sello${listo(i) ? ' on' : ''}" data-e="${i}" aria-label="${listo(i) ? 'Sello conseguido' : 'Encargo pendiente'}: ${['la vaca', `la gallina de ${A1.replace(/^Doña/, "doña")}`, K, 'el colibrí', 'los dos'][i]}">${Arte.timbre(e.icono)}</button>`).join(''); };
     meta(); J.meta.onclick = e => { const b = e.target.closest('[data-e]'); if (!b || estado !== 'camina') return; const i = +b.dataset.e; if (i === 4 && listos() < 4) return J.globo('Ese sello es el último', 1900); const n = Object.keys(DE).find(k => DE[k] === i); if (!listo(i)) irA(n); };
 
     // ---------- Lo que se dicen ----------

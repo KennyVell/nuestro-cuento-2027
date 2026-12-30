@@ -35,7 +35,7 @@ window.STORY_CONFIG = {
 
   // La mamá de Cata: sale en el paseo de fotos, buscando su gallina
   mama: {
-    name: "Alba Mery",
+    name: "Doña Mery",
     skin: "#dfae88",
     hair: "#bdb9c1",         // sus canas
     hairStyle: "cortico",    // corto y suelto
