@@ -191,44 +191,73 @@
     src.start(t); src.stop(t + dur + 2.5);
   }
 
-  // Pieza original para piano en re mayor, 72 bpm: arpegios que fluyen en la mano izquierda
-  // y una melodía luminosa que sube, tierna y enamorada. Dos partes de 8 compases.
-  const BEAT = 60 / 72;
-  const D = [38, 45, 50, 54, 57], Acs = [37, 45, 49, 52, 57], Bm = [35, 42, 47, 50, 54], Gmaj7 = [43, 50, 54, 59, 62],
-        Dfs = [42, 50, 54, 57, 62], G = [43, 50, 55, 59, 62], Em7 = [40, 47, 50, 55, 59], A = [45, 52, 57, 61, 64],
-        Fsm = [42, 49, 54, 57, 61];
-  const CHORDS = [D, Acs, Bm, Gmaj7, Dfs, G, Em7, A, G, A, Fsm, Bm, G, Dfs, Em7, A];
+  // 🏮 «Farolillos»: pieza original en la bemol mayor, 90 bpm. Piano que fluye en corcheas, una
+  // melodía que sube despacito y cuerdas que entran como marea en la segunda mitad. Ciclo de 32 compases:
+  // el primero íntimo (piano solo), el segundo con cuerdas y la melodía doblada en la octava.
+  const BEAT = 60 / 90;
+  const Ab = [44, 51, 56, 60, 63], EbG = [43, 51, 55, 58, 63], Fm = [41, 48, 53, 56, 60], Db7 = [37, 44, 53, 56, 60],
+        AbC = [36, 44, 51, 56, 60], Bbm7 = [46, 49, 53, 56, 61], Eb = [39, 46, 51, 55, 58], CmEb = [39, 48, 51, 55, 60],
+        Ebsus = [39, 46, 51, 56, 58];
+  const CHORDS = [Ab, EbG, Fm, Db7, AbC, Db7, Bbm7, Ebsus, Fm, CmEb, Db7, AbC, Bbm7, Eb, Ab, Db7];
   const MELODY = [
-    [[0, 78, 1], [1, 81, 1], [2, 86, 1.5], [3.5, 85, 0.5]],
-    [[0, 85, 1], [1, 81, 1], [2, 76, 2]],
-    [[0, 78, 1], [1, 83, 1], [2, 86, 1], [3, 85, 1]],
-    [[0, 83, 2], [2, 78, 1], [3, 81, 1]],
-    [[0, 81, 1], [1, 78, 0.5], [1.5, 81, 0.5], [2, 86, 2]],
-    [[0, 88, 1], [1, 86, 1], [2, 83, 1], [3, 86, 1]],
-    [[0, 86, 1.5], [1.5, 83, 0.5], [2, 79, 1], [3, 81, 1]],
-    [[0, 76, 2], [2, 85, 1], [3, 88, 1]],
-    [[0, 90, 2], [2, 88, 1], [3, 86, 1]],
-    [[0, 88, 1.5], [1.5, 85, 0.5], [2, 81, 2]],
-    [[0, 85, 1], [1, 81, 1], [2, 78, 1], [3, 81, 1]],
-    [[0, 83, 3], [3, 86, 1]],
-    [[0, 86, 1], [1, 88, 1], [2, 90, 1.5], [3.5, 88, 0.5]],
-    [[0, 86, 2], [2, 81, 1], [3, 78, 1]],
-    [[0, 79, 1], [1, 83, 1], [2, 81, 1], [3, 76, 1]],
-    [[0, 76, 1], [1, 78, 1], [2, 81, 1], [3, 85, 1]]
+    [[0, 72, 1.5], [1.5, 75, 0.5], [2, 80, 2]],
+    [[0, 79, 1], [1, 75, 1], [2, 70, 2]],
+    [[0, 72, 1], [1, 77, 1.5], [2.5, 75, 0.5], [3, 72, 1]],
+    [[0, 73, 3], [3, 72, 0.5], [3.5, 70, 0.5]],
+    [[0, 68, 1], [1, 72, 1], [2, 75, 1.5], [3.5, 77, 0.5]],
+    [[0, 80, 2], [2, 77, 1], [3, 73, 1]],
+    [[0, 77, 1.5], [1.5, 73, 0.5], [2, 70, 1], [3, 73, 1]],
+    [[0, 75, 3], [3, 79, 1]],
+    [[0, 80, 1.5], [1.5, 79, 0.5], [2, 77, 1], [3, 72, 1]],
+    [[0, 75, 2], [2, 79, 1], [3, 82, 1]],
+    [[0, 84, 2], [2, 80, 1], [3, 77, 1]],
+    [[0, 79, 1], [1, 80, 1], [2, 75, 2]],
+    [[0, 77, 1], [1, 80, 1], [2, 85, 1.5], [3.5, 84, 0.5]],
+    [[0, 82, 2], [2, 79, 1], [3, 75, 1]],
+    [[0, 80, 3], [3, 75, 1]],
+    [[0, 77, 1], [1, 73, 1], [2, 72, 2]]
   ];
   const ARP = [0, 1, 2, 3, 4, 3, 2, 1];
+  // Intensidad de las cuerdas en cada compás del segundo ciclo: entran suave, crecen y se recogen.
+  const MAREA = [0.35, 0.45, 0.55, 0.6, 0.6, 0.7, 0.8, 0.85, 1, 1, 1, 0.95, 0.9, 0.85, 0.6, 0.4];
+
+  // 🎻 Cuerdas: dos sierras un poquito desafinadas, filtradas y con vibrato lento.
+  function cuerdas(notas, t, dur, vol) {
+    notas.forEach(m => {
+      const g = ctx.createGain(), lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 1100 + (m - 48) * 12; lp.Q.value = 0.5;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + dur * 0.4);
+      g.gain.setValueAtTime(vol, t + dur * 0.7);
+      g.gain.linearRampToValueAtTime(0, t + dur + 0.6);
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = 4.6 + Math.random() * 0.8; lg.gain.value = 5;
+      lfo.connect(lg);
+      [-7, 6].forEach(cents => {
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth'; o.frequency.value = f(m); o.detune.value = cents;
+        lg.connect(o.detune); o.connect(lp); o.start(t); o.stop(t + dur + 0.7);
+      });
+      lp.connect(g); g.connect(musicGain);
+      lfo.start(t); lfo.stop(t + dur + 0.7);
+    });
+  }
 
   function scheduleBar(t) {
     const intro = bar < 2;                                               // 2 compases solo de arpegio
-    const i = intro ? 0 : (bar - 2) % 16, ch = CHORDS[i], climax = i >= 8;
+    const n = intro ? 0 : bar - 2, i = n % 16, vuelta = Math.floor(n / 16) % 2, marea = vuelta ? MAREA[i] : 0;
+    const ch = CHORDS[i];
     const sw = () => (Math.random() - 0.5) * 0.02;                       // un poquito humano
-    ARP.forEach((k, j) => piano(ch[k], t + j * BEAT / 2 + sw(), (j === 0 ? 0.62 : 0.4) + Math.random() * 0.08, j === 0 ? BEAT * 4 : BEAT * 2.2));
+    ARP.forEach((k, j) => piano(ch[k] + (j > 4 && vuelta ? 12 : 0), t + j * BEAT / 2 + sw(),
+      (j === 0 ? 0.6 : 0.36) + Math.random() * 0.07 + marea * 0.05, j === 0 ? BEAT * 4 : BEAT * 2.4));
     if (!intro) {
       MELODY[i].forEach(([b, m, d]) => {
-        const v = 0.72 + Math.random() * 0.1 + (climax ? 0.06 : 0);
-        piano(m, t + b * BEAT + sw(), v, d * BEAT + 0.6);
-        if (climax && i <= 13) piano(m - 12, t + b * BEAT + 0.01, v * 0.45, d * BEAT + 0.4);
+        const v = 0.66 + Math.random() * 0.08 + marea * 0.12;
+        piano(m, t + b * BEAT + sw(), v, d * BEAT + 0.7);
+        if (marea > 0.8) piano(m - 12, t + b * BEAT + 0.012, v * 0.42, d * BEAT + 0.5);
       });
+      if (marea) cuerdas([ch[0] + 12, ch[2] + 12, ch[3] + 12, ch[4] + 12], t, BEAT * 4, 0.012 + marea * 0.016);
+      if (marea > 0.9 && i % 2 === 1) bell(ch[3] + 24, t + BEAT * 3.5, 2.2, 0.05);   // brillito de celesta
     }
     bar++;
   }
@@ -371,6 +400,12 @@
       const t = ctx.currentTime;
       noise(t, 0.12, 300, 120, 0.5, 'lowpass');
       [72, 76, 79, 84, 88, 91, 96].forEach((m, i) => bell(m, t + 0.1 + i * 0.09, 2, 0.12, sfxGain));
+    },
+    agua() {
+      if (!ready()) return;
+      const t = ctx.currentTime;
+      noise(t, 0.35, 900, 180, 0.28, 'lowpass');
+      [80, 87].forEach((m, i) => bell(m, t + 0.12 + i * 0.16, 2.2, 0.09, sfxGain));
     },
     gift() {
       if (!ready()) return;

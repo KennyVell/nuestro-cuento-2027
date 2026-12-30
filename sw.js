@@ -1,7 +1,7 @@
 // 🌙 Modo sin internet: guarda el libro, las letras y el piano en el dispositivo.
 const V = new URL(self.location.href).searchParams.get('v') || '0';
 const LIBRO = 'cuento-libro-' + V, MEDIA = 'cuento-media-v1';
-const ARCHIVOS = ['arte.js', 'styles.css', 'config.js', 'characters.js', 'audio.js', 'fotos.js', 'recuerdo.js', 'offline.js', 'app.js', 'ensayo.js'].map(f => `${f}?v=${V}`)
+const ARCHIVOS = ['arte.js', 'escenas.js', 'styles.css', 'config.js', 'characters.js', 'audio.js', 'fotos.js', 'recuerdo.js', 'offline.js', 'app.js', 'ensayo.js'].map(f => `${f}?v=${V}`)
   .concat(['pluma','page','carta','seal','candle','shutter'].map(n => 'sonidos/' + n + '.mp3'))
   .concat(['./', 'manifest.webmanifest', `icono-180.png?v=${V}`, 'icono-180.png', 'icono-512.png']);
 

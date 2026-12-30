@@ -652,3 +652,179 @@ dialog button { min-width:44px; min-height:44px; font:700 1rem var(--sans); back
 
 /* En el celular, los botones largos pasan a dos renglones en vez de salirse. */
 @media(max-width:480px){ .btn { white-space:normal; max-width:100%; } }
+
+/* ================= Escenas interactivas: escritorio, farolillos y lacre ================= */
+.solo-impreso { display: none; }
+.lb-siguiente { font-style: normal; font-weight: 700; margin-top: 14px; }
+
+/* 📖 El libro sobre el escritorio */
+.escritorio { position: relative; margin: 14px -8px 8px; padding: clamp(26px, 5vw, 44px) 10px 54px; border-radius: 16px; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 45%, #c08a6c00 40%, #2a1714cc 100%),
+    repeating-linear-gradient(176deg, #ffffff07 0 2px, transparent 2px 9px, #00000010 9px 10px, transparent 10px 17px),
+    linear-gradient(170deg, #b67e64, #94604c 45%, #6e4336);
+  box-shadow: inset 0 0 0 1px #00000030, inset 0 18px 40px #00000040, 0 10px 26px #2a161855; }
+.mesa { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.mesa-tintero { position: absolute; left: -2.5%; top: -4%; width: clamp(64px, 15%, 118px); filter: drop-shadow(6px 10px 8px #1d0f0c88); }
+.mesa-pluma { position: absolute; right: 7%; top: -2%; height: 92%; transform: rotate(-31deg); transform-origin: 50% 0; filter: drop-shadow(8px 10px 6px #1d0f0c77); }
+.libreta { position: relative; z-index: 1; width: min(84%, 620px); aspect-ratio: 1.52; margin: 0 auto; perspective: 1600px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
+.libreta:focus-visible { box-shadow: 0 0 0 3px #f5c96a; border-radius: 14px; }
+.lb-plano { position: absolute; inset: 0; transform: rotateX(18deg); transform-origin: 50% 62%; transform-style: preserve-3d; }
+.lb-plano::before { content: ''; position: absolute; inset: 6% -1% -7% 1%; background: #1c0e0b; border-radius: 16px; filter: blur(12px); opacity: .55; transform: translateZ(-2px); }
+.lb-pag, .lb-cara { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden;
+  background: radial-gradient(#7a6a4a14 .7px, transparent 1px) 0 0 / 7px 7px, linear-gradient(#fbf7ea, #f3ecd9); }
+.lb-pag.izq { left: 0; border-radius: 12px 3px 3px 12px; box-shadow: inset -22px 0 26px -18px #6b4b2a66; }
+.lb-pag.der { right: 0; border-radius: 3px 12px 12px 3px; box-shadow: inset 22px 0 26px -18px #6b4b2a66; }
+.lb-hoja { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; transform-origin: 0 50%; transform-style: preserve-3d; z-index: 2; }
+.lb-hoja[hidden] { display: none; }
+.lb-cara { inset: 0; width: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 3px 12px 12px 3px; box-shadow: inset 22px 0 26px -18px #6b4b2a55; }
+.lb-cara.dorso { transform: rotateY(180deg); border-radius: 12px 3px 3px 12px; box-shadow: inset -22px 0 26px -18px #6b4b2a55; }
+.lb-cara::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #3b240f, transparent 70%); opacity: var(--luz, 0); }
+.lb-cara.dorso::after { background: linear-gradient(270deg, #3b240f, transparent 70%); }
+.lb-in { position: absolute; inset: 6.5% 8%; display: flex; flex-direction: column; justify-content: center; border: 1px solid #a8916526; border-radius: 4px; padding: 6% 8%; }
+.lb-sepia { margin: 0 auto; width: 92%; filter: sepia(.9) saturate(.7) contrast(.9) brightness(1.04);
+  -webkit-mask-image: radial-gradient(ellipse 72% 66% at 50% 50%, #000 52%, transparent 100%); mask-image: radial-gradient(ellipse 72% 66% at 50% 50%, #000 52%, transparent 100%); }
+.lb-sepia svg { display: block; width: 100%; height: auto; }
+.lb-sepia.sueno, .lb-final.sueno { animation: sueno 1.8s cubic-bezier(.2,.6,.3,1) both; }
+@keyframes sueno { 0% { opacity: 0; filter: blur(9px) sepia(1) brightness(1.5); transform: scale(1.07); } 60% { opacity: .9; } }
+.lb-titulo { font: italic 700 clamp(1.05rem, 2.9vw, 1.6rem)/1.1 var(--serif); color: #6a5232; margin: 0 0 6px; }
+.lb-mano { font: 600 clamp(1.1rem, 3.2vw, 1.85rem)/1.18 var(--hand); color: #5b4630; margin: 0; overflow-wrap: anywhere; }
+.lb-texto.escribiendo::after { content: ''; display: inline-block; width: 2px; height: .9em; margin-left: 2px; background: #5b4630; vertical-align: -.1em; animation: parpadeo .7s steps(2) infinite; }
+@keyframes parpadeo { 50% { opacity: 0; } }
+.lb-final { text-align: center; }
+.lb-num { position: absolute; bottom: 4%; left: 0; right: 0; text-align: center; font: 600 .62rem var(--sans); letter-spacing: .08em; color: #9a8564; margin: 0; }
+.lb-renglones { display: grid; gap: clamp(10px, 2.4vw, 18px); margin-top: 12px; }
+.lb-renglones i { display: block; height: 1px; background: #a8916555; }
+.lb-flor { position: absolute; width: 15%; left: 3%; bottom: 3%; opacity: .75; }
+.lb-destello { position: absolute; width: 7px; opacity: .8; }
+.lb-destello.d1 { top: 6%; left: 7%; } .lb-destello.d2 { bottom: 7%; right: 8%; }
+.lb-flecha { position: absolute; z-index: 2; top: calc(50% - 30px); width: 44px; height: 60px; padding: 0; border: 0; background: none; color: #fbeed4; cursor: pointer; filter: drop-shadow(0 2px 3px #0008); }
+.lb-flecha svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.lb-flecha.ant { left: 1%; } .lb-flecha.sig { right: 1%; }
+.lb-flecha:disabled { opacity: .2; cursor: default; }
+.lb-ayuda { position: absolute; z-index: 2; left: 0; right: 0; bottom: 12px; margin: 0; text-align: center; font: 700 .9rem var(--sans); color: #fff6e6; text-shadow: 0 1px 3px #000a; transition: opacity .6s; }
+.lb-ayuda.fuera { opacity: 0; }
+.lb-dedo { display: inline-block; width: 12px; height: 18px; margin-right: 8px; vertical-align: -3px; border: 2px solid #fff6e6; border-radius: 7px; position: relative; }
+.lb-dedo::after { content: ''; position: absolute; left: 3px; top: 3px; width: 2px; height: 5px; border-radius: 2px; background: #f5c96a; animation: arrastre 1.6s ease-in-out infinite; }
+@keyframes arrastre { 0%, 20% { translate: 0 0; } 70% { translate: -9px 0; opacity: 0; } 100% { opacity: 0; } }
+.lb-sueno { position: absolute; z-index: 2; left: 8%; right: 8%; bottom: 10px; margin: 0; text-align: center; font: 700 .95rem/1.35 var(--sans); color: #fff; text-shadow: 0 1px 4px #000c; white-space: pre-wrap; }
+.lb-sueno:empty { display: none; }
+@media (hover: hover) { .lb-flecha:not(:disabled):hover { color: #f5c96a; } }
+@media (max-width: 600px) {
+  .escritorio { margin-inline: -14px; border-radius: 10px; padding-inline: 4px; }
+  .libreta { width: 92%; aspect-ratio: 1.42; }
+  .lb-plano { transform: rotateX(12deg); }
+  .lb-in { inset: 5% 6%; padding: 5% 6%; }
+  .lb-flecha { width: 34px; } .lb-flecha svg { width: 22px; }
+  .mesa-pluma { right: 1%; height: 70%; }
+}
+
+/* 🏮 Los farolillos en el agua */
+.estanque { position: relative; height: clamp(360px, 60vw, 480px); margin: 6px -8px 6px; border-radius: 16px; overflow: hidden; background: #120e2e; box-shadow: 0 12px 28px #110c2e66, inset 0 0 0 1px #f5c96a33; }
+.est-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+.est-mano { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 10px; align-items: flex-end; width: min(94%, 470px); }
+.farol-papel { flex: 1; position: relative; display: block; padding: 20px 14px 10px; cursor: grab; touch-action: none; transition: translate .3s ease;
+  border-radius: 46% 46% 6px 6px / 34px 34px 6px 6px; border-bottom: 8px solid #4e3428;
+  background: linear-gradient(90deg, #ee9a44, #fff0c4 48%, #f6d08a 60%, #ec9842); box-shadow: 0 0 26px #ffb45a99, 0 0 70px #ff9a4a44; }
+.farol-papel::before { content: ''; position: absolute; inset: 7px 10px 4px; border: 1px solid #a8622a40; border-radius: inherit; pointer-events: none; }
+.farol-papel .ink-input { background: transparent; border: 0; border-bottom: 1px dashed #8a4a1c66; text-align: center; color: #5a2c10; font-size: 1.35rem; padding: 2px 4px; box-shadow: none; }
+.farol-papel .ink-input::placeholder { color: #8a5a34aa; }
+.est-mano .btn { white-space: nowrap; flex-shrink: 0; }
+.est-vacio { position: absolute; top: 30%; left: 10%; right: 10%; margin: 0; text-align: center; font: italic 1.15rem var(--serif); color: #f7e9c9cc; text-shadow: 0 1px 6px #000; pointer-events: none; }
+.est-vacio[hidden] { display: none; }
+.est-dialogo { position: absolute; left: 0; right: 0; top: 0; padding: 18px 9% 22px; text-align: center; color: #fff; cursor: pointer;
+  background: linear-gradient(#0b0820ee, #0b082088 70%, transparent); }
+.est-dialogo[hidden] { display: none; }
+.est-dialogo b { display: block; font: 700 1.05rem var(--sans); color: #f6dfa8; letter-spacing: .03em; }
+.est-dialogo b::after { content: ''; display: block; width: 120px; height: 1px; margin: 6px auto 8px; background: linear-gradient(90deg, transparent, #f6dfa8, transparent); }
+.est-dialogo p { margin: 0 auto; max-width: 46ch; font: 600 clamp(1rem, 2.4vw, 1.2rem)/1.4 var(--sans); text-shadow: 0 1px 4px #000; overflow-wrap: anywhere; }
+.est-dialogo span { display: block; margin-top: 6px; color: #f6dfa8; font-size: .8rem; }
+.est-dialogo.entra { animation: entraDialogo .45s ease-out; }
+@keyframes entraDialogo { from { opacity: 0; translate: 0 -8px; } }
+.est-pista { margin: 2px 0 8px; font-size: 1.05rem; }
+.jars.una { grid-template-columns: 1fr; max-width: 380px; margin-inline: auto; }
+@media (max-width: 600px) {
+  .estanque { margin-inline: -14px; border-radius: 10px; height: 400px; }
+  .est-mano { flex-direction: column; align-items: stretch; }
+  .est-mano .btn { white-space: normal; }
+}
+
+/* 💋 El lacre que se arrastra y el cielo del final */
+.lacre-zona { text-align: center; margin: 0 0 6px; }
+.lacre-zona[hidden] { display: none; }
+.lacre-zona .hint { margin: 4px 0 0; }
+.lacre-mano { width: 78px; height: 78px; margin: 0 auto; padding: 7px; box-sizing: border-box; position: relative; z-index: 30; cursor: grab; touch-action: none;
+  border-radius: 48% 52% 47% 53% / 54% 46% 52% 48%; background: radial-gradient(circle at 35% 32%, #ea6a82, #ae304c 55%, #7c1532);
+  box-shadow: inset 2px 3px 3px #ffb29899, inset -2px -4px 4px #731732aa, 0 8px 14px #42132766; transition: translate .4s cubic-bezier(.3,1.4,.5,1), transform .2s, filter .2s; }
+.lacre-mano.cogido { transition: transform .2s, filter .2s; transform: scale(1.12) rotate(-6deg); cursor: grabbing; }
+.lacre-mano.encima { transform: scale(1.25) rotate(-10deg); filter: drop-shadow(0 0 14px #ffd27a); }
+.lacre-mano.estampado { animation: estampar .45s ease-in forwards; }
+@keyframes estampar { 60% { transform: scale(.9) rotate(-12deg); } to { transform: scale(.6); opacity: 0; } }
+.lacre-mano.pista { animation: menear .6s ease; }
+@keyframes menear { 25% { rotate: -9deg; translate: 0 -10px; } 60% { rotate: 7deg; translate: 0 -16px; } }
+.cielo-faroles { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.noche { cursor: pointer; }
+.noche > svg:first-child { translate: calc(var(--px, 0) * -10px) 0; }
+.noche .cieloFinal { translate: calc(var(--px, 0) * -5px) 0; }
+.noche .couple { translate: calc(var(--px, 0) * 7px) 0; }
+@media print { .estanque, .est-pista, .lacre-zona { display: none !important; } }
+
+/* ================= Todo el cuento es un cuaderno sobre el escritorio ================= */
+body.mesa-cuento {
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 42%, transparent 35%, #1f100dcc 100%),
+    repeating-linear-gradient(177deg, #ffffff06 0 2px, transparent 2px 11px, #0000000f 11px 12px, transparent 12px 21px),
+    linear-gradient(168deg, #b98166, #95604b 42%, #6a3f33 85%, #4e2c25);
+}
+.mesa-cuento #sky, .mesa-cuento #city { display: none; }
+#mesa { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.mesa-cuento #mesa .mesa-tintero { position: absolute; left: max(-30px, calc(50% - 560px)); top: 3vh; width: clamp(90px, 13vw, 170px); filter: drop-shadow(10px 16px 12px #1d0f0c99); }
+.mesa-cuento #mesa .mesa-pluma { position: absolute; right: max(-10px, calc(50% - 520px)); top: 18vh; height: 62vh; transform: rotate(-24deg); filter: drop-shadow(14px 16px 10px #1d0f0c88); }
+.mesa-cuento #mesa .mesa-flor { position: absolute; left: max(4px, calc(50% - 520px)); bottom: 12vh; width: clamp(60px, 8vw, 110px); opacity: .55; transform: rotate(14deg); }
+.mesa-cuento #mesa .mesa-flor g { stroke: #f3dfc0; }
+:not(.mesa-cuento) > #mesa { display: none; }
+
+/* El cuaderno: hojas de papel punteado, lomo cosido y hojas apiladas debajo */
+.mesa-cuento #book::before, .mesa-cuento #book::after { content: ''; position: absolute; inset: 0; border-radius: 6px 16px 16px 6px; background: #efe7d4; box-shadow: 0 1px 0 #c9b99a; }
+.mesa-cuento #book::before { transform: translate(7px, 7px); box-shadow: 0 26px 50px #1d0f0c99; z-index: -2; }
+.mesa-cuento #book::after { transform: translate(3.5px, 3.5px); background: #f5eedd; z-index: -1; }
+.mesa-cuento .page {
+  background:
+    radial-gradient(#7a6a4a17 .75px, transparent 1.1px) 0 0 / 9px 9px,
+    linear-gradient(90deg, #5a3a1c38 0, #5a3a1c10 18px, transparent 42px),
+    linear-gradient(#fcf8ed, #f4edda);
+  border-radius: 4px 16px 16px 4px;
+  box-shadow: 0 0 0 1px #b8a07a55, inset 0 0 50px #c9a76a1c;
+}
+.mesa-cuento .page.candle-page.lit { box-shadow: inset 0 0 0 3000px rgba(24,14,26,.86); }
+/* lomo: costura de hilo a la izquierda */
+.mesa-cuento .page .shade::before { content: ''; position: absolute; left: 9px; top: 18px; bottom: 18px; width: 2px;
+  background: repeating-linear-gradient(#a08560 0 9px, transparent 9px 17px); opacity: .55; }
+/* marco fino de la hoja y adornos de las esquinas, como en el cuaderno de la historia */
+.mesa-cuento .page::before { content: ''; inset: 14px 16px 14px 26px; top: 14px; left: 26px; border: 1px solid #a8916530; border-radius: 4px; opacity: 1; pointer-events: none; }
+.mesa-cuento .page::after { content: '✦'; top: 22px; right: 28px; left: auto; font-size: 11px; color: #b39b70; opacity: .8; transform: none; }
+.mesa-cuento .page-content { padding-left: clamp(30px, 6vw, 64px); }
+.mesa-cuento .page-content::after { content: ''; display: block; height: 6px; }
+/* la barra de páginas, de cuero oscuro */
+.mesa-cuento #nav { background: #2a1712cc; box-shadow: 0 8px 20px #1d0f0c88, inset 0 0 0 1px #f5c96a33; }
+.mesa-cuento #sound, .mesa-cuento #fullscreen { background: #2a1712; box-shadow: 0 4px 12px #1d0f0c88; }
+/* el primer libro ya no necesita su propia mesa: queda apoyado sobre la hoja */
+.mesa-cuento .escritorio { background: none; box-shadow: none; padding-bottom: 50px; }
+.mesa-cuento .escritorio .mesa { display: none; }
+.mesa-cuento .escritorio .lb-plano::before { opacity: .28; }
+.mesa-cuento .lb-flecha { color: #8a6a3c; filter: none; }
+.mesa-cuento .lb-ayuda, .mesa-cuento .lb-sueno { color: #6a5232; text-shadow: none; }
+.mesa-cuento .lb-dedo { border-color: #6a5232; }
+@media print { #mesa { display: none !important; } }
+.mesa-cuento #book { width: min(86vw, 780px); top: max(26px, env(safe-area-inset-top)); height: calc(100dvh - 112px); }
+@media (max-width: 600px) { .mesa-cuento #book { width: 93vw; top: max(12px, env(safe-area-inset-top)); height: calc(100dvh - 92px); } }
+@media (orientation: landscape) and (min-width: 1000px) { .mesa-cuento #book { width: min(64vw, 820px); } }
+
+/* ================= Armonía: los dibujitos que reemplazan a los emojis ================= */
+.mini { display: inline-block; width: 1.18em; height: 1.18em; vertical-align: -.22em; flex-shrink: 0; overflow: visible; }
+.particle .mini { width: 1em; height: 1em; display: block; }
+.rate .mini { width: min(100%, 30px); height: 30px; vertical-align: middle; }
+.rate button:not(.on) .mini path { fill: #eadfc8; }
+.rate button:not(.on) .mini circle { display: none; }
+.rate .on .mini { filter: drop-shadow(0 1px 2px #c9973a66); }
+.token .mini { width: 1em; height: 1em; }

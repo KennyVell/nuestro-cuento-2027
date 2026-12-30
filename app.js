@@ -92,24 +92,17 @@
     },
     {
       id: 'primer-libro',
+      onShow: () => escritorio && escritorio.mostrar(),
       html: () => {
         const L = C.primerLibro;
         if (!L) return '';
         return `
         ${head('Capítulo 0', 'El primer libro')}
         <p class="narr dropcap">${esc(L.inicio)}</p>
-        <p class="center hint" style="font-size:1.2rem">toca cada recuerdo ✨</p>
-        <div class="memories">
-          ${L.recuerdos.map((r, i) => `
-            <button class="memory" style="--d:${i * 0.06}s" aria-label="${esc(r.titulo)}">
-              <span class="m-in">
-                <span class="m-front"><span class="m-icon">${Arte.recuerdo(i)}</span><span class="m-title">${esc(r.titulo)}</span></span>
-                <span class="m-back">${esc(r.texto)}</span>
-              </span>
-            </button>`).join('')}
-        </div>
-        <p class="narr" style="margin-top:22px">${esc(L.final)}</p>
-        <p class="narr" style="font-style:normal;font-weight:700">Y ahora, ${esc(N2)}… viene la parte que todavía no está escrita.</p>`;
+        <div class="escritorio no-print" id="escritorio"></div>
+        <ul class="solo-impreso">${L.recuerdos.map(r => `<li><b>${esc(r.titulo)}</b> ${esc(r.texto)}</li>`).join('')}</ul>
+        <p class="narr solo-impreso">${esc(L.final)}</p>
+        <p class="narr lb-siguiente">Y ahora, ${esc(N2)}… viene la parte que todavía no está escrita.</p>`;
       }
     },
     {
@@ -186,14 +179,17 @@
       id: 'frascos',
       html: () => `
         ${head('Capítulo IV', 'Estrellas y nubes de 2026')}
-        <p class="narr dropcap">Antes de escribir el próximo capítulo, miramos el que termina. Lo que brilló se guarda como estrella; lo que se nubló, como nube… porque hasta las nubes enseñan algo.</p>
-        <div class="jars">
-          <div class="jar-wrap">
-            <h3>⭐ Lo que brilló</h3>
-            <div class="jar stars" id="jarBrillo"></div>
-            <div class="add"><input class="ink-input" id="inBrillo" placeholder="Algo que salió bonito…" maxlength="80"><button class="btn small gold mas" data-jar="brillo" aria-label="Guardar como estrella">+</button></div>
-            <ul class="notes" id="notesBrillo"></ul>
+        <p class="narr dropcap">Antes de escribir el próximo capítulo, miramos el que termina. Cuenta una vieja tradición que el recuerdo más feliz del año se escribe en un farolillo y se deja flotar en el agua, para que brille un ratico más. Lo que se nubló, en cambio, se guarda en un frasco… porque hasta las nubes enseñan algo.</p>
+        <h3 class="center">🏮 Lo que brilló</h3>
+        <section class="estanque" id="estanque" aria-label="Farolillos de lo que brilló en 2026">
+          <div class="est-mano">
+            <label class="farol-papel" title="Arrástralo hacia arriba para soltarlo"><span class="oculto">Recuerdo para el farolillo</span><input class="ink-input" id="inBrillo" placeholder="Algo que brilló en nuestro 2026…" maxlength="80" autocomplete="off"></label>
+            <button class="btn gold" data-jar="brillo">Soltar al agua</button>
           </div>
+        </section>
+        <p class="hint center est-pista">toca un farolillo para leerlo · desliza para mirar el agua</p>
+        <ul class="notes" id="notesBrillo"></ul>
+        <div class="jars una">
           <div class="jar-wrap">
             <h3>☁️ Lo que se nubló</h3>
             <div class="jar clouds" id="jarNubes"></div>
@@ -215,7 +211,7 @@
               <div class="icon">${Arte.reino(i)}</div>
               <h3>${r[1]}</h3>
               <p>${r[2]}</p>
-              <div class="rate" data-rate="${i}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${(S.f['rate.' + i] || 0) >= v ? 'on' : ''}" aria-label="${v} estrellas" aria-pressed="${S.f['rate.' + i] == v}">${Arte.icono("estrella")}</button>`).join('')}</div>
+              <div class="rate" data-rate="${i}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${(S.f['rate.' + i] || 0) >= v ? 'on' : ''}" aria-label="${v} estrellas" aria-pressed="${S.f['rate.' + i] == v}">${Arte.dibujito("estrella")}</button>`).join('')}</div>
               ${field('reino.' + i, 'Nuestra intención…', 2)}
             </div>`).join('')}
         </div>`
@@ -304,6 +300,7 @@
         ${head('Epílogo', 'Y vivieron…')}
         <div id="pact"></div>
         <div class="wax${S.f.sellado ? ' on' : ''}" id="wax">${Arte.sello}</div>
+        <div class="lacre-zona no-print" ${S.f.sellado ? 'hidden' : ''}><div class="lacre-mano" tabindex="0" role="button" aria-label="Lacre: arrástralo hasta el pacto para sellarlo">${Arte.sello}</div><p class="hint">arrastra el lacre hasta el pacto 💋</p></div>
         <p class="center no-print" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
           <button class="btn" id="sellar">${S.f.sellado ? 'Sellado con amor 💋' : 'Sellar con un beso 💋'}</button>
         </p>
@@ -344,6 +341,13 @@
   const book = $('#book');
   book.innerHTML = pages.map((p, i) => `<section class="page ${p.cls || ''}" data-i="${i}" aria-label="Página ${i + 1}"><div class="page-content">${p.html()}</div><div class="shade"></div></section>`).join('');
   const els = $$('.page', book);
+  let cielo = null;
+  $("#mesa").innerHTML = Escenas.adornos;
+  const escritorio = C.primerLibro ? Escenas.escritorio($('#escritorio'), {
+    recuerdos: C.primerLibro.recuerdos, vineta: i => Arte.recuerdo(i), final: C.primerLibro.final,
+    cierre: `Y ahora, ${N2}… viene la parte que todavía no está escrita.`, nombre: N1
+  }) : null;
+  const estanque = Escenas.estanque($('#estanque'), { textos: () => S.brillo, titulo: 'Lo que brilló' });
   const dots = $('#dots');
   dots.innerHTML = pages.map((_, i) => `<button aria-label="Ir a la página ${i + 1}" data-go="${i}"></button>`).join('');
 
@@ -435,7 +439,7 @@
   book.addEventListener('pointerdown', e => {
     if (turning || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const el = e.target;
-    if (el.closest('input,textarea,select,button,label,summary')) return;
+    if (el.closest('input,textarea,select,button,label,summary,.libreta,.est-lienzo,.lacre-mano,.farol-papel')) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), active: false };
   });
   window.addEventListener('pointermove', e => {
@@ -622,7 +626,10 @@
     }
 
     if (t.id === 'sellar') {
+      if (S.f.sellado) return;
       S.f.sellado = true; save(); Sound.seal();
+      setTimeout(() => { const z = $('.lacre-zona'); if (z) z.hidden = true; }, 600);
+      if (cielo) cielo.llenar();
       $('#wax').classList.add('on');
       $('.pact')?.classList.add('firmado');
       t.textContent = 'Sellado con amor 💋';
@@ -715,7 +722,9 @@
     S[jar].push(v); inp.value = ''; save(); renderJars(jar); Sound.soft();
   }
   function renderJars(fresh) {
-    [['brillo', '#jarBrillo', '#notesBrillo', ['⭐', '🌟', '✨']], ['nubes', '#jarNubes', '#notesNubes', ['☁️', '🌥️', '☁️']]].forEach(([k, jarSel, listSel, icons]) => {
+    if (estanque) estanque.actualizar(S.brillo, fresh === 'brillo');
+    $('#notesBrillo').innerHTML = S.brillo.map((t, i) => `<li><span>🏮 ${esc(t)}</span><button data-del-note="brillo:${i}" aria-label="Quitar">✕</button></li>`).join('');
+    [['nubes', '#jarNubes', '#notesNubes', ['☁️', '🌥️', '☁️']]].forEach(([k, jarSel, listSel, icons]) => {
       const jar = $(jarSel);
       jar.innerHTML = S[k].map((t, i) => {
         const x = 12 + ((i * 47) % 130), y = 190 - Math.floor(i / 4) * 28 - ((i * 13) % 14);
@@ -764,7 +773,7 @@
   const giro = id => ((parseInt(id.slice(-3), 36) % 50) / 10 - 2.5).toFixed(1);
   function renderAlbum(nueva) {
     const hechos = new Set(fotos.map(f => f.reto));
-    $('#retos').innerHTML = C.retos.map((r, i) => `<button class="chip${hechos.has(r.texto) ? ' hecho' : ''}" data-reto="${i}">${hechos.has(r.texto) ? Arte.icono('ok') : Arte.reto(i)} ${esc(r.texto)}</button>`).join('');
+    $('#retos').innerHTML = C.retos.map((r, i) => `<button class="chip${hechos.has(r.texto) ? ' hecho' : ''}" data-reto="${i}">${hechos.has(r.texto) ? Arte.dibujito('check') : Arte.reto(i)} ${esc(r.texto)}</button>`).join('');
     $('#album').innerHTML = fotos.length ? fotos.map(f => `
       <figure class="pola${f.id === nueva ? ' nueva' : ''}" style="--r:${giro(f.id)}deg">
         <button class="p-img" data-ver="${esc(f.id)}" aria-label="Ver la foto en grande"><img src="${Fotos.url(f)}" width="${+f.w}" height="${+f.h}" alt="${esc(f.nota || f.reto || 'Foto de nuestra cita')}" draggable="false"></button>
@@ -991,7 +1000,8 @@
     for (let i = 0; i < n; i++) {
       const s = document.createElement('span');
       s.className = 'particle';
-      s.textContent = icons[i % icons.length];
+      const ic = icons[i % icons.length], dib = Arte.deEmoji(ic);
+      if (dib) s.innerHTML = dib; else s.textContent = ic;
       s.style.left = x + 'px'; s.style.top = y + 'px';
       s.style.fontSize = 14 + Math.random() * 20 + 'px';
       fx.appendChild(s);
@@ -1017,6 +1027,7 @@
     }
     resize(); addEventListener('resize', resize);
     function frame(t) {
+      if (document.body.classList.contains("mesa-cuento")) return;   // sobre el escritorio no hay cielo de fondo
       ctx.clearRect(0, 0, W, H);
       for (const s of stars) {
         ctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(t / 1000 * s.s + s.p));
@@ -1140,6 +1151,20 @@
   book.addEventListener('focusin', acomodar);
   window.visualViewport?.addEventListener('resize', acomodar);
   $('.noche').insertAdjacentHTML('afterbegin', $('#city').innerHTML.replaceAll('cable', 'cableFinal'));
+  cielo = Escenas.cieloFinal($('.noche'), () => S.brillo.length);
+  Escenas.lacre($('.lacre-mano'), { destino: () => $('.pact'), alSellar: () => $('#sellar').click() });
+  // El farolillo de papel también se suelta deslizándolo hacia arriba
+  (() => {
+    const papel = $('.farol-papel'); let y0 = null;
+    papel.addEventListener('pointerdown', e => { if (e.target.tagName !== 'INPUT') y0 = e.clientY; });
+    papel.addEventListener('pointermove', e => { if (y0 !== null) papel.style.translate = `0 ${Math.min(0, e.clientY - y0)}px`; });
+    const fin = e => {
+      if (y0 === null) return;
+      const subio = y0 - e.clientY > 50; y0 = null; papel.style.translate = '';
+      if (subio && $('#inBrillo').value.trim()) $('[data-jar="brillo"]').click();
+    };
+    papel.addEventListener('pointerup', fin); papel.addEventListener('pointercancel', fin);
+  })();
   const soundBtn = $('#sound');
   const paintSound = () => { soundBtn.innerHTML = trazo(Sound.isOn() ? 'musica' : 'silencio'); soundBtn.setAttribute('aria-label', Sound.isOn() ? 'Silenciar música' : 'Activar música'); };
   paintSound();
@@ -1175,6 +1200,13 @@
 
   renderDreams();
   renderJars();
+  Arte.sinEmojis(document.body);
+  new MutationObserver(cambios => {
+    for (const c of cambios) for (const n of c.addedNodes) {
+      if (n.nodeType === 1 && !n.classList.contains('particle')) Arte.sinEmojis(n);
+      else if (n.nodeType === 3 && n.parentElement) Arte.sinEmojis(n.parentElement);
+    }
+  }).observe(document.body, { childList: true, subtree: true });
   go(cur);
   fotosListas.then(() => { if (pages[cur].onShow) pages[cur].onShow(); });
 })();
