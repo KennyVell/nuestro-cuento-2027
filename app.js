@@ -151,7 +151,7 @@
         </div>
         <div class="center" id="giftWrap" ${S.f.regalo ? 'hidden' : ''}><button class="btn" id="gift">Antes de prenderla… 🎁</button></div>
         <div id="giftMsg" class="gift-msg" ${S.f.regalo && !S.f.velita ? '' : 'hidden'}>
-          Mira a ${esc(N1)} 👀<br><small>…tiene algo para ti.</small>
+          ¿Ya abriste la bolsa? 🎁<br><small>Ese regalo fue el primer capítulo. Dale a ${esc(N1)} el abrazo que le debes 😉</small>
           <p class="hint" style="margin:10px 0 0">luego toca la velita para prenderla 🕯️</p>
         </div>
         <div id="wishBox" ${S.f.velita ? '' : 'hidden'}>
@@ -256,11 +256,7 @@
         <p class="narr">El mapa de nuestra cita de <span data-fecha>${esc(fechaBonita())}</span>.</p>
         <div class="timeline">
           ${C.velada.map((m, i) => `
-            <div class="moment" style="animation-delay:${0.15 * i + 0.3}s">
-              <span class="dot">${m.icono}</span>
-              <h3>${esc(m.titulo)}</h3>
-              <p>${esc(m.texto)}</p>
-            </div>`).join('')}
+            <div class="moment${m.revela ? ' secreto' : ''}" style="animation-delay:${0.15 * i + 0.3}s">${momento(m)}</div>`).join('')}
         </div>
         <h3 class="center">Los ingredientes de la magia</h3>
         <ul class="checklist">
@@ -628,6 +624,8 @@
     if (t.id === 'sellar') {
       if (S.f.sellado) return;
       S.f.sellado = true; save(); Sound.seal();
+      const sec = C.velada.find(m => m.revela), el = $('.moment.secreto');
+      if (sec && el) { el.innerHTML = momento(sec); el.classList.add('abierto'); }
       setTimeout(() => { const z = $('.lacre-zona'); if (z) z.hidden = true; }, 600);
       if (cielo) cielo.llenar();
       $('#wax').classList.add('on');
@@ -755,6 +753,12 @@
         ${S.cap.el || S.cap.ella ? `<h3>💌 La cápsula del tiempo</h3>${list([['el', N1, N2], ['ella', N2, N1]].map(([k, a, b]) => S.cap[k] ? `Carta de ${a} para ${b}: sellada hasta ${fechaCapsula()}` : ''))}` : ''}
         ${fotos.length && !paraArchivo ? `<h3>📸 Lo que vivimos juntos</h3><div class="mini">${fotos.map(f => `<figure><img src="${Fotos.url(f)}" alt="" draggable="false"><figcaption>${esc(f.nota)}</figcaption></figure>`).join('')}</div>` : ''}
       </div>`;
+  }
+  // El último paso de la velada se queda con candado hasta que sellan el pacto
+  function momento(m) {
+    const v = m.revela && S.f.sellado ? m.revela : m;
+    return `<span class="dot">${v.icono}</span><h3>${esc(v.titulo)}</h3><p>${esc(v.texto)}</p>` +
+      (m.revela && !S.f.sellado ? '<p class="hint">Se abre cuando sellen el pacto, al final del libro.</p>' : '');
   }
   function renderPact() { $('#pact').innerHTML = pactoHtml(); }
 

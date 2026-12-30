@@ -828,3 +828,5 @@ body.mesa-cuento {
 .rate button:not(.on) .mini circle { display: none; }
 .rate .on .mini { filter: drop-shadow(0 1px 2px #c9973a66); }
 .token .mini { width: 1em; height: 1em; }
+.moment.secreto .hint { margin-top: 6px; font-size: .82rem; }
+.moment.secreto.abierto { background: #fff6e2; box-shadow: 0 0 0 1.5px var(--gold), 0 6px 18px #d9953a33; }

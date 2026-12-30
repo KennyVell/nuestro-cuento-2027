@@ -95,7 +95,13 @@ window.STORY_CONFIG = {
     {
       icono: "🤫",
       titulo: "El final secreto",
-      texto: "Eso… todavía no se puede contar."
+      texto: "Eso… todavía no se puede contar.",
+      // Se abre solo cuando sellan el pacto al final del libro
+      revela: {
+        icono: "💌",
+        titulo: "El final secreto: un vale",
+        texto: "Vale por la próxima cita: tú escoges el plan, el día y el antojo… yo pongo todo lo demás. Este cuento apenas va en el primer capítulo."
+      }
     }
   ],
 
