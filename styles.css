@@ -830,3 +830,44 @@ body.mesa-cuento {
 .token .mini { width: 1em; height: 1em; }
 .moment.secreto .hint { margin-top: 6px; font-size: .82rem; }
 .moment.secreto.abierto { background: #fff6e2; box-shadow: 0 0 0 1.5px var(--gold), 0 6px 18px #d9953a33; }
+
+
+/* ================= El primer libro: hojas negras con fotos, como el álbum de Cata ================= */
+.libreta.album { aspect-ratio: auto; width: min(78%, 440px); height: clamp(360px, 62vw, 520px); perspective: none; touch-action: pan-y; cursor: grab; }
+.al-mazo { position: absolute; inset: 0; }
+.al-hoja { position: absolute; inset: 0; border-radius: 6px 12px 12px 6px; overflow: hidden; will-change: transform;
+  background: radial-gradient(#ffffff09 .6px, transparent 1px) 0 0 / 5px 5px, linear-gradient(160deg, #2b2730, #1a171d 60%, #141216);
+  box-shadow: 0 1px 0 #ffffff14 inset, 0 14px 30px #1d0f0c55, 0 2px 6px #1d0f0c44; user-select: none; -webkit-user-select: none; }
+.al-hoja::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 16px; background: linear-gradient(90deg, #00000066, transparent); }
+.al-hoja[data-capa="1"] { transform: translate(6px, 7px) rotate(2.2deg); filter: brightness(.82); }
+.al-hoja[data-capa="2"] { transform: translate(-5px, 12px) rotate(-2.6deg); filter: brightness(.68); }
+.al-hoja[data-capa="1"], .al-hoja[data-capa="2"] { transition: transform .45s cubic-bezier(.3,.6,.35,1), filter .45s; }
+.al-hoja:not([data-capa="0"]) .al-in > * { visibility: hidden; }
+.al-in { position: absolute; inset: 7% 9% 6%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.al-foto { position: relative; margin: 0 0 clamp(10px, 2.4vw, 18px); width: 86%; padding: 6px; background: #efe4cc; transform: rotate(var(--g, 0deg));
+  box-shadow: 0 6px 14px #0008; }
+.al-sepia { background: linear-gradient(160deg, #f3e6c8, #dcc7a0); filter: sepia(.75) saturate(.8) contrast(.95); }
+.al-sepia svg { display: block; width: 100%; height: auto; }
+.al-esq { position: absolute; width: 16px; height: 16px; background: #0e0c10; }
+.al-esq.a { left: -5px; top: -5px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.al-esq.b { right: -5px; top: -5px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.al-esq.c { left: -5px; bottom: -5px; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.al-esq.d { right: -5px; bottom: -5px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.al-foto.sueno, .al-cierre.sueno { animation: sueno 1.6s cubic-bezier(.2,.6,.3,1) both; }
+.al-titulo { margin: 0 0 4px; font: 700 clamp(1.05rem, 2.6vw, 1.4rem)/1.1 var(--hand); color: #f5c96a; }
+.al-mano { margin: 0; font: 600 clamp(1.15rem, 3vw, 1.7rem)/1.15 var(--hand); color: #f6f1e7; overflow-wrap: anywhere; }
+.al-texto.escribiendo::after { content: ''; display: inline-block; width: 2px; height: .9em; margin-left: 2px; background: #f6f1e7; vertical-align: -2px; animation: parpadeo .7s steps(1) infinite; }
+.al-num { margin: auto 0 0; font: 600 .62rem var(--sans); letter-spacing: .08em; color: #f6f1e780; }
+.al-cierre { justify-content: center; gap: 14px; }
+.al-grande { font-size: clamp(1.4rem, 3.8vw, 2.1rem); color: #f5c96a; }
+.al-renglones { display: grid; gap: 16px; width: 80%; margin-top: 6px; }
+.al-renglones i { display: block; height: 1px; background: #f6f1e72e; }
+.escritorio:has(.album) { padding-top: 18px; }
+@media (max-width: 600px) { .libreta.album { width: 82%; height: clamp(340px, 108vw, 460px); } }
+@media (prefers-reduced-motion: reduce) { .al-hoja { transition: none !important; } }
+.libreta.album { height: clamp(330px, 54vw, 460px); }
+.al-in { justify-content: center; padding-bottom: 18px; }
+.al-num { position: absolute; bottom: 0; left: 0; right: 0; margin: 0; }
+@media (max-width: 600px) { .libreta.album { height: clamp(320px, 96vw, 420px); } }
+.al-titulo { font-size: clamp(1.15rem, 3vw, 1.55rem); }
+.al-mano { font-size: clamp(1.3rem, 3.6vw, 1.95rem); }

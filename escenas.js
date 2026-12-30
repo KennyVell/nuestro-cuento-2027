@@ -30,45 +30,47 @@ window.Escenas = (() => {
   // 📖 El libro sobre el escritorio: se pasa la hoja arrastrando, en 3D.
   // =====================================================================
   function escritorio(raiz, { recuerdos, vineta, final, cierre, nombre }) {
+    // Mazo de hojas negras: cada una con una "foto" sepia pegada con esquineros y la letra blanca de Cata.
+    // Se pasan arrastrando la hoja de encima (como fotos en la mano) o tocando a la derecha / izquierda.
     const n = recuerdos.length;            // hojas 0..n-1 son recuerdos; la hoja n es el cierre
     raiz.innerHTML = `
-      <div class="mesa" aria-hidden="true">${tintero}${pluma}</div>
-      <div class="libreta" tabindex="0" role="group" aria-roledescription="libro" aria-label="El primer libro. Arrastra la hoja hacia la izquierda para pasarla, o usa las flechas.">
-        <div class="lb-plano">
-          <div class="lb-pag izq"></div><div class="lb-pag der"></div>
-          <div class="lb-hoja" hidden><div class="lb-cara frente"></div><div class="lb-cara dorso"></div></div>
-        </div>
+      <div class="libreta album" tabindex="0" role="group" aria-roledescription="álbum" aria-label="El primer libro. Desliza la hoja hacia un lado para pasarla, o usa las flechas.">
+        <div class="al-mazo"></div>
       </div>
       <button class="lb-flecha ant" aria-label="Hoja anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
       <button class="lb-flecha sig" aria-label="Hoja siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
-      <p class="lb-ayuda"><span class="lb-dedo" aria-hidden="true"></span>Arrastra a la izquierda</p>
+      <p class="lb-ayuda"><span class="lb-dedo" aria-hidden="true"></span>Desliza la hoja</p>
       <p class="lb-sueno" aria-live="polite"></p>`;
-    const libreta = raiz.querySelector('.libreta'), izq = raiz.querySelector('.izq'), der = raiz.querySelector('.der');
-    const hoja = raiz.querySelector('.lb-hoja'), frente = hoja.querySelector('.frente'), dorso = hoja.querySelector('.dorso');
+    const album = raiz.querySelector('.album'), mazo = raiz.querySelector('.al-mazo');
     const ant = raiz.querySelector('.ant'), sig = raiz.querySelector('.sig'), ayuda = raiz.querySelector('.lb-ayuda'), sueno = raiz.querySelector('.lb-sueno');
-    let s = 0, giro = null, escribiendo = null, visto = false;
+    let s = 0, ocupado = false, escribiendo = null, visto = false;
+    // cada hoja queda un poquito torcida, siempre igual (como pegadas a mano)
+    const giroDe = k => ((fr(Math.sin((k + 1) * 91.7) * 4375.5) - 0.5) * 5).toFixed(2);
+    const esquineros = '<i class="al-esq a"></i><i class="al-esq b"></i><i class="al-esq c"></i><i class="al-esq d"></i>';
 
-    const esquinas = `${destello.replace('class="lb-destello"', 'class="lb-destello d1"')}${destello.replace('class="lb-destello"', 'class="lb-destello d2"')}`;
-    function izqHTML(k) {
-      if (k >= n) return `<div class="lb-in">${esquinas}<p class="lb-mano lb-final">${esc(final)}</p>${ramita}</div>`;
-      return `<div class="lb-in">${esquinas}<figure class="lb-sepia">${vineta(k)}</figure>${ramita}</div>`;
-    }
-    function derHTML(k) {
-      if (k >= n) return `<div class="lb-in">${esquinas}<p class="lb-mano">${esc(cierre)}</p><div class="lb-renglones"><i></i><i></i><i></i><i></i></div><p class="lb-num">continuará…</p></div>`;
+    function hojaHTML(k) {
+      if (k >= n) return `<div class="al-in al-cierre"><p class="al-mano al-grande">${esc(final)}</p><p class="al-mano">${esc(cierre)}</p><div class="al-renglones"><i></i><i></i><i></i></div><p class="al-num">continuará…</p></div>`;
       const r = recuerdos[k];
-      return `<div class="lb-in">${esquinas}<p class="lb-titulo">${esc(r.titulo)}</p><p class="lb-mano lb-texto" data-texto="${esc(r.texto)}">${esc(r.texto)}</p><p class="lb-num">${k + 1} de ${n}</p></div>`;
+      return `<div class="al-in"><figure class="al-foto" style="--g:${giroDe(k)}deg">${esquineros}<div class="al-sepia">${vineta(k)}</div></figure>
+        <p class="al-titulo">${esc(r.titulo)}</p><p class="al-mano al-texto" data-texto="${esc(r.texto)}">${esc(r.texto)}</p><p class="al-num">${k + 1} de ${n}</p></div>`;
     }
+    const hoja = (k, capa) => `<div class="al-hoja" data-capa="${capa}" data-k="${k}">${hojaHTML(k)}</div>`;
     function pintar() {
-      izq.innerHTML = izqHTML(s); der.innerHTML = derHTML(s);
+      let h = '';
+      for (let c = Math.min(2, n - s); c >= 0; c--) h += hoja(s + c, c);     // las de abajo primero
+      mazo.innerHTML = h;
       ant.disabled = s === 0; sig.disabled = s === n;
       ayuda.classList.toggle('fuera', visto);
     }
-    // Al llegar a una hoja: el dibujo aparece como un sueño y la letra se escribe sola.
+    const arriba = () => mazo.querySelector('.al-hoja[data-capa="0"]');
+
+    // Al llegar a una hoja: la foto aparece como un sueño y la letra se escribe sola.
     function llegar() {
-      const fig = izq.querySelector('.lb-sepia, .lb-final');
+      const top = arriba(); if (!top) return;
+      const fig = top.querySelector('.al-foto, .al-cierre');
       if (fig && !reduce) { fig.classList.remove('sueno'); void fig.offsetWidth; fig.classList.add('sueno'); }
       clearInterval(escribiendo);
-      const p = der.querySelector('.lb-texto');
+      const p = top.querySelector('.al-texto');
       if (p && !reduce) {
         const txt = p.dataset.texto; let k = 0;
         p.textContent = ''; p.classList.add('escribiendo');
@@ -79,77 +81,81 @@ window.Escenas = (() => {
           if (k >= txt.length) { clearInterval(escribiendo); p.classList.remove('escribiendo'); }
         }, 42);
       }
-      sueno.textContent = s >= n ? `«${nombre}»  Y ahora viene la parte que todavía no está escrita…` : '';
+      sueno.textContent = '';
     }
-    function sombra(el, v) { el.style.setProperty('--luz', v.toFixed(3)); }
-    function empezar(dir) {
-      if (giro || (dir > 0 && s >= n) || (dir < 0 && s <= 0)) return false;
-      const k = s + dir;
-      if (dir > 0) { frente.innerHTML = derHTML(s); dorso.innerHTML = izqHTML(k); der.innerHTML = derHTML(k); }
-      else { frente.innerHTML = derHTML(k); dorso.innerHTML = izqHTML(s); izq.innerHTML = izqHTML(k); }
-      hoja.hidden = false; hoja.style.transition = 'none';
-      giro = { dir, k, p: 0 };
-      mover(0); sonar('page');
-      return true;
+    const ms = reduce ? 1 : 460;
+    function volar(el, dx, dy, rot) {
+      el.style.transition = `transform ${ms}ms cubic-bezier(.3,.6,.35,1), opacity ${ms}ms`;
+      el.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
+      el.style.opacity = '0';
     }
-    function mover(p) {
-      giro.p = p;
-      const ang = giro.dir > 0 ? -180 * p : -180 * (1 - p);
-      hoja.style.transform = `rotateY(${ang}deg)`;
-      const alza = Math.sin(Math.abs(ang) / 180 * Math.PI);
-      sombra(frente, Math.min(1, Math.abs(ang) / 90) * 0.5); sombra(dorso, Math.max(0, 1 - Math.abs(ang) / 180) * 0.5);
-      hoja.style.setProperty('--alza', alza.toFixed(3));
+    // adelante: la hoja de encima sale volando hacia el lado del dedo y queda la siguiente
+    function siguiente(lado = -1, el = arriba()) {
+      if (ocupado || s >= n || !el) return volverAlSitio(el);
+      ocupado = true; sonar('page');
+      volar(el, lado * album.clientWidth * 1.15, -30, lado * 22);
+      mazo.querySelectorAll('.al-hoja:not([data-capa="0"])').forEach(h => { h.dataset.capa = h.dataset.capa - 1; });
+      setTimeout(() => { s++; visto = true; ocupado = false; pintar(); llegar(); }, ms);
     }
-    function terminar(ok, ms = 520) {
-      const g = giro;
-      hoja.style.transition = `transform ${reduce ? 1 : ms}ms cubic-bezier(.25,.7,.35,1)`;
-      mover(ok ? 1 : 0);
-      setTimeout(() => {
-        hoja.hidden = true; hoja.style.transition = 'none'; giro = null;
-        if (ok) { s = g.k; visto = true; }
-        pintar(); if (ok) llegar();
-      }, (reduce ? 1 : ms) + 30);
+    // atrás: la hoja anterior vuelve a entrar desde el lado y se pone encima
+    function anterior() {
+      if (ocupado || s <= 0) return;
+      ocupado = true; sonar('page');
+      mazo.querySelectorAll('.al-hoja').forEach(h => { h.dataset.capa = +h.dataset.capa + 1; if (h.dataset.capa > 2) h.remove(); });
+      mazo.insertAdjacentHTML('beforeend', hoja(s - 1, 0));
+      const el = arriba();
+      el.style.transition = 'none'; el.style.opacity = '0';
+      el.style.transform = `translate(${-album.clientWidth * 1.1}px, -30px) rotate(-20deg)`;
+      void el.offsetWidth;
+      el.style.transition = `transform ${ms}ms cubic-bezier(.25,.7,.35,1), opacity ${ms * 0.6}ms`;
+      el.style.transform = ''; el.style.opacity = '';
+      setTimeout(() => { s--; ocupado = false; pintar(); llegar(); }, ms);
     }
-    const pasar = dir => { if (empezar(dir)) { void hoja.offsetWidth; terminar(true, 760); } };
+    function volverAlSitio(el) {
+      if (!el) return;
+      el.style.transition = 'transform 320ms cubic-bezier(.3,1.4,.5,1)'; el.style.transform = '';
+    }
 
-    // Arrastre con el dedo (no se pelea con el pase de página del libro grande)
+    // Arrastre con el dedo: la hoja sigue la mano y se suelta hacia un lado (no se pelea con el libro grande)
     let d = null;
-    libreta.addEventListener('pointerdown', e => {
-      if (giro || (e.pointerType === 'mouse' && e.button !== 0)) return;
-      d = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: false };
+    album.addEventListener('pointerdown', e => {
+      if (ocupado || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      d = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: false, el: arriba() };
     });
-    libreta.addEventListener('pointermove', e => {
-      if (!d || e.pointerId !== d.id) return;
+    album.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id || !d.el) return;
       const dx = e.clientX - d.x, dy = e.clientY - d.y;
       if (!d.on) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         if (Math.abs(dy) > Math.abs(dx) * 1.2) { d = null; return; }
-        if (!empezar(dx < 0 ? 1 : -1)) { d = null; return; }
-        d.on = true; try { libreta.setPointerCapture(e.pointerId); } catch (_) { /* nada */ }
+        d.on = true; d.el.style.transition = 'none';
+        try { album.setPointerCapture(e.pointerId); } catch (_) { /* nada */ }
       }
       e.preventDefault();
-      const ancho = libreta.clientWidth * 0.55;
-      mover(Math.max(0, Math.min(1, (giro.dir > 0 ? -dx : dx) / ancho)));
+      const tope = s >= n && dx < 0 ? 0.25 : 1;                            // en la última hoja casi no se deja
+      d.el.style.transform = `translate(${dx * tope}px, ${dy * 0.25 * tope}px) rotate(${dx * tope / 18}deg)`;
       d.ux = e.clientX;
     });
     const soltar = e => {
       if (!d || e.pointerId !== d.id) return;
       const q = d; d = null;
       if (!q.on) {                                       // un toque: derecha pasa, izquierda devuelve
-        const r = libreta.getBoundingClientRect();
-        pasar(e.clientX > r.left + r.width / 2 ? 1 : -1);
-        return;
+        const r = album.getBoundingClientRect();
+        return e.clientX > r.left + r.width * 0.4 ? siguiente(-1) : anterior();
       }
-      if (!giro) return;
-      const v = ((q.ux ?? q.x) - q.x) / Math.max(1, performance.now() - q.t);
-      terminar(giro.p > 0.3 || (giro.dir > 0 ? v < -0.4 : v > 0.4));
+      const dx = (q.ux ?? q.x) - q.x, v = dx / Math.max(1, performance.now() - q.t);
+      const lejos = Math.abs(dx) > album.clientWidth * 0.28 || Math.abs(v) > 0.5;
+      if (!lejos) return volverAlSitio(q.el);
+      if (dx < 0) return siguiente(-1, q.el);
+      // hacia la derecha: si hay hoja anterior, vuelve; si no, la de encima también se puede lanzar
+      if (s > 0) { volverAlSitio(q.el); anterior(); } else siguiente(1, q.el);
     };
-    libreta.addEventListener('pointerup', soltar);
-    libreta.addEventListener('pointercancel', e => { if (d && d.on && giro) terminar(false); d = null; });
-    libreta.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.stopPropagation(); e.preventDefault(); pasar(e.key === 'ArrowRight' ? 1 : -1); }
+    album.addEventListener('pointerup', soltar);
+    album.addEventListener('pointercancel', () => { if (d && d.on) volverAlSitio(d.el); d = null; });
+    album.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.stopPropagation(); e.preventDefault(); e.key === 'ArrowRight' ? siguiente(-1) : anterior(); }
     });
-    ant.onclick = () => pasar(-1); sig.onclick = () => pasar(1);
+    ant.onclick = () => anterior(); sig.onclick = () => siguiente(-1);
     pintar();
     return { mostrar() { if (!raiz.dataset.visto) { raiz.dataset.visto = 1; llegar(); } } };
   }
