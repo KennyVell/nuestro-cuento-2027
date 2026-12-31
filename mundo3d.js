@@ -107,16 +107,26 @@ window.Mundo = (() => {
         return m;
       },
       // --- cositas de Antioquia ---
+      // el pastico al pie de un árbol: cada punta del borde se entierra en la loma, así no queda en el aire
+      pasto(x, y, z, k, R, r, color) {
+        const g = !T && m.piso, c = rgb(color);
+        if (!g) return m.tubo(x, y - .3 * k, z, R * k, r * k, .46 * k, 6, c);
+        const P = i => { const a = i / 7 * 6.28319 + x, C = Math.cos(a), S = Math.sin(a), X = x + C * R * k, Z = z + S * R * k, u = x + C * r * k, w = z + S * r * k; return [[X, bajo(g, X, Z, R * .45 * k) - .1 * k, Z], [u, Math.max(g(u, w), y) + .16 * k, w], norm([C, 1.28, S])]; };
+        for (let i = 0; i < 7; i++) { const [A, D, n] = P(i), [B, C, q] = P(i + 1); m.suaveTri(A, n, c, D, n, c, C, q, c); m.suaveTri(A, n, c, C, q, c, B, q, c); }
+        return m;
+      },
       pino(x, y, z, k, tono = 0) {
+        m.pasto(x, y, z, k, .74, .15, '#74a56c');
         return m.en(x, y, z, tono * 6, k, () => {
-          m.tubo(0, -.3, 0, .74, .15, .46, 6, '#74a56c'); m.tubo(0, -.2, 0, .19, .12, 1, 5, '#7a4f38');      // el pastico al pie: se ve sembrado
+          m.tubo(0, -.2, 0, .19, .12, 1, 5, '#7a4f38');
           const c = mezclaCol(rgb('#4f9072'), rgb('#76b07e'), tono);
           m.tubo(0, .6, 0, 1.05, .35, 1.2, 7, mezclaCol(c, [.16, .2, .4], .18)); m.tubo(0, 1.4, 0, .82, .2, 1.1, 7, c); m.tubo(0, 2.2, 0, .55, 0, 1.2, 7, mezclaCol(c, [1, .95, .7], .14));
         });
       },
       arbol(x, y, z, k, color, sombra) {                   // copa redonda: guayacán, cámbulo o verde
+        m.pasto(x, y, z, k, .8, .19, '#7aab70');
         return m.en(x, y, z, x * 3, k, () => {
-          m.tubo(0, -.3, 0, .8, .19, .46, 6, '#7aab70'); m.tubo(0, -.2, 0, .24, .12, 1.7, 6, '#7a4f38');
+          m.tubo(0, -.2, 0, .24, .12, 1.7, 6, '#7a4f38');
           m.bola(0, 2.2, 0, 1.05, color, .85, sombra); m.bola(.72, 1.85, .25, .7, color, .55, sombra); m.bola(-.65, 1.9, -.2, .74, color, .58, sombra); m.bola(.1, 2.75, -.25, .62, color, .5, sombra);
         });
       },
@@ -136,6 +146,7 @@ window.Mundo = (() => {
     return m;
   }
 
+  const bajo = (f, x, z, r) => { let m = f(x, z); for (let k = 0; k < 8; k++) m = Math.min(m, f(x + Math.cos(k * .7854) * r, z + Math.sin(k * .7854) * r)); return m; };
   // La altura del terreno tal como queda dibujado (con sus triángulos, no con la fórmula): así nada queda flotando.
   // corre(z): cuánto se desplaza cada fila. piso.base(x, z, r): el punto más bajo alrededor de un tronco de radio r
   function piso(xs, zs, alt, corre = () => 0) {
@@ -146,7 +157,7 @@ window.Mundo = (() => {
       const j = celda(zs, z, baja), v = limitar((z - zs[j]) / (zs[j + 1] - zs[j]), 0, 1), X = x - mezcla(corre(zs[j]), corre(zs[j + 1]), v), i = celda(xs, X), u = limitar((X - xs[i]) / (xs[i + 1] - xs[i]), 0, 1);
       const a = h(i, j), g = h(i + 1, j + 1); return v >= u ? a + v * (h(i, j + 1) - a) + u * (g - h(i, j + 1)) : a + u * (h(i + 1, j) - a) + v * (g - h(i + 1, j));
     };
-    f.base = (x, z, r) => { let m = f(x, z); for (let k = 0; k < 8; k++) m = Math.min(m, f(x + Math.cos(k * .7854) * r, z + Math.sin(k * .7854) * r)); return m; };
+    f.base = (x, z, r) => bajo(f, x, z, r);
     return f;
   }
 
